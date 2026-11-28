@@ -35,7 +35,8 @@ export default defineConfig({
     exclude: ['**/node_modules/**'],
     // Files share a worker's module cache instead of re-importing per file:
     // ~50 s -> ~15 s (#806). A test that changes module or global state
-    // restores it in afterEach; CI would catch a leak only by luck.
+    // restores it in afterEach; CI would catch a leak only by luck. Stryker
+    // runs isolated (vitest.stryker.config.ts, #948).
     isolate: false,
     // JUnit alongside the default reporter so `reqstool status` can see which
     // @SVCs-tagged test actually ran (docs/reqstool/README.md). `classnameTemplate` is what
