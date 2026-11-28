@@ -56,8 +56,10 @@ Rejected, added to that section's "Rejected" list:
 - `tables.ts`: `shot_marks: shotMarks`.
 - Payload schema: derived by drizzle-zod as for every table
   (`payload-schemas.ts`), plus one refinement: `caliber_mm > 0`, the same
-  rule as the phone's `assertFiniteMark`. JSON cannot carry NaN or Infinity,
-  so finiteness needs no rule of its own.
+  rule as the phone's `assertFiniteMark`. Non-finite coordinates are refused
+  too. JSON can spell an overflow (`1e400` parses to `Infinity`), and the
+  derived Zod 4 `z.number()` rejects it. S2 pins this, so a validator change
+  cannot drop the rejection unnoticed.
 - `family.ts`: an ownership edge `{ child: 'shot_marks', column: 'shot_id',
   parent: 'shots' }`, and `shot_marks: 'session'` in `FAMILY_KIND`. A mark is
   part of its session's family: a refused mark holds the session back, and a
@@ -127,7 +129,8 @@ Each becomes a named test.
 - S1 `SYNC_TABLE_NAMES` contains `shot_marks`, and `SYNC_TABLES.shot_marks`
   is the `shot_marks` Drizzle table.
 - S2 A valid mark payload passes the push schema. One with `caliber_mm: 0`,
-  a negative `caliber_mm`, a missing `shot_id` or a string `x_mm` is refused
+  a negative `caliber_mm`, a missing `shot_id`, a string `x_mm` or an
+  `x_mm`/`y_mm` of `1e400` (parsed to `Infinity`) is refused
   as `invalid_payload`.
 - S3 `familyKind('shot_marks')` is `'session'`, and `ownerOf('shot_marks',
   {shot_id: 's1'})` is `{tableName: 'shots', rowId: 's1'}`.
@@ -240,3 +243,6 @@ Each becomes a named test.
 - 2026-11-28, before approval: rebased on #944 (phone foreign keys on).
   §3.2 says the pending-row path covers marks, and S6b is added. The new
   migration is `0002_…`, after `0001_sync_pending_rows.sql`.
+- 2026-11-28, before approval (review): §3.1 had claimed that JSON cannot
+  carry Infinity. That was wrong, so non-finite coordinates are now an
+  explicit S2 case.
