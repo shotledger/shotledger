@@ -88,13 +88,13 @@ order test (discard → apply → cycle).
   reach: web tests render static markup and the repo has no DOM testing
   library (adding one needs the maintainer's OK). One survivor (line 89) is
   equivalent. This file is not in `pnpm gauntlet`'s mutate list.
-- **The gauntlet as configured fails.** With the repo's config, Stryker
-  reports `discard.ts` as no coverage (0%). A full `pnpm mutation` in this
-  container scores `shared` at 10.6%, mostly no coverage. The scheduled
-  Mutation workflow on `main` has failed every week since 2026-11-02 (54.52%
-  on 2026-11-23). So the gate is broken on `main`, not only for this change.
-  The 100% above comes from per-file isolation and does not mean the gate
-  passes.
+- **Gauntlet, repo config: 100%.** Before #951 the repo config reported
+  `discard.ts` as no coverage, and the scheduled Mutation workflow on `main`
+  had failed every week since 2026-11-02 (#948). #951 gave Stryker its own
+  vitest config with `isolate: true`. With `main` merged in,
+  `stryker run --mutate` on `discard.ts` and `refusal-list.ts` scores 100%
+  (158 killed, 1 timeout, 0 survived, 0 no coverage). A full `pnpm mutation`
+  was not run; these two are this change's only gauntlet files.
 
 ## 4a. Review fixes after the report
 
