@@ -84,6 +84,52 @@ describe('ShotDetector', () => {
     expect(shots.map((shot) => shot?.atMs)).toEqual([1_500]);
   });
 
+  it('counts a shot 50 ms after a long noise, whichever window the noise ended on', () => {
+    for (let noiseMs = 200; noiseMs <= 400; noiseMs += 10) {
+      const detector = armed({ maxEventMs: 50 });
+      const shots = feed(detector, 2_000, [
+        { atMs: 500, durationMs: noiseMs },
+        { atMs: 500 + noiseMs + 50, durationMs: 20 },
+      ]);
+      expect(shots.map((shot) => shot?.atMs)).toEqual([500 + noiseMs + 50]);
+    }
+  });
+
+  it('keeps the noise floor where the room put it through a long loud event', () => {
+    const detector = armed({ maxEventMs: 50 });
+    feed(detector, 400);
+    expect(detector.getNoiseFloorDb()).toBe(ROOM_DB);
+
+    // Loud noise, and the quiet after it. A floor that followed the noise
+    // would have climbed by far more than the one onset window the floor sees.
+    feed(detector, 600, [{ atMs: 400, durationMs: 150 }]);
+    expect(detector.getNoiseFloorDb()).toBeCloseTo(ROOM_DB, 1);
+  });
+
+  it('reports the peak excess of a ramped event, not its onset', () => {
+    const detector = armed();
+    const shot = feed(detector, 1_000, [
+      { atMs: 500, peakDb: -30 },
+      { atMs: 510, peakDb: BLAST_DB },
+      { atMs: 520, peakDb: -25 },
+    ]);
+    expect(shot).toHaveLength(1);
+    expect(shot[0]?.excessDb).toBeCloseTo(BLAST_DB - ROOM_DB, 0);
+  });
+
+  it('raises the floor slowly on a sustained step up and lowers it fast on a step down', () => {
+    const { riseRate, fallRate } = DEFAULT_WINDOW_NOISE_FLOOR;
+    const up = new ShotDetector();
+    up.push({ atMs: 0, db: -45 });
+    for (let i = 1; i <= 100; i += 1) up.push({ atMs: i * 10, db: -35 });
+    expect(up.getNoiseFloorDb()).toBeCloseTo(-45 + 10 * (1 - (1 - riseRate) ** 100), 6);
+
+    const down = new ShotDetector();
+    down.push({ atMs: 0, db: -45 });
+    for (let i = 1; i <= 100; i += 1) down.push({ atMs: i * 10, db: -60 });
+    expect(down.getNoiseFloorDb()).toBeCloseTo(-45 - 15 * (1 - (1 - fallRate) ** 100), 6);
+  });
+
   it('accepts an event right on the gate and rejects the next window past it', () => {
     expect(feed(armed({ maxEventMs: 50 }), 1_000, [{ atMs: 400, durationMs: 50 }])).toHaveLength(1);
     expect(feed(armed({ maxEventMs: 50 }), 1_000, [{ atMs: 400, durationMs: 60 }])).toHaveLength(0);
@@ -218,6 +264,8 @@ describe('ShotDetector', () => {
     expect(() => new ShotDetector({ minGapMs: Number.NaN })).toThrow(/minGapMs/);
     expect(() => new ShotDetector({ triggerExcessDb: MIN_TRIGGER_EXCESS_DB })).not.toThrow();
     expect(() => new ShotDetector({ maxEventMs: MAX_EVENT_MS })).not.toThrow();
+    expect(() => new ShotDetector({ triggerExcessDb: MAX_TRIGGER_EXCESS_DB })).not.toThrow();
+    expect(() => new ShotDetector({ maxEventMs: MIN_EVENT_MS })).not.toThrow();
   });
 
   it('documents its hysteresis: release is below trigger, rise is a real jump', () => {
@@ -271,6 +319,17 @@ describe('ShotDetector', () => {
     expect(detector.getSummary().slowestSplitMs).toBeUndefined();
   });
 
+  it('measures silence from a beep that is not at stream time zero', () => {
+    const detector = new ShotDetector();
+    detector.arm(2_000);
+    feed(detector, 2_400);
+    expect(detector.silenceMsAt(500)).toBe(500);
+
+    feed(detector, 3_600, [{ atMs: 3_500, durationMs: 20 }]);
+    expect(detector.getShots()[0]?.atMs).toBe(1_500);
+    expect(detector.silenceMsAt(2_000)).toBe(500);
+  });
+
   it('reports silence since the last shot, or since the beep with none', () => {
     const detector = armed();
     expect(detector.silenceMsAt(2_000)).toBe(2_000);
@@ -313,6 +372,20 @@ describe('ShotDetector', () => {
     // Timed from the new anchor, not from the first series' beep.
     const [shot] = feed(detector, 2_000, [{ atMs: 1_500, durationMs: 20 }]);
     expect(shot?.atMs).toBe(500);
+  });
+
+  it('counts a shot in the first window after a rearm made while a noise was still dying away', () => {
+    const detector = armed({ maxEventMs: 50 });
+    feed(detector, 490);
+    // A long noise outruns the gate and leaves the detector holding off.
+    for (let atMs = 500; atMs <= 800; atMs += 10) detector.push({ atMs, db: BLAST_DB });
+    // It fades to a few dB over the floor: not yet released.
+    detector.push({ atMs: 810, db: ROOM_DB + 6 });
+
+    detector.rearm(820);
+    expect(detector.push({ atMs: 820, db: BLAST_DB })).toBeNull();
+    const shot = detector.push({ atMs: 830, db: ROOM_DB });
+    expect(shot).toMatchObject({ index: 0, atMs: 0 });
   });
 
   it('resets back to unarmed, empty and with no learned floor', () => {

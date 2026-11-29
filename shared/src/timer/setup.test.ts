@@ -97,6 +97,15 @@ describe('normalizeTimerSetup', () => {
     );
   });
 
+  it('falls back to the default for NaN and Infinity', () => {
+    expect(normalizeTimerSetup({ triggerExcessDb: Number.NaN }).triggerExcessDb).toBe(
+      DEFAULT_TIMER_SETUP.triggerExcessDb,
+    );
+    expect(normalizeTimerSetup({ restSeconds: Number.POSITIVE_INFINITY }).restSeconds).toBe(
+      DEFAULT_TIMER_SETUP.restSeconds,
+    );
+  });
+
   it('never lets the random range invert', () => {
     const normalized = normalizeTimerSetup({ delayMinSeconds: 6, delayMaxSeconds: 2 });
 

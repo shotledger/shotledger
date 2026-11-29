@@ -86,12 +86,13 @@ describe('PcmWindower', () => {
       samples[frame * 2] = 0.001; // left: near silence
       samples[frame * 2 + 1] = 0.5; // right
     }
-    const [window] = windower().push({
+    const windows = windower().push({
       data: samples.buffer,
       sampleRate: SAMPLE_RATE,
       channels: 2,
     });
-    expect(window?.db).toBeCloseTo(-6.02, 2);
+    expect(windows).toHaveLength(1);
+    expect(windows[0]?.db).toBeCloseTo(-6.02, 2);
   });
 
   it('scales int16 samples to full scale', () => {
