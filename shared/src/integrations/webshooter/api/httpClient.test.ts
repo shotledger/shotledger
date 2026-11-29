@@ -73,6 +73,23 @@ describe('createHttpClient', () => {
     expect(fetchImpl).toHaveBeenCalledWith('https://x.test/thing', expect.anything());
   });
 
+  it.each([
+    ['a base with a trailing slash', 'https://x.test/', '/thing', 'https://x.test/thing'],
+    [
+      'a path with no leading slash',
+      'https://x.test/api',
+      'authenticate/user',
+      'https://x.test/api/authenticate/user',
+    ],
+  ])('joins %s with exactly one slash', async (_label, baseUrl, path, expected) => {
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(200, { ok: true }));
+    const client = createHttpClient({ fetchImpl, baseUrl, getToken: () => null });
+
+    await client.requestJson(path, schema);
+
+    expect(fetchImpl).toHaveBeenCalledWith(expected, expect.anything());
+  });
+
   it('sends the Authorization header when a token is present', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(200, { ok: true }));
     const client = createHttpClient({

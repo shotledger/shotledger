@@ -33,6 +33,14 @@ describe('hasResultForCard', () => {
     expect(hasResultForCard([{ ...fixtureResultRow(), signup: null }], '12345')).toBe(false);
   });
 
+  it('never matches a row whose signup carries no user', () => {
+    const row = fixtureResultRow();
+    const signup = { ...fixtureSignup() };
+    delete signup.user;
+
+    expect(hasResultForCard([{ ...row, signup }], '12345')).toBe(false);
+  });
+
   it('never matches a row whose shooter has no card number', () => {
     expect(hasResultForCard([rowForCard(null)], '12345')).toBe(false);
   });
