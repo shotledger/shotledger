@@ -57,6 +57,11 @@ describe('parseDateText', () => {
     ['sv-FI', '22.09.2026'],
     ['en-ZA', '2026/09/22'],
     ['sv', '  2026-09-22  '],
+    ['sv', '2026-09-22.'],
+    ['sv', '.2026-09-22'],
+    ['sv', '2026. 09. 22'],
+    ['en-US', '09/22/2026.'],
+    ['en-US', '09. 22. 2026'],
   ])('%s reads %j as 2026-09-22', (locale, text) => {
     expect(parseDateText(text, locale)).toBe('2026-09-22');
   });
@@ -142,6 +147,9 @@ describe('parseTimeText', () => {
     ['en-CA', '6:00 p.m.', '18:00'],
     ['en-CA', '6:00 a.m.', '06:00'],
     ['sv', '6 pm', '18:00'],
+    ['sv', '6 am', '06:00'],
+    ['en-US', '1 pm', '13:00'],
+    ['en-US', '1:30 am', '01:30'],
   ])('%s reads %j as %s', (locale, text, time) => {
     expect(parseTimeText(text, locale)).toBe(time);
   });

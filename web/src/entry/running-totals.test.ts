@@ -204,3 +204,55 @@ describe('lastTimes, the rows the phone would not read', () => {
     expect(lastTimes(tables, current, one)).toEqual([null]);
   });
 });
+
+describe('lastTimes, which session and series count as last time', () => {
+  const current = {
+    disciplineId: 'spsf-precision',
+    startedAt: '2026-10-10T10:00:00.000Z',
+    decimalScoring: false,
+  };
+  const one = [{ isSighter: false, isFinal: false }];
+
+  it('is not thrown off by other sessions’ and deleted series at the same position', () => {
+    const tables = {
+      sessions: rows(session('prev', '2026-10-01T10:00:00Z'), session('x', '2026-09-01T10:00:00Z')),
+      series: rows(
+        series('p1', 'prev', 1),
+        series('gone', 'prev', 1, { deleted_at: '2026-10-02' }),
+        series('x1', 'x', 1),
+      ),
+      shots: rows(...shotsOf('p1', [90, 90]), ...shotsOf('gone', [70]), ...shotsOf('x1', [50])),
+    };
+    expect(lastTimes(tables, current, one)).toEqual([{ totalTenths: 180, innerTens: 0 }]);
+  });
+
+  it('looks past a newer rounds-only or deleted session to the last real one', () => {
+    const tables = {
+      sessions: rows(
+        session('real', '2026-10-01T10:00:00Z'),
+        session('rounds', '2026-10-05T10:00:00Z', { kind: 'rounds' }),
+        session('deleted', '2026-10-06T10:00:00Z', { deleted_at: '2026-10-07' }),
+      ),
+      series: rows(series('r1', 'real', 1), series('d1', 'rounds', 1), series('e1', 'deleted', 1)),
+      shots: rows(...shotsOf('r1', [90, 90]), ...shotsOf('d1', [50]), ...shotsOf('e1', [60])),
+    };
+    expect(lastTimes(tables, current, one)).toEqual([{ totalTenths: 180, innerTens: 0 }]);
+  });
+
+  it('matches a typed final row with the final series last time, not a regular one', () => {
+    const tables = {
+      sessions: rows(session('prev', '2026-10-01T10:00:00Z')),
+      series: rows(series('p1', 'prev', 1), series('p2', 'prev', 2, { is_final: 1 })),
+      shots: rows(...shotsOf('p1', [90, 90]), ...shotsOf('p2', [100, 100])),
+    };
+    expect(
+      lastTimes(tables, current, [
+        { isSighter: false, isFinal: false },
+        { isSighter: false, isFinal: true },
+      ]),
+    ).toEqual([
+      { totalTenths: 180, innerTens: 0 },
+      { totalTenths: 200, innerTens: 2 },
+    ]);
+  });
+});

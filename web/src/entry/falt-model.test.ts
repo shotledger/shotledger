@@ -312,6 +312,20 @@ describe('the fält page model', () => {
     expect(toFaltDraft(session, missed, 'x').stations[1]).toMatchObject({ hits: 0 });
   });
 
+  it('UF12 a stored station is never blank, even a shoot-off with its numbers cleared', () => {
+    const session = withDiscipline(initialForm(NOW, NO_PROFILE), 'spsf-falt');
+    const stored = falt(
+      { id: 'st-1', hits: 6, figuresHit: 3, figureCount: 3 },
+      { id: 'st-2', isShootOff: true, hits: null },
+    );
+    expect(toFaltDraft(session, stored, 'x').stations[1]).toMatchObject({ isShootOff: true });
+    expect(nextStationIsShootOff(stored)).toBe(true);
+    expect(canStartShootOff(stored)).toBe(false);
+    // The stored shoot-off decides for a new row after it.
+    expect(addStation(stored).stations[2]).toMatchObject({ isShootOff: true });
+    expect(shootOffRows(addStation(stored)).map((s) => s.isShootOff)).toEqual([false, true, true]);
+  });
+
   it('UF10 no ordinary station after a saved shoot-off, whatever order the rows are filled in', () => {
     const session = withDiscipline(initialForm(NOW, NO_PROFILE), 'spsf-falt');
     // Shoot-off left blank, an ordinary station after it, then the shoot-off filled.
