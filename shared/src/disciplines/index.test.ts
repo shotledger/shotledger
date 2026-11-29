@@ -432,6 +432,14 @@ describe('weapon groups and classes (spec G10-G14)', () => {
     }
   });
 
+  it('selectableWeaponGroups lists only real groups, each with an id and a label', () => {
+    for (const group of selectableWeaponGroups()) {
+      expect(typeof group).toBe('object');
+      expect(group.id).toMatch(/^(spsf|generic):/);
+      expect(group.label.length).toBeGreaterThan(0);
+    }
+  });
+
   it('the practice discipline declares no vapengrupp', () => {
     // Vapengrupp is an SPSF classification. The practice discipline belongs to
     // no federation, so it has none to declare and the session form hides the
@@ -488,6 +496,11 @@ describe('weapon groups and classes (spec G10-G14)', () => {
     expect(formatGroupAndClass('spsf:A-opt', 'VetY')).toBe('A Opt Vet Y');
     // Multi-word halves keep the space; 'CDam 1' would be unreadable.
     expect(formatGroupAndClass('spsf:C', 'Dam1')).toBe('C Dam 1');
+    // A missing half leaves the other as it is, with no stray space.
+    expect(formatGroupAndClass(null, 'Dam1')).toBe('Dam 1');
+    expect(formatGroupAndClass('spsf:A-opt', null)).toBe('A Opt');
+    expect(formatGroupAndClass('spsf:A-opt', '')).toBe('A Opt');
+    expect(formatGroupAndClass(undefined, 'VetY')).toBe('Vet Y');
     expect(formatGroupAndClass('spsf:A', '3')).toBe('A3');
     expect(formatGroupAndClass('spsf:C', null)).toBe('C');
     expect(formatGroupAndClass(null, '2')).toBe('2');

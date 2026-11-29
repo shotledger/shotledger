@@ -20,6 +20,11 @@ describe('authorizeOwner', () => {
     expect(authorizeOwner(null, 'user-a')).toBe('not_found');
   });
 
+  it('is not_found when both the owner and the requester are missing', () => {
+    expect(authorizeOwner(undefined, undefined as never)).toBe('not_found');
+    expect(authorizeOwner(null, undefined as never)).toBe('not_found');
+  });
+
   it('property: same non-empty id on both sides is always ok', () => {
     fc.assert(
       fc.property(fc.string({ minLength: 1 }), (id) => {
