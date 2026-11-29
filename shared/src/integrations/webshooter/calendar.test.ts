@@ -35,6 +35,29 @@ describe('buildCalendarEvent', () => {
     expect(event.description).toContain('Skjutlag: ej lottad');
   });
 
+  it.each([
+    ['only the start', { startLocal: '2026-06-13 09:00:00', endLocal: null }],
+    ['only the end', { startLocal: null, endLocal: '2026-06-13 10:50:00' }],
+  ])('stays an all-day FREE marker when %s is published', (_label, times) => {
+    const event = buildCalendarEvent(fixtureInput(times));
+
+    expect(event.allDay).toBe(true);
+    expect(event.busy).toBe(false);
+    expect(event.dateLocal).toBe('2026-06-13');
+  });
+
+  it('takes the all-day date from a full competition timestamp', () => {
+    const event = buildCalendarEvent(
+      fixtureInput({
+        startLocal: null,
+        endLocal: null,
+        competitionDate: '2026-06-13 00:00:00',
+      }),
+    );
+
+    expect(event.dateLocal).toBe('2026-06-13');
+  });
+
   it('becomes a timed BUSY event once times exist, keeping the same UID', () => {
     // Same UID is the whole point: the all-day marker is updated in place
     // rather than leaving a duplicate behind.

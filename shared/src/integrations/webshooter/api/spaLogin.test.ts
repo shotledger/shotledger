@@ -33,9 +33,13 @@ describe('createWebshooterSpaLoginClient', () => {
     });
 
     const call = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0]!;
-    const [url, init] = call as [string, { method: string; body: string }];
+    const [url, init] = call as [
+      string,
+      { method: string; body: string; headers: Record<string, string> },
+    ];
     expect(url).toBe('https://webshooter.se/api/v4.1.9/oauth/token');
     expect(init.method).toBe('POST');
+    expect(init.headers['Content-Type']).toBe('application/json');
     // The user's half and the app's half travel together; the grant is
     // rejected if either is missing.
     expect(JSON.parse(init.body)).toEqual({
@@ -140,7 +144,30 @@ describe('createWebshooterSpaLoginClient', () => {
   it('still reports the status when there is no message to carry', async () => {
     const client = createWebshooterSpaLoginClient(respond(502, null), BASE, CLIENT);
 
-    await expect(client.login({ username: 'a', password: 'pw' })).rejects.toThrow('HTTP 502');
+    await expect(client.login({ username: 'a', password: 'pw' })).rejects.toThrow(
+      /^Webshooter login failed: HTTP 502$/,
+    );
+  });
+
+  it.each([
+    ['a null message', { message: null }],
+    ['an empty message', { message: '' }],
+    ['a non-string message', { message: 42 }],
+    ['no message', {}],
+  ])('adds no text to the status for %s', async (_label, body) => {
+    const client = createWebshooterSpaLoginClient(respond(502, body), BASE, CLIENT);
+
+    await expect(client.login({ username: 'a', password: 'pw' })).rejects.toThrow(
+      /^Webshooter login failed: HTTP 502$/,
+    );
+  });
+
+  it('refuses a 200 whose access_token is empty', async () => {
+    const client = createWebshooterSpaLoginClient(respond(200, { access_token: '' }), BASE, CLIENT);
+
+    await expect(client.login({ username: 'a', password: 'pw' })).rejects.toThrow(
+      'no access_token',
+    );
   });
 });
 

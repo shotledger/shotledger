@@ -427,4 +427,77 @@ describe('buildDryRunPlan — firearms and licenses the file carries (#314)', ()
     expect(plan.firearms).toHaveLength(1);
     expect(plan.licenses).toHaveLength(1);
   });
+
+  it('keeps the first occurrence when a firearm name repeats with a different status', () => {
+    const index: ExistingIndex = { ...emptyIndex, firearmIds: new Set(['f1']) };
+    const plan = buildDryRunPlan([group()], index, {
+      firearms: [firearm, { ...firearm, id: 'f2' }],
+    });
+    expect(plan.firearms).toEqual([{ name: 'Pardini SP', action: 'reuse' }]);
+  });
+
+  it('keeps the first occurrence when a license name repeats with a different status', () => {
+    const index: ExistingIndex = { ...emptyIndex, licenseIds: new Set(['l1']) };
+    const plan = buildDryRunPlan([group()], index, {
+      licenses: [license, { ...license, id: 'l2' }],
+    });
+    expect(plan.licenses).toEqual([{ name: 'TEST-000.000/00-00', action: 'reuse' }]);
+  });
+
+  it('plans no licenses when the file carries none', () => {
+    expect(buildDryRunPlan([group()], emptyIndex, { firearms: [firearm] }).licenses).toEqual([]);
+    expect(buildDryRunPlan([group()], emptyIndex).licenses).toEqual([]);
+  });
+
+  it('plans no ammo lot for a session that names none', () => {
+    expect(buildDryRunPlan([group({ ammoLot: null })], emptyIndex).ammoLots).toEqual([]);
+  });
+});
+
+describe('buildDryRunPlan — total-only series', () => {
+  const shots = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ position: i + 1, valueTenths: 90, isInnerTen: false }));
+
+  it('counts a total-only series by its stored shot count, shot-by-shot series by their rows', () => {
+    const plan = buildDryRunPlan(
+      [
+        group({
+          disciplineId: 'spsf-precision',
+          series: [
+            {
+              position: 1,
+              isSighter: false,
+              isFinal: false,
+              shots: [],
+              totalOverride: { tenths: 480, shotCount: 10 },
+            },
+            { position: 2, isSighter: false, isFinal: false, shots: shots(3), totalOverride: null },
+          ],
+        }),
+      ],
+      emptyIndex,
+    );
+    expect(plan.sessions[0]!.shotCount).toBe(13);
+  });
+
+  it('counts a total-only series with no stored shot count as its discipline series length', () => {
+    const plan = buildDryRunPlan(
+      [
+        group({
+          disciplineId: 'spsf-precision',
+          series: [
+            {
+              position: 1,
+              isSighter: false,
+              isFinal: false,
+              shots: [],
+              totalOverride: { tenths: 480, shotCount: null },
+            },
+          ],
+        }),
+      ],
+      emptyIndex,
+    );
+    expect(plan.sessions[0]!.shotCount).toBe(5);
+  });
 });

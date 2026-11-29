@@ -488,6 +488,38 @@ function omit<T extends object>(value: T, key: keyof T): Omit<T, keyof T> {
   return rest;
 }
 
+describe('importSessionsFromJson — total-only series', () => {
+  const totalOnly = {
+    position: 1,
+    isSighter: false,
+    isFinal: false,
+    shots: [] as { position: number; valueTenths: number; isInnerTen: boolean }[],
+    totalOverride: { tenths: 480, shotCount: 5 },
+  };
+  const run = (series: (typeof totalOnly)[]) =>
+    importSessionsFromJson(exportSessionsToJson([session({ series })], OPTIONS)) as ImportResult;
+
+  it('accepts a total-only series with no shots that is not a sighter', () => {
+    const result = run([totalOnly]);
+    expect(result.errors).toEqual([]);
+    expect(result.sessions).toHaveLength(1);
+  });
+
+  it('rejects a total-only series that also carries shots', () => {
+    const result = run([
+      { ...totalOnly, shots: [{ position: 1, valueTenths: 90, isInnerTen: false }] },
+    ]);
+    expect(result.sessions).toEqual([]);
+    expect(result.errors[0]).toMatchObject({ code: 'invalid-session', sessionIndex: 0 });
+  });
+
+  it('rejects a total-only series flagged as a sighter', () => {
+    const result = run([{ ...totalOnly, isSighter: true }]);
+    expect(result.sessions).toEqual([]);
+    expect(result.errors[0]).toMatchObject({ code: 'invalid-session', sessionIndex: 0 });
+  });
+});
+
 describe('importSessionsFromJson — isShootOff (#727)', () => {
   it('ignores the isShootOff an older file carries on a series', () => {
     const series = {
