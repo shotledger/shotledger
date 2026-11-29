@@ -101,6 +101,8 @@ describe('buildRoundsEntry', () => {
     });
     const session = sessionOf(changes);
     expect(result.ok && result.sessionId).toBe(session.id);
+    // A rounds-only session has no series, so no photo to upload.
+    expect(result.ok && result.photos).toEqual([]);
     expect(session).toMatchObject({
       kind: 'rounds',
       type: 'training',
