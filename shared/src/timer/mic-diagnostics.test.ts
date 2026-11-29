@@ -109,6 +109,26 @@ describe('MicDiagnosticsRecorder', () => {
     expect(recorder.getLiveStats().sampleCount).toBe(3);
   });
 
+  it('keeps every sample when the buffer is exactly full', () => {
+    const recorder = new MicDiagnosticsRecorder({ maxSamples: 3 });
+    for (let i = 0; i < 3; i += 1) recorder.push(i * 60, -50 + i);
+
+    const snapshot = recorder.getSnapshot();
+    expect(snapshot.samples.map((s) => s.atMs)).toEqual([0, 60, 120]);
+    expect(snapshot.droppedSampleCount).toBe(0);
+    expect(recorder.getLiveStats().sampleCount).toBe(3);
+  });
+
+  it('analyzes a mark made when the buffer is exactly full', () => {
+    const recorder = new MicDiagnosticsRecorder({ maxSamples: 3 });
+    recorder.push(0, -50);
+    recorder.push(60, -10);
+    recorder.push(120, -50);
+    recorder.mark(120);
+
+    expect(recorder.getLiveStats().lastMark?.peakDb).toBe(-10);
+  });
+
   it('reports duration and the retained level range', () => {
     const recorder = new MicDiagnosticsRecorder();
     recorder.push(100, -40);
