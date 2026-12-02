@@ -3,6 +3,7 @@
 import { categoryKey, findEvent, programsForDiscipline } from '@shotledger/shared/src/disciplines';
 import { localDayOf } from '@shotledger/shared/src/dates';
 import { tenthsToScore } from '@shotledger/shared/src/scoring/totals';
+import type { SessionRecap } from '@shotledger/shared/src/session-entry/recap';
 import { partitionTags } from '@shotledger/shared/src/tags/machine-tag';
 import { readAccountSettings } from '@shotledger/shared/src/sync-client/account-settings';
 import type { TFunction } from 'i18next';
@@ -33,6 +34,8 @@ import {
   type BrowseSession,
 } from './browse';
 import { Compare, PickAll, PickBar, PicksProvider, RowPhoto } from './photos';
+import { recapFor } from './recap';
+import { RecapSection } from './recap-section';
 import { showDate } from '../dates';
 
 const DASH = '–';
@@ -288,7 +291,7 @@ function SessionDetail({
       {session.falt ? (
         <FaltResult session={session} details={details} />
       ) : (
-        <RingResult session={session} details={details} />
+        <RingResult session={session} details={details} recap={recapFor(tables, session.id)} />
       )}
     </div>
   );
@@ -310,7 +313,16 @@ function ExtraRounds({ session }: { session: BrowseSession }) {
 }
 
 /** `details` is the session's facts card, shown after the result and before the series. */
-function RingResult({ session, details }: { session: BrowseSession; details: ReactNode }) {
+function RingResult({
+  session,
+  details,
+  recap,
+}: {
+  session: BrowseSession;
+  details: ReactNode;
+  /** The phone's recap card (#958), under the result; null hides it. */
+  recap: SessionRecap | null;
+}) {
   const { t } = useTranslation();
   const score = (tenths: number) => String(tenthsToScore(tenths));
   const { results } = session;
@@ -360,6 +372,7 @@ function RingResult({ session, details }: { session: BrowseSession; details: Rea
         />
         <ExtraRounds session={session} />
       </section>
+      {recap && <RecapSection recap={recap} />}
       {details}
 
       {seriesSections(session.series).map(({ title, series }) => (

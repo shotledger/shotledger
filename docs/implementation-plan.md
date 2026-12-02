@@ -541,6 +541,12 @@ and per-ammo-lot aggregates.
       session — `shared/src/scoring/usual-form.ts`,
       `app/src/features/session/usual-form-card.tsx`; spec and evidence in
       `docs/specs/session-vs-usual-form-*.md`.
+- [x] #958: the session detail (phone and web) and the web's Enter Series
+      after a Save show a recap: the total against the recent average (last 5) and the personal record of the earlier comparable sessions (same
+      discipline, match format, weapon group, scoring, series length and
+      series count). Plain numbers, hidden with no history, none for fält —
+      `shared/src/session-entry/recap.ts`,
+      `app/src/features/session/recap-format.ts`.
 - **Done when:** stats screens render from seed deterministically
   (Maestro screenshot compares stable numbers), formulas unit-tested
   against hand-computed fixtures.

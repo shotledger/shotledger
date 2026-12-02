@@ -1779,5 +1779,14 @@
     "sessionDetailsSummaryNoEntry": "Plats, anteckningar, taggar",
     "seriesEntry": "Serieinmatning",
     "webSessionDetailsSummary": "Plats, anteckningar"
+  },
+  "recap": {
+    "title": "Jämfört med tidigare",
+    "recentAverage": "Snitt senaste",
+    "recentCount_one": "Senaste passet",
+    "recentCount_other": "Senaste {{count}} passen",
+    "record": "Personbästa",
+    "difference": "Det här passet {{delta}}",
+    "basis": "Tidigare pass med samma gren, matchupplägg, vapengrupp, poängräkning, skott per serie, antal serier och antal skott."
   }
 }

@@ -202,6 +202,25 @@ an average keeps its decimal.
 For a championship format the total is split into **before final** and
 **final**, because they are judged separately.
 
+## Compared with earlier sessions
+
+Under the result, **Compared With Earlier** sets this session's total against
+the sessions you shot before it that can fairly be compared with it: the same
+discipline, match format, weapon group and scoring, the same shots per series,
+the same number of scoring series, final included, and the same number of
+shots, so a series saved short is only compared with sessions short the same
+way. Sighters and empty series do not count.
+
+- **Recent Average** is the mean total of the last five of those sessions, or
+  of as many as there are.
+- **Personal Record** is the best total among all of them, with its date. Two
+  equal totals keep the earlier date.
+
+Each line ends with this session's difference, such as _This session +3.6_.
+Only earlier sessions count, so an old session shows the comparison it had on
+the day. With no comparable session before it, the card is not shown. Field
+shooting has no card: its result is hits and figures, not a total.
+
 ## National Combined Match
 
 A **Full Match** of Nationell helmatch arrives as three parts of four series:

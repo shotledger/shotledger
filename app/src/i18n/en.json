@@ -1779,5 +1779,14 @@
     "sessionDetailsSummaryNoEntry": "Location, notes, tags",
     "seriesEntry": "Series Entry",
     "webSessionDetailsSummary": "Location, notes"
+  },
+  "recap": {
+    "title": "Compared With Earlier",
+    "recentAverage": "Recent Average",
+    "recentCount_one": "Last session",
+    "recentCount_other": "Last {{count}} sessions",
+    "record": "Personal Record",
+    "difference": "This session {{delta}}",
+    "basis": "Earlier sessions of the same discipline, match format, weapon group, scoring, shots per series, number of series and number of shots."
   }
 }
