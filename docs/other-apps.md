@@ -48,7 +48,7 @@ marked). Apps change often: re-check before citing a detail.
   firearm, discipline and period. PDF and CSV export of the whole logbook.
   Club selection (500+ clubs), internal club competitions. Shot timer and
   dry-fire drills with voice commands (Pro). Free tier covers two firearms;
-  Pro (349 kr/yr, billed yearly) adds unlimited firearms, ammunition tracking,
+  Pro (349 kr/yr) adds unlimited firearms, ammunition tracking,
   trends and custom reports.
 - **Ideas:** one at-a-glance license-activity gauge per firearm; logging in
   under a minute as an explicit target.
