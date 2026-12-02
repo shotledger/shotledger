@@ -65,6 +65,8 @@ import { isPhotoScoringSupported } from '@/features/photo-scoring/faces';
 import { useSessionGroup } from '@/features/photo-scoring/use-session-group';
 import { SessionMenu } from '@/features/session/session-menu';
 import { useSessionStats } from '@/features/session/use-session-stats';
+import { useSessionRecap } from '@/features/session/use-session-recap';
+import { SessionRecapCard } from '@/features/session/session-recap-card';
 import { UsualFormBlock } from '@/features/session/usual-form-card';
 import { WebshooterSessionBadge } from '@/features/webshooter/components/session-badge';
 import { PhotoIcon } from '@/components/icons';
@@ -112,6 +114,7 @@ export default function SessionDetailScreen() {
   const [rowHeights, setRowHeights] = useState<Record<string, number>>({});
 
   const { session, seriesRows, results, tags, firearmName, ammoLotName } = detail;
+  const recap = useSessionRecap(id, `${results.totalTenths}:${seriesRows.length}`);
   const entryTargetRow = entryTarget
     ? seriesRows.find(
         (row) => row.position === entryTarget.position && row.isFinal === entryTarget.isFinal,
@@ -594,6 +597,9 @@ export default function SessionDetailScreen() {
           </View>
         </Card>
       )}
+
+      {/* The recap (#958): this result against the earlier comparable sessions. */}
+      {!isFaltSession && recap && <SessionRecapCard recap={recap} />}
 
       {!isFaltSession && detail.stageStats.length > 0 && (
         <Card style={styles.metricCard} testID="stage-stats">

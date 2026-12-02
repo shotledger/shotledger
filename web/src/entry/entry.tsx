@@ -67,6 +67,8 @@ import {
 import { EntryCells } from './entry-cells';
 import { heldPhotosFor } from './photo-upload';
 import { lastTimes, preselection, runningTotals } from './running-totals';
+import { recapFor, savedSessionId } from '../sessions/recap';
+import { RecapSection } from '../sessions/recap-section';
 import {
   afterEdit,
   IDLE,
@@ -215,6 +217,7 @@ export function Entry({
   const [preselected] = useState(() => preselection(tables.sessions, tables.firearms));
   const [form, setForm] = useState<EntryForm>(() => initialForm(new Date(), profile, preselected));
   const [state, setState] = useState<SaveState>(IDLE);
+  const [savedId, setSavedId] = useState<string | null>(null);
   // A fält session's stations, beside the series rows (web-falt-entry-spec C1).
   const [falt, setFalt] = useState<FaltForm>(initialFalt);
   // The form as last set: a photo pick resolves later than the render that started it.
@@ -362,6 +365,10 @@ export function Entry({
     focusAfterSave.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const spare = state.spare;
+    // The session this Save sends, for the recap once it lands (#958): the
+    // held request's on a resend, else the one built below.
+    let sessionId = savedSessionId(held?.changes);
+    setSavedId(null);
     setState({ status: { kind: 'saving' }, held: null, ...(spare && { spare }) });
     void save(
       {
@@ -374,8 +381,8 @@ export function Entry({
             tags: fresh.tags,
           };
         },
-        build: (context) =>
-          buildEntry(
+        build: (context) => {
+          const built = buildEntry(
             form,
             falt,
             defaultName,
@@ -386,7 +393,10 @@ export function Entry({
               now: () => new Date().toISOString(),
             },
             reusablePhotoIds(pickedBlobs(), spare),
-          ),
+          );
+          if (built.ok) sessionId = savedSessionId(built.changes);
+          return built;
+        },
         currentUserId,
         push: pushRows,
         refresh,
@@ -406,6 +416,7 @@ export function Entry({
       .then((next) => {
         setState(next);
         if (next.status.kind === 'saved') {
+          setSavedId(sessionId);
           // The session just pushed is now the last one, whether or not the
           // refreshed rows carry it yet.
           const fresh = initialForm(
@@ -461,6 +472,9 @@ export function Entry({
   };
 
   const message = statusText(t, state);
+  // Only once the refreshed rows hold the session: before that there is nothing to read.
+  const recap =
+    state.status.kind === 'saved' && state.status.refreshed ? recapFor(tables, savedId) : null;
   const failedWith = state.status.kind === 'failed' ? state.status.error : null;
 
   return (
@@ -853,6 +867,8 @@ export function Entry({
           </section>
         </fieldset>
       </form>
+      {/* What the phone shows on the session it returns to after the last series (#958). */}
+      {recap && <RecapSection recap={recap} />}
       {/* Outside the entry form: a form cannot nest in another. */}
       {failedWith === 'unauthenticated' && <SignInAgain onSignedIn={onSignedIn} />}
     </div>
