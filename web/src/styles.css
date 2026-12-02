@@ -2080,3 +2080,35 @@ a.license-activity:hover > span:first-child {
   justify-content: space-between;
   gap: var(--space-three);
 }
+
+/* The session recap (#958): plain rows, the figures right-aligned. */
+.recap {
+  display: grid;
+  gap: 8px;
+}
+
+.recap h2 {
+  margin: 0;
+}
+
+.recap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.recap-figures {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.recap-value {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.recap-basis {
+  font-size: 12px;
+  margin: 0;
+}
