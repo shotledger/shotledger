@@ -207,8 +207,9 @@ For a championship format the total is split into **before final** and
 Under the result, **Compared With Earlier** sets this session's total against
 the sessions you shot before it that can fairly be compared with it: the same
 discipline, match format, weapon group and scoring, the same shots per series,
-and the same number of scoring series, final included. Sighters and empty
-series do not count.
+the same number of scoring series, final included, and the same number of
+shots, so a series saved short is only compared with sessions short the same
+way. Sighters and empty series do not count.
 
 - **Recent Average** is the mean total of the last five of those sessions, or
   of as many as there are.

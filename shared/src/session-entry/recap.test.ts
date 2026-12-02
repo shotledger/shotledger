@@ -130,6 +130,22 @@ describe('sessionRecap', () => {
     expect(recap.record.sessionId).toBe('match');
   });
 
+  it('skips a session with a series saved short, and compares it with one short the same way', () => {
+    const sessions = [
+      session('short', 1),
+      session('full', 2),
+      session('now', 3),
+      session('alsoShort', 4),
+    ];
+    const four = (id: string) =>
+      series(id, 36, {
+        shots: Array.from({ length: 4 }, () => ({ valueTenths: 90, isInnerTen: false })),
+      });
+    const rows = [four('short'), series('full', 40), series('now', 45), four('alsoShort')];
+    expect(sessionRecap(sessions, rows, 'now')!.record.sessionId).toBe('full');
+    expect(sessionRecap(sessions, rows, 'alsoShort')!.record.sessionId).toBe('short');
+  });
+
   it('counts sighters and empty series out of the series count and the total', () => {
     const sessions = [session('a', 1), session('now', 2)];
     const rows = [

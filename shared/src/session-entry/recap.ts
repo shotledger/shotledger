@@ -6,8 +6,10 @@
 //
 // "Comparable" means a total out of the same maximum, shot the same way: the
 // same discipline, match format, weapon group, scoring mode and shots per
-// series, and the same number of scored series in the main round and in the
-// final. A sighter never counts, and neither does a series with nothing in it.
+// series, the same number of scored series in the main round and in the
+// final, and the same number of scored shots, so a series saved short is only
+// compared with sessions short the same way. A sighter never counts, and
+// neither does a series with nothing in it.
 //
 // "Recent" is the last RECAP_RECENT_SIZE comparable sessions started before
 // this one; the record is the best of all of them. Both look only backwards,
@@ -55,6 +57,11 @@ interface Scored {
   totalTenths: number;
 }
 
+/** Shots in one series: its stored count (an import), else its shot rows. */
+function seriesShotCount(series: StatsSeries): number {
+  return series.totalOverride ? series.totalOverride.shotCount : series.shots.length;
+}
+
 function seriesTotalTenths(series: StatsSeries): number {
   return series.totalOverride
     ? series.totalOverride.tenths
@@ -88,6 +95,7 @@ function scoredSession(session: RecapSession, series: readonly StatsSeries[]): S
     shotsPerSeries(session),
     scored.length - finals,
     finals,
+    scored.reduce((sum, s) => sum + seriesShotCount(s), 0),
   ]);
   return { session, key, totalTenths: scored.reduce((sum, s) => sum + seriesTotalTenths(s), 0) };
 }

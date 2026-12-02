@@ -114,7 +114,11 @@ export default function SessionDetailScreen() {
   const [rowHeights, setRowHeights] = useState<Record<string, number>>({});
 
   const { session, seriesRows, results, tags, firearmName, ammoLotName } = detail;
-  const recap = useSessionRecap(id, `${results.totalTenths}:${seriesRows.length}`);
+  const recap = useSessionRecap(
+    id,
+    `${results.totalTenths}:${seriesRows.length}`,
+    session != null && getDiscipline(session.disciplineId)?.scoring !== 'hits',
+  );
   const entryTargetRow = entryTarget
     ? seriesRows.find(
         (row) => row.position === entryTarget.position && row.isFinal === entryTarget.isFinal,

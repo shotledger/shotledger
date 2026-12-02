@@ -19,9 +19,17 @@ export function loadSessionRecap(sessionId: string): SessionRecap | null {
  * `revision` changes — the detail's total and series count, so deleting or
  * moving a series on this screen updates the recap too.
  */
-export function useSessionRecap(sessionId: string, revision: string): SessionRecap | null {
+export function useSessionRecap(
+  sessionId: string,
+  revision: string,
+  /** False skips the reads: no session yet, or a fält round, which has no recap. */
+  enabled: boolean,
+): SessionRecap | null {
   const [focusCount, setFocusCount] = useState(0);
   useFocusEffect(useCallback(() => setFocusCount((count) => count + 1), []));
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- revision and focusCount are the reload triggers
-  return useMemo(() => loadSessionRecap(sessionId), [sessionId, revision, focusCount]);
+  return useMemo(
+    () => (enabled ? loadSessionRecap(sessionId) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- revision and focusCount are the reload triggers
+    [enabled, sessionId, revision, focusCount],
+  );
 }

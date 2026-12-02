@@ -206,7 +206,9 @@ eftersom de bedöms var för sig.
 Under resultatet ställer **Jämfört med tidigare** passets total mot de pass du
 skjutit före det som går att jämföra rättvist: samma gren, matchupplägg,
 vapengrupp och poängräkning, samma antal skott per serie och samma antal
-räknande serier, final inräknad. Provserier och tomma serier räknas inte.
+räknande serier, final inräknad, och samma antal skott, så en serie som sparats
+kort jämförs bara med pass som är lika korta. Provserier och tomma serier
+räknas inte.
 
 - **Snitt senaste** är medeltotalen för de fem senaste av de passen, eller för
   så många som finns.
