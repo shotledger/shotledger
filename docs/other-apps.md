@@ -171,21 +171,28 @@ marked). Apps change often: re-check before citing a detail.
 
 ## Ideas
 
-Noted for planning; each still needs an issue and a place in the plan.
+Already in ShotLedger: shot magnifier when correcting marks, windage and
+elevation from the group centre, points lost to position vs group size,
+range matched from location, the Föreningsintyg PDF, license-expiry
+reminders, personal records.
 
-1. Photo-scoring correction: magnifier, swipe to move, framing guide,
-   re-crop (TargetScan, TargetLog).
-2. Analysis: alignment-vs-grouping split, sight correction from the group
-   centre, CEP50/R95 for ammunition tests (TargetScan, Tirium).
-3. Post-save session recap (TargetLog).
-4. License activity at a glance per firearm (LoggaSkott); a PDF activity
-   logbook for the license, beyond the per-session report (Shotlytic,
-   LoggaSkott, Skytteappen).
-5. Range linked from location at save time (Shotlytic).
-6. Range-officer signature on a session (Skytteappen, Ratakirja). Needs a
-   basis in FAP 551-3 or SHB before it means anything.
-7. ISSF presets for the shooting timer (Shotlog).
-8. Printable targets with a calibration bar (TargetLog).
+Candidates (each still needs an issue and a place in the plan):
+
+1. Rounds on hand per ammunition lot, deducted as sessions are logged, with
+   a low-stock hint (ZeroPoint). The lot's quantity is stored but never
+   counted down.
+2. Session recap after saving: the result against recent average and
+   personal record (TargetLog). Plain comparison, no celebration.
+3. Activity-shortfall reminder: a notification when a firearm's FAP 551-3
+   activity falls behind (LoggaSkott warns in-app).
+4. Shooting-timer presets per discipline, using SHB timings (Shotlog has
+   ISSF presets).
+5. CEP50 and R95 in the ammunition lot comparison (Tirium).
+
+Considered, not proposed: range-officer signature on a session
+(Skytteappen, Ratakirja; no basis in FAP 551-3, where the club issues the
+Föreningsintyg), printable targets (SPSF targets are bought), coaching
+hints from shot patterns (Notch; hard to get right).
 
 Not adopted: ranks, badges, streaks, leaderboards and personal-best
 animations (`app/PRODUCT.md`, principle 6).
