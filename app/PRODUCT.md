@@ -42,7 +42,8 @@ offline-first operation with no forced account.
 Incumbents each cover one slice: ShotLog (logging; paywalls basics its own users
 resent), TargetScan (photo scoring; no logbook), Shotlytic (Swedish compliance;
 iOS-only, no scoring), LoggaSkott (license barometer; no scoring), Skytteappen
-(club ecosystem).
+(club ecosystem). Feature-by-feature comparison, with sources:
+[`docs/other-apps.md`](../docs/other-apps.md).
 
 ## Operating Context
 
