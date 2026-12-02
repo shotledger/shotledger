@@ -1787,6 +1787,6 @@
     "recentCount_other": "Last {{count}} sessions",
     "record": "Personal Record",
     "difference": "This session {{delta}}",
-    "basis": "Earlier sessions of the same discipline, match format, weapon group, scoring and number of series."
+    "basis": "Earlier sessions of the same discipline, match format, weapon group, scoring, shots per series and number of series."
   }
 }
