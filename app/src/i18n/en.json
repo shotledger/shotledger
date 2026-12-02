@@ -1725,7 +1725,8 @@
       "profileUnset": "No profile chosen. Your phone uses the default for its language."
     },
     "firearms": {
-      "readOnly": "The web shows your firearms as the app has recorded them. Add, change or archive a firearm in the app on your phone."
+      "readOnly": "The web shows your firearms as the app has recorded them. Add, change or archive a firearm in the app on your phone.",
+      "ammoReadOnly": "The web shows your ammunition lots as the app has recorded them. Add or change a lot, or compare lots, in the app on your phone."
     }
   },
   "notifications": {

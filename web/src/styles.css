@@ -2071,3 +2071,12 @@ a.license-activity:hover > span:first-child {
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+/* An ammo lot row (#959): the label with its Handload badge, as the phone's
+   ListRow puts the chip beside the title. */
+.ammo-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-three);
+}

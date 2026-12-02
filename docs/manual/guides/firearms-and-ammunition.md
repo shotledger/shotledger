@@ -162,8 +162,9 @@ of a 50-round box, 100 of a 1000-round case. At none left it says
 **Used Up**, red. If you fired more than the quantity, it says by how many,
 so you can correct the quantity when you bought more.
 
-A lot with no quantity shows only its usage. The web app has no ammunition
-pages, so rounds left is on the phone only.
+A lot with no quantity shows only its usage. With sync on, the web app shows
+the same on its Ammunition list: see
+[Your account on the web](your-account-on-the-web.md#firearms).
 
 ### Merging two lots that are the same
 

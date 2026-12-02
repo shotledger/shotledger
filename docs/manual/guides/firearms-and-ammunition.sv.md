@@ -148,7 +148,7 @@ gå att känna igen.
 Laddar du aldrig själv stänger du av **Inställningar → Valfria fält → Handladdning**, så försvinner reglaget Handladdning och receptet ur
 ammunitionsformulärets Detaljer. En sats som redan är en handladdning behåller dem.
 
-### Skott kvar
+### Skott kvar {#rounds-left}
 
 En sats med ett antal visar hur många skott den har kvar, i ammunitionslistan
 och överst på satsens sida: antalet minus alla skott som skjutits i passen som
@@ -163,8 +163,9 @@ av en ask på 50, 100 av en låda på 1000. När inget är kvar står det **Slut
 rött. Har du skjutit fler än antalet står det hur många fler, så att du kan
 rätta antalet om du köpt mer.
 
-En sats utan antal visar bara förbrukningen. Webbappen har inga
-ammunitionssidor, så skott kvar finns bara i telefonen.
+En sats utan antal visar bara förbrukningen. Med synk på visar webbappen
+samma sak i sin ammunitionslista: se
+[Ditt konto på webben](your-account-on-the-web.md#vapen).
 
 ### Slå ihop två partier som är samma
 

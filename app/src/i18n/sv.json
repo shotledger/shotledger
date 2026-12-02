@@ -1725,7 +1725,8 @@
       "profileUnset": "Ingen profil vald. Telefonen använder standardvalet för sitt språk."
     },
     "firearms": {
-      "readOnly": "Webben visar dina vapen som appen har registrerat dem. Lägg till, ändra eller arkivera ett vapen i appen på telefonen."
+      "readOnly": "Webben visar dina vapen som appen har registrerat dem. Lägg till, ändra eller arkivera ett vapen i appen på telefonen.",
+      "ammoReadOnly": "Webben visar dina ammunitionssatser som appen har registrerat dem. Lägg till eller ändra en sats, eller jämför satser, i appen på telefonen."
     }
   },
   "notifications": {
