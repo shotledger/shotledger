@@ -148,6 +148,24 @@ gå att känna igen.
 Laddar du aldrig själv stänger du av **Inställningar → Valfria fält → Handladdning**, så försvinner reglaget Handladdning och receptet ur
 ammunitionsformulärets Detaljer. En sats som redan är en handladdning behåller dem.
 
+### Skott kvar
+
+En sats med ett antal visar hur många skott den har kvar, i ammunitionslistan
+och överst på satsens sida: antalet minus alla skott som skjutits i passen som
+loggats med den, räknade
+[på samma sätt som vapnets skottantal](../explanation/how-shots-are-counted.md).
+Inget dras av när du sparar ett pass; siffran räknas fram varje gång, så den
+stämmer även när du ändrar eller tar bort ett pass eller ändrar antalet. Ett
+borttaget pass räknas inte.
+
+Vid en tiondel av antalet eller mindre står det **Snart slut**, i gult: 5 skott
+av en ask på 50, 100 av en låda på 1000. När inget är kvar står det **Slut**, i
+rött. Har du skjutit fler än antalet står det hur många fler, så att du kan
+rätta antalet om du köpt mer.
+
+En sats utan antal visar bara förbrukningen. Webbappen har inga
+ammunitionssidor, så skott kvar finns bara i telefonen.
+
 ### Slå ihop två partier som är samma
 
 När ett parti har lagts in två gånger öppnar du kopian du inte vill ha och

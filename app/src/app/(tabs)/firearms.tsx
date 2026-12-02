@@ -20,6 +20,8 @@ import { db } from '@/db/client';
 import { listAmmoLots } from '@/db/queries/ammo-lots';
 import { getAmmoLotUsage } from '@/db/queries/ammo-usage';
 import { formatAmmoRecipe } from '@/features/ammo/format-ammo-recipe';
+import { roundsLeft } from '@/features/ammo/rounds-left';
+import { RoundsLeftLine } from '@/features/ammo/rounds-left-line';
 import { requiresLicense } from '@/features/firearms/completeness';
 import { useFirearmsList, type FirearmListRow } from '@/features/firearms/use-firearms-list';
 import { ToneLine, type ToneLevel } from '@/features/forms/tone-line';
@@ -183,6 +185,12 @@ export default function FirearmsScreen() {
                     shots: usage.shotCount,
                   }),
                 ]}
+                below={
+                  <RoundsLeftLine
+                    left={roundsLeft(lot.quantity, usage.shotCount)}
+                    testID={`ammo-rounds-left-${lot.id}`}
+                  />
+                }
                 onPress={() => router.push(`/ammo/${lot.id}`)}
                 trailing={lot.isHandload ? <Chip label={t('ammo.isHandload')} /> : undefined}
               />
