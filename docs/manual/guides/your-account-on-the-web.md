@@ -59,9 +59,14 @@ Criteria** with the date to log your next session by, then its calibers,
 weapon groups, sight settings, licenses and maintenance log. What you have
 switched off under **Settings → Features** is left out, as on the phone.
 
-The web only shows your firearms. Adding or changing a firearm, a license,
-maintenance or a sight setting, and archiving one, is done on the phone. The
-phone's ammunition lots are not on the web.
+With ammunition lots shown under **Settings → Features**, the page is
+**Firearms & Ammo** and **Ammunition** beside **Firearms** lists your lots as
+the phone does, ordered by label: each with its load, its usage and the
+[rounds it has left](firearms-and-ammunition.md#rounds-left).
+
+The web only shows your firearms and ammunition. Adding or changing a firearm,
+a license, maintenance, a sight setting or an ammunition lot, archiving a
+firearm, and comparing lots, is done on the phone.
 
 ## Settings
 

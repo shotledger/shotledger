@@ -423,6 +423,13 @@
     "create": "Create Ammo Lot",
     "usage": "Usage",
     "usageCount": "{{sessions}} sessions · {{shots}} shots",
+    "roundsLeft_one": "{{count}} round left",
+    "roundsLeft_other": "{{count}} rounds left",
+    "roundsOver_one": "{{count}} round more fired than the quantity",
+    "roundsOver_other": "{{count}} rounds more fired than the quantity",
+    "lowStock": "Running Low",
+    "usedUp": "Used Up",
+    "stockLine": "{{status}} · {{rounds}}",
     "grainsValue": "{{value}} gr",
     "compareOpen": "Compare Lots",
     "compareOpenSubtitle": "See whether one lot actually shoots better than another.",
@@ -1718,7 +1725,8 @@
       "profileUnset": "No profile chosen. Your phone uses the default for its language."
     },
     "firearms": {
-      "readOnly": "The web shows your firearms as the app has recorded them. Add, change or archive a firearm in the app on your phone."
+      "readOnly": "The web shows your firearms as the app has recorded them. Add, change or archive a firearm in the app on your phone.",
+      "ammoReadOnly": "The web shows your ammunition lots as the app has recorded them. Add or change a lot, or compare lots, in the app on your phone."
     }
   },
   "notifications": {

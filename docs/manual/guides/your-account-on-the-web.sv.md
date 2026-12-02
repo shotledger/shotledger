@@ -60,9 +60,14 @@ föreningsintyg** med datumet då nästa pass senast ska loggas, sedan kalibrar,
 vapengrupper, siktinställningar, licenser och underhållslogg. Det du har
 stängt av under **Inställningar → Funktioner** lämnas bort, som på telefonen.
 
-Webben visar bara dina vapen. Att lägga till eller ändra ett vapen, en licens,
-underhåll eller en siktinställning, och att arkivera ett vapen, gör du i
-telefonen. Telefonens ammunitionspartier finns inte på webben.
+När ammunitionssatser visas under **Inställningar → Funktioner** heter sidan
+**Vapen & ammo**, och **Ammunition** bredvid **Vapen** listar dina satser som
+telefonen gör, ordnade efter namn: var och en med sin laddning, sin förbrukning
+och [hur många skott den har kvar](firearms-and-ammunition.md#rounds-left).
+
+Webben visar bara dina vapen och din ammunition. Att lägga till eller ändra ett
+vapen, en licens, underhåll, en siktinställning eller en ammunitionssats, att
+arkivera ett vapen och att jämföra satser gör du i telefonen.
 
 ## Inställningar
 

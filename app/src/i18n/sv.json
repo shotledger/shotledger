@@ -423,6 +423,13 @@
     "create": "Skapa ammunitionsparti",
     "usage": "Förbrukning",
     "usageCount": "{{sessions}} pass · {{shots}} skott",
+    "roundsLeft_one": "{{count}} skott kvar",
+    "roundsLeft_other": "{{count}} skott kvar",
+    "roundsOver_one": "{{count}} skott fler än antalet",
+    "roundsOver_other": "{{count}} skott fler än antalet",
+    "lowStock": "Snart slut",
+    "usedUp": "Slut",
+    "stockLine": "{{status}} · {{rounds}}",
     "grainsValue": "{{value}} gr",
     "compareOpen": "Jämför partier",
     "compareOpenSubtitle": "Se om ett parti faktiskt skjuter bättre än ett annat.",
@@ -1718,7 +1725,8 @@
       "profileUnset": "Ingen profil vald. Telefonen använder standardvalet för sitt språk."
     },
     "firearms": {
-      "readOnly": "Webben visar dina vapen som appen har registrerat dem. Lägg till, ändra eller arkivera ett vapen i appen på telefonen."
+      "readOnly": "Webben visar dina vapen som appen har registrerat dem. Lägg till, ändra eller arkivera ett vapen i appen på telefonen.",
+      "ammoReadOnly": "Webben visar dina ammunitionssatser som appen har registrerat dem. Lägg till eller ändra en sats, eller jämför satser, i appen på telefonen."
     }
   },
   "notifications": {
