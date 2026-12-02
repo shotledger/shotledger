@@ -190,8 +190,7 @@ Candidates (each still needs an issue and a place in the plan):
 5. CEP50 and R95 in the ammunition lot comparison (Tirium).
 
 Considered, not proposed: range-officer signature on a session
-(Skytteappen, Ratakirja; no basis in FAP 551-3, where the club issues the
-Föreningsintyg), printable targets (SPSF targets are bought), coaching
+(Skytteappen, Ratakirja; the club, not the app, issues the Föreningsintyg), printable targets (SPSF targets are bought), coaching
 hints from shot patterns (Notch; hard to get right).
 
 Not adopted: ranks, badges, streaks, leaderboards and personal-best
