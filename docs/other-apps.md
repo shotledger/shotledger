@@ -10,17 +10,17 @@ marked). Apps change often: re-check before citing a detail.
 
 ## At a glance
 
-| App         | Developer (country)     | Platforms          | Price                                     | Photo scoring                    | Sync                       | Swedish license activity |
-| ----------- | ----------------------- | ------------------ | ----------------------------------------- | -------------------------------- | -------------------------- | ------------------------ |
-| Shotlytic   | Andreas Hansen          | iPhone             | Free; Pro $3.99/mo, $22.99/yr             | No (photo stored)                | iCloud                     | Yes (FAP 551-3)          |
-| LoggaSkott  | Nodux Media AB (SE)     | Android, iOS, web  | Free; Pro 349 kr/yr                       | No (hits marked by hand)         | Account                    | Yes (FAP 551-3)          |
-| Skytteappen | not stated (SE)         | Android, iOS       | Free; Pro for AI analysis                 | AI feedback on a photo           | Account                    | License dates only       |
-| Shotlog     | Christer Nordbø (NO)    | Android, iOS       | Free; Pro $4.99/mo, $9.99/3 mo, $29.99/yr | Holes marked by hand             | Cloud; offline since 5.6.0 | No                       |
-| Tirium      | Sequantir AI SAS (FR)   | Android, iPhone    | Free; Plus and Competition subscriptions  | Yes, plus live optical accessory | Account                    | No                       |
-| TargetScan  | Deep Scoring Ltd        | iPhone, iPad       | $17.99 once                               | Yes, 230+ targets                | None (removed in 8.0.0)    | No                       |
-| TargetLog   | B. Clean solutions (BE) | Android, iOS       | Free core                                 | Yes, on device                   | Optional account           | No                       |
-| Notch       | Drobinin Limited        | Apple, incl. Watch | Free; Pro $3.99 / $29.99                  | Yes, on device                   | None                       | No                       |
-| ShotLedger  | (this project)          | Android, iOS, web  | —                                         | Yes (SPSF and ISSF targets)      | Optional                   | Yes (FAP 551-3)          |
+| App         | Developer (country)       | Platforms          | Price                                     | Photo scoring                    | Sync                       | Swedish license activity |
+| ----------- | ------------------------- | ------------------ | ----------------------------------------- | -------------------------------- | -------------------------- | ------------------------ |
+| Shotlytic   | individual developer      | iPhone             | Free; Pro $3.99/mo, $22.99/yr             | No (photo stored)                | iCloud                     | Yes (FAP 551-3)          |
+| LoggaSkott  | Nodux Media AB (SE)       | Android, iOS, web  | Free; Pro 349 kr/yr                       | No (hits marked by hand)         | Account                    | Yes (FAP 551-3)          |
+| Skytteappen | not stated (SE)           | Android, iOS       | Free; Pro for AI analysis                 | AI feedback on a photo           | Account                    | License dates only       |
+| Shotlog     | individual developer (NO) | Android, iOS       | Free; Pro $4.99/mo, $9.99/3 mo, $29.99/yr | Holes marked by hand             | Cloud; offline since 5.6.0 | No                       |
+| Tirium      | Sequantir AI SAS (FR)     | Android, iPhone    | Free; Plus and Competition subscriptions  | Yes, plus live optical accessory | Account                    | No                       |
+| TargetScan  | Deep Scoring Ltd          | iPhone, iPad       | $17.99 once                               | Yes, 230+ targets                | None (removed in 8.0.0)    | No                       |
+| TargetLog   | B. Clean solutions (BE)   | Android, iOS       | Free core                                 | Yes, on device                   | Optional account           | No                       |
+| Notch       | Drobinin Limited          | Apple, incl. Watch | Free; Pro $3.99 / $29.99                  | Yes, on device                   | None                       | No                       |
+| ShotLedger  | (this project)            | Android, iOS, web  | —                                         | Yes (SPSF and ISSF targets)      | Optional                   | Yes (FAP 551-3)          |
 
 ## Swedish apps
 
@@ -48,7 +48,7 @@ marked). Apps change often: re-check before citing a detail.
   firearm, discipline and period. PDF and CSV export of the whole logbook.
   Club selection (500+ clubs), internal club competitions. Shot timer and
   dry-fire drills with voice commands (Pro). Free tier covers two firearms;
-  Pro (349 kr/yr, 29 kr/mo) adds unlimited firearms, ammunition tracking,
+  Pro (349 kr/yr, billed yearly) adds unlimited firearms, ammunition tracking,
   trends and custom reports.
 - **Ideas:** one at-a-glance license-activity gauge per firearm; logging in
   under a minute as an explicit target.
