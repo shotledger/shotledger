@@ -3,7 +3,8 @@
 > Old-coder SPEC. Evidence report, once written:
 > `docs/specs/sync-shot-marks-evidence.md`.
 >
-> **Approval status: draft, not approved.**
+> **Approval status: approved 2026-12-03 by the maintainer ("Yes", relayed by the
+> project coordinator), as of commit b99dab5.**
 
 - **Tier: 3.** Sync protocol and engine. A wrong rule here wedges a pull,
   splits a session's family, or puts marks on the web that no longer belong to
