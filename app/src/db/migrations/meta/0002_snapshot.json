@@ -294,13 +294,9 @@
         "falt_stations_session_id_sessions_id_fk": {
           "name": "falt_stations_session_id_sessions_id_fk",
           "tableFrom": "falt_stations",
-          "columnsFrom": [
-            "session_id"
-          ],
+          "columnsFrom": ["session_id"],
           "tableTo": "sessions",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -368,13 +364,9 @@
         "firearm_calibers_firearm_id_firearms_id_fk": {
           "name": "firearm_calibers_firearm_id_firearms_id_fk",
           "tableFrom": "firearm_calibers",
-          "columnsFrom": [
-            "firearm_id"
-          ],
+          "columnsFrom": ["firearm_id"],
           "tableTo": "firearms",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -442,13 +434,9 @@
         "firearm_groups_firearm_id_firearms_id_fk": {
           "name": "firearm_groups_firearm_id_firearms_id_fk",
           "tableFrom": "firearm_groups",
-          "columnsFrom": [
-            "firearm_id"
-          ],
+          "columnsFrom": ["firearm_id"],
           "tableTo": "firearms",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -674,13 +662,9 @@
         "licenses_firearm_id_firearms_id_fk": {
           "name": "licenses_firearm_id_firearms_id_fk",
           "tableFrom": "licenses",
-          "columnsFrom": [
-            "firearm_id"
-          ],
+          "columnsFrom": ["firearm_id"],
           "tableTo": "firearms",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -769,13 +753,9 @@
         "maintenance_events_firearm_id_firearms_id_fk": {
           "name": "maintenance_events_firearm_id_firearms_id_fk",
           "tableFrom": "maintenance_events",
-          "columnsFrom": [
-            "firearm_id"
-          ],
+          "columnsFrom": ["firearm_id"],
           "tableTo": "firearms",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -947,13 +927,9 @@
         "series_session_id_sessions_id_fk": {
           "name": "series_session_id_sessions_id_fk",
           "tableFrom": "series",
-          "columnsFrom": [
-            "session_id"
-          ],
+          "columnsFrom": ["session_id"],
           "tableTo": "sessions",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1011,10 +987,7 @@
       "indexes": {
         "session_tags_session_tag_idx": {
           "name": "session_tags_session_tag_idx",
-          "columns": [
-            "session_id",
-            "tag_id"
-          ],
+          "columns": ["session_id", "tag_id"],
           "isUnique": false
         }
       },
@@ -1022,26 +995,18 @@
         "session_tags_session_id_sessions_id_fk": {
           "name": "session_tags_session_id_sessions_id_fk",
           "tableFrom": "session_tags",
-          "columnsFrom": [
-            "session_id"
-          ],
+          "columnsFrom": ["session_id"],
           "tableTo": "sessions",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         },
         "session_tags_tag_id_tags_id_fk": {
           "name": "session_tags_tag_id_tags_id_fk",
           "tableFrom": "session_tags",
-          "columnsFrom": [
-            "tag_id"
-          ],
+          "columnsFrom": ["tag_id"],
           "tableTo": "tags",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1266,26 +1231,18 @@
         "sessions_firearm_id_firearms_id_fk": {
           "name": "sessions_firearm_id_firearms_id_fk",
           "tableFrom": "sessions",
-          "columnsFrom": [
-            "firearm_id"
-          ],
+          "columnsFrom": ["firearm_id"],
           "tableTo": "firearms",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         },
         "sessions_ammo_lot_id_ammo_lots_id_fk": {
           "name": "sessions_ammo_lot_id_ammo_lots_id_fk",
           "tableFrom": "sessions",
-          "columnsFrom": [
-            "ammo_lot_id"
-          ],
+          "columnsFrom": ["ammo_lot_id"],
           "tableTo": "ammo_lots",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1404,13 +1361,9 @@
         "shot_marks_shot_id_shots_id_fk": {
           "name": "shot_marks_shot_id_shots_id_fk",
           "tableFrom": "shot_marks",
-          "columnsFrom": [
-            "shot_id"
-          ],
+          "columnsFrom": ["shot_id"],
           "tableTo": "shots",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1485,13 +1438,9 @@
         "shots_series_id_series_id_fk": {
           "name": "shots_series_id_series_id_fk",
           "tableFrom": "shots",
-          "columnsFrom": [
-            "series_id"
-          ],
+          "columnsFrom": ["series_id"],
           "tableTo": "series",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1580,13 +1529,9 @@
         "sight_settings_firearm_id_firearms_id_fk": {
           "name": "sight_settings_firearm_id_firearms_id_fk",
           "tableFrom": "sight_settings",
-          "columnsFrom": [
-            "firearm_id"
-          ],
+          "columnsFrom": ["firearm_id"],
           "tableTo": "firearms",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1664,10 +1609,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "sync_outbox_table_name_row_id_pk": {
-          "columns": [
-            "table_name",
-            "row_id"
-          ],
+          "columns": ["table_name", "row_id"],
           "name": "sync_outbox_table_name_row_id_pk"
         }
       },
@@ -1703,10 +1645,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "sync_pending_rows_table_name_row_id_pk": {
-          "columns": [
-            "table_name",
-            "row_id"
-          ],
+          "columns": ["table_name", "row_id"],
           "name": "sync_pending_rows_table_name_row_id_pk"
         }
       },
@@ -1770,10 +1709,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "sync_refusal_marks_table_name_row_id_pk": {
-          "columns": [
-            "table_name",
-            "row_id"
-          ],
+          "columns": ["table_name", "row_id"],
           "name": "sync_refusal_marks_table_name_row_id_pk"
         }
       },
@@ -1847,9 +1783,7 @@
       "indexes": {
         "tags_name_idx": {
           "name": "tags_name_idx",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": false
         }
       },
@@ -1930,13 +1864,9 @@
         "training_samples_series_id_series_id_fk": {
           "name": "training_samples_series_id_series_id_fk",
           "tableFrom": "training_samples",
-          "columnsFrom": [
-            "series_id"
-          ],
+          "columnsFrom": ["series_id"],
           "tableTo": "series",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
