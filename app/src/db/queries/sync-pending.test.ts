@@ -5,7 +5,7 @@ import type { ChangeRow, SyncTableName } from '@shotledger/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { series, sessions, shots, syncOutbox, syncPendingRows } from '../schema';
+import { series, sessions, shotMarks, shots, syncOutbox, syncPendingRows } from '../schema';
 import { createTestDb } from '../test-db';
 import type { Database } from '../types';
 import { addSeries } from './series';
@@ -255,5 +255,63 @@ describe('the pending table is sync bookkeeping', () => {
     await store.applyChanges([family.series]);
     resetSyncBookkeeping(db);
     expect(pending()).toEqual([]);
+  });
+});
+
+// docs/specs/sync-shot-marks-spec.md S6, S6b: a mark is a child of its shot.
+describe('S6 S6b a pulled shot mark', () => {
+  function pulledMark(shot: ChangeRow, seq: number): ChangeRow {
+    const shotId = shot.rowId;
+    const payload = {
+      id: 'mark-1',
+      created_at: '2026-10-01T10:00:00.000Z',
+      updated_at: '2026-10-01T10:00:00.000Z',
+      deleted_at: null,
+      shot_id: shotId,
+      x_mm: -3.5,
+      y_mm: 12.25,
+      caliber_mm: 9,
+    };
+    return {
+      tableName: 'shot_marks',
+      rowId: 'mark-1',
+      seq,
+      payload,
+      deletedAt: null,
+      updatedAt: payload.updated_at,
+      arrival: seq,
+    } as ChangeRow;
+  }
+
+  it('S6 applies in one pull with its shot, whatever order the batch lists them', async () => {
+    const mark = pulledMark(family.shot, 4);
+    await store.applyChanges([mark, family.shot, family.series, family.session]);
+    expect(db.select().from(shotMarks).all()).toEqual([
+      {
+        id: 'mark-1',
+        createdAt: '2026-10-01T10:00:00.000Z',
+        updatedAt: '2026-10-01T10:00:00.000Z',
+        deletedAt: null,
+        shotId: family.shot.rowId,
+        xMm: -3.5,
+        yMm: 12.25,
+        caliberMm: 9,
+      },
+    ]);
+    expect(pending()).toEqual([]);
+    expect(db.select().from(syncOutbox).all()).toEqual([]); // applied, not re-queued
+  });
+
+  it('S6b waits in sync_pending_rows without its shot, and is promoted when the shot arrives', async () => {
+    const mark = pulledMark(family.shot, 4);
+    await store.applyChanges([mark]);
+    expect(db.select().from(shotMarks).all()).toEqual([]);
+    expect(pending()).toEqual(['shot_marks/mark-1']);
+    expect(violations()).toEqual([]);
+
+    await store.applyChanges([family.session, family.series, family.shot]);
+    expect(ids(db.select().from(shotMarks).all())).toEqual(['mark-1']);
+    expect(pending()).toEqual([]);
+    expect(violations()).toEqual([]);
   });
 });

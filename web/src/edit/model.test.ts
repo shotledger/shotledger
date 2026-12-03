@@ -113,6 +113,7 @@ function tables(): PulledTables {
     ammo_lots: byId({ ...common('a1'), label: 'Lot 1' }),
     session_tags: empty(),
     settings: empty(),
+    shot_marks: empty(),
   };
 }
 

@@ -35,6 +35,7 @@ import { licenseCheckHash } from './shell/route';
 import { periodLabel, trendLine } from '../../app/src/features/stats/stats-filters';
 import type { PulledTables } from './pull';
 import { BarChart, LineChart, ScatterPlot } from './report/charts';
+import { CrossSessionCard } from './report/cross-session';
 import { FilterBar } from './report/filters';
 import { statsInputs, statsReport } from './stats-inputs';
 import { showAxisDate, showDate, showDay } from './dates';
@@ -172,6 +173,8 @@ export function Statistics({
           chart={chart}
         />
       )}
+      {/* Last, as on the phone, and also under the empty state. */}
+      <CrossSessionCard tables={tables} filter={filter} />
     </div>
   );
 }

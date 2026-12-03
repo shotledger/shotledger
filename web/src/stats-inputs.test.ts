@@ -55,6 +55,7 @@ function tables(): PulledTables {
     ammo_lots: table([]),
     session_tags: new Map(),
     settings: new Map(),
+    shot_marks: new Map(),
   };
 }
 

@@ -15,6 +15,13 @@
       "when": 1795644191419,
       "tag": "0001_sync_pending_rows",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796269487984,
+      "tag": "0002_sync_shot_marks",
+      "breakpoints": true
     }
   ]
 }

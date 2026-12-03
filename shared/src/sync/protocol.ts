@@ -54,6 +54,8 @@ export const SYNC_TABLE_NAMES = [
   'sight_settings',
   'session_tags',
   'settings',
+  // Photo-scoring geometry (docs/specs/sync-shot-marks-spec.md §3.1).
+  'shot_marks',
 ] as const;
 
 export const SyncTableNameSchema = z.enum(SYNC_TABLE_NAMES);

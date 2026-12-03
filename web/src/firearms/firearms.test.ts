@@ -124,6 +124,7 @@ function tables({
     tags: empty(),
     ammo_lots: empty(),
     session_tags: empty(),
+    shot_marks: empty(),
   };
 }
 

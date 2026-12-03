@@ -17,6 +17,7 @@ import {
   sessionTags,
   sessions,
   settings,
+  shotMarks,
   shots,
   sightSettings,
   tags,
@@ -37,4 +38,5 @@ export const SYNC_TABLES: Record<SyncTableName, SQLiteTable> = {
   sight_settings: sightSettings,
   session_tags: sessionTags,
   settings,
+  shot_marks: shotMarks,
 };

@@ -1,5 +1,5 @@
 // Target photos in the session detail, the photos picked to compare, and the
-// compare view that shows them side by side. No marks: shot_marks is not synced.
+// compare view that shows them side by side. Marks are drawn in the Group view (group.tsx), not on the photos.
 import { tenthsToScore } from '@shotledger/shared/src/scoring/totals';
 import { createContext, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -61,8 +61,8 @@ rebuild tables; the migration gate then moves dangling synced rows aside
 (`foreign_key_check`), turns them on and reads the setting back, and the app
 stops if it reads off. Two kinds of existing dangling row stay where they
 are: one with a queued local change (moved at a later open, once its push is
-acknowledged) and one in a table that does not sync (`shot_marks`,
-`training_samples`), which has no pending form. Sync
+acknowledged) and one in a table that does not sync (`training_samples`), which has no pending
+form. Sync
 can pull a child before its parent, or one whose parent never arrives (a
 refused parent deleted elsewhere, a discarded change); such a row waits in
 `sync_pending_rows` and moves into its table, in the same transaction, once
@@ -144,11 +144,19 @@ bundle check that also catches relative imports, are in
 and the 100% coverage gate; drizzle-kit and the app's migration tests check it.
 
 **What syncs.** Exactly the tables in `SYNC_TABLE_NAMES`
-(`shared/src/sync/protocol.ts`), an allowlist. `shot_marks` and
-`training_samples` stay on the device on purpose: target photos and what is
-derived from them are personal data with nowhere off-device they may go
-(AGENTS.md hard rule 7). The sync bookkeeping tables (`sync_outbox`,
+(`shared/src/sync/protocol.ts`), an allowlist. `training_samples` stays on
+the device: it is the opt-in store for training a hole detector, and nothing
+reads it anywhere else. The sync bookkeeping tables (`sync_outbox`,
 `sync_state`, `sync_control`, `photo_queue`) are device-local by nature.
+
+- `shot_marks` syncs as a member of its session's family, owned by its shot
+  (`docs/specs/sync-shot-marks-spec.md`), so the web draws the same heat map
+  and Group view as the phone from the same marks. A mark is target
+  millimeters; the photo it was made on syncs on its own terms (Photo policy
+  above). Rejected: keeping marks on the device (the web would lack both
+  views for good, against web parity); syncing derived figures per session
+  instead (a second, stored copy of what the marks say, which goes stale, and
+  no heat map can be drawn from it).
 
 - `session_tags` gives each link its own id. Unlink is a tombstone, and a
   tombstone is terminal for its id, so re-linking writes a new row. There is no

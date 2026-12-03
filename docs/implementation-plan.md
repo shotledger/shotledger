@@ -552,6 +552,12 @@ and per-ammo-lot aggregates.
       series count). Plain numbers, hidden with no history, none for fält —
       `shared/src/session-entry/recap.ts`,
       `app/src/features/session/recap-format.ts`.
+- [x] #949: shot marks sync, so the web shows the phone's **Where Your Shots
+      Land** heat map and a session's Group view from the same marks and the
+      same functions (`app/src/features/stats/cross-session-group.ts`,
+      `app/src/features/photo-scoring/session-group.ts`,
+      `web/src/sessions/marks.ts`); spec and evidence in
+      `docs/specs/sync-shot-marks-*.md`.
 - **Done when:** stats screens render from seed deterministically
   (Maestro screenshot compares stable numbers), formulas unit-tested
   against hand-computed fixtures.
@@ -1165,8 +1171,10 @@ restates §0 rules 1–6 verbatim.
 > `docs/specs/photo-scoring-phase1-{spec,evidence}.md`; the feasibility work
 > it rests on is `docs/specs/cv-spike-report.md`. It added the `shot_marks`
 > table (migration `0002_young_hardball`) and two runtime dependencies,
-> `react-native-fast-opencv` and `expo-image-manipulator` (§2). Phase 2 — the
-> learned hole detector and the score-analysis heatmap — remains deferred.
+> `react-native-fast-opencv` and `expo-image-manipulator` (§2). Phase 2's
+> learned hole detector remains deferred. Its score-analysis heatmap has
+> shipped: the phone's cross-session heat map and Group view (#138), and on
+> the web since #949.
 >
 > **Tap-to-mark now runs a fitted hole/patch filter** as a second gate, on
 > `feat/cv-hole-patch-filter`: six texture descriptors of the 12 mm crop and a

@@ -140,8 +140,9 @@ session's **Stats** view, with **Vs. Your Usual Form**, is on the phone only.
 Above the report sits your license-activity status, when a profile is chosen;
 see [License activity](license-activity.md#on-the-web).
 
-The web has no **Export JSON** and no **Where Your Shots Land** heat map; use
-the phone for those. A custom range whose **From** is after its **To**
+**Where Your Shots Land** sits at the end of the page, as on the phone, from the
+same marks: sync carries the marks you placed when scoring from a photo. The
+web has no **Export JSON**; use the phone for that. A custom range whose **From** is after its **To**
 matches nothing, and the page says so. Its dates are typed as on
 [Enter Series](entering-series-on-the-web.md), or picked with the calendar
 button.

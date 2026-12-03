@@ -57,6 +57,7 @@ describe('the edge lists', () => {
     expect(OWNERSHIP_EDGES).toEqual([
       { child: 'series', column: 'session_id', parent: 'sessions' },
       { child: 'shots', column: 'series_id', parent: 'series' },
+      { child: 'shot_marks', column: 'shot_id', parent: 'shots' },
       { child: 'falt_stations', column: 'session_id', parent: 'sessions' },
       { child: 'session_tags', column: 'session_id', parent: 'sessions' },
       { child: 'licenses', column: 'firearm_id', parent: 'firearms' },
@@ -70,6 +71,14 @@ describe('the edge lists', () => {
       { child: 'sessions', column: 'ammo_lot_id', parent: 'ammo_lots' },
       { child: 'session_tags', column: 'tag_id', parent: 'tags' },
     ]);
+  });
+});
+
+// docs/specs/sync-shot-marks-spec.md S3.
+describe('S3 shot marks', () => {
+  it('belong to the session family, owned by their shot', () => {
+    expect(familyKind('shot_marks')).toBe('session');
+    expect(ownerOf('shot_marks', { shot_id: 's1' })).toEqual({ tableName: 'shots', rowId: 's1' });
   });
 });
 

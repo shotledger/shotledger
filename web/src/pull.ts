@@ -9,7 +9,8 @@ import type {
 } from '@shotledger/shared/src/sync';
 
 /** The tables the pages read: Statistics, the account download (which carries
- *  the maintenance log, #727 M6), Enter Series, the Firearms pages (#796). */
+ *  the maintenance log, #727 M6), Enter Series, the Firearms pages (#796), and
+ *  the shot marks behind the heat map and Group view (sync-shot-marks spec). */
 export const WEB_TABLES = [
   'sessions',
   'series',
@@ -25,6 +26,7 @@ export const WEB_TABLES = [
   'ammo_lots',
   'session_tags',
   'settings',
+  'shot_marks',
 ] as const satisfies readonly SyncTableName[];
 
 export type WebTable = (typeof WEB_TABLES)[number];

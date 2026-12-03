@@ -1,3 +1,4 @@
+import { getTableName } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -18,6 +19,7 @@ import {
   SYNCED_SETTING_KEYS,
   SyncTableNameSchema,
 } from './protocol';
+import { SYNC_TABLES } from './tables';
 
 const validClientChange = {
   clientChangeId: '11111111-1111-4111-8111-111111111111',
@@ -361,5 +363,25 @@ describe('session_tags and settings (sync-tags-settings spec)', () => {
     expect(isSyncableSettingRow('birthYear', { value: '1980' })).toBe(false);
     expect(isSyncableSettingRow('birthYear', 'birthYear')).toBe(false);
     expect(isSyncableSettingRow('birthYear', undefined)).toBe(false);
+  });
+});
+
+// docs/specs/sync-shot-marks-spec.md S1, N1, N7.
+describe('shot marks (sync-shot-marks spec)', () => {
+  it('S1 the table enum carries shot_marks, mapped to its Drizzle table', () => {
+    expect(SYNC_TABLE_NAMES).toContain('shot_marks');
+    expect(getTableName(SYNC_TABLES.shot_marks)).toBe('shot_marks');
+    expect(
+      ClientChangeSchema.safeParse({ ...validClientChange, tableName: 'shot_marks' }).success,
+    ).toBe(true);
+  });
+
+  it('N1 training samples stay on the device', () => {
+    expect(SyncTableNameSchema.safeParse('training_samples').success).toBe(false);
+  });
+
+  it('N7 the protocol version is unchanged', () => {
+    expect(PROTOCOL_VERSION).toBe(1);
+    expect(MIN_SUPPORTED_PROTOCOL_VERSION).toBe(1);
   });
 });

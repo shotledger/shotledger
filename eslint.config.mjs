@@ -166,9 +166,12 @@ export default tseslint.config(
       'app/src/components/time-series-chart-math.ts',
       'app/src/features/dates/format.ts',
       'app/src/features/home/home-session-row.ts',
+      'app/src/features/photo-scoring/face-buckets.ts',
+      'app/src/features/photo-scoring/session-group.ts',
       'app/src/features/session/falt-session-result.ts',
       'app/src/features/session/format-falt-result.ts',
       'app/src/features/session/labels.ts',
+      'app/src/features/stats/cross-session-group.ts',
       'app/src/theme/colors.ts',
     ],
     rules: {
