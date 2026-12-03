@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import en from '../../../app/src/i18n/en.json';
 import type { PulledTables } from '../pull';
+import type { AmmoLotRow } from './ammo';
 import type { FirearmListRow } from './model';
 
 // The page's language, without the DOM that ../i18n writes to. Files share a
@@ -17,7 +18,7 @@ vi.mock('../i18n', () => ({ default: { language: 'en' } }));
 vi.resetModules();
 vi.stubGlobal('navigator', { language: 'en-GB' });
 
-const { Firearms, FirearmRows } = await import('./firearms');
+const { AmmoRows, Firearms, FirearmRows } = await import('./firearms');
 
 const NOW = Date.now();
 const STAMP = '2026-01-01T00:00:00.000Z';
@@ -184,7 +185,7 @@ describe('the Firearms list on the web', () => {
     const html = renderToStaticMarkup(
       createElement(FirearmRows, {
         rows: [row],
-        shown: { licenseActivity: true, maintenance: true, sightSettings: true },
+        shown: { ammoLots: true, licenseActivity: true, maintenance: true, sightSettings: true },
       }),
     );
     expect(html).toContain('href="#firearms/f3"');
@@ -256,5 +257,53 @@ describe('a firearm on the web', () => {
     const html = render(tables(), 'nope');
     expect(html).toContain('href="#firearms"');
     expect(html).not.toContain('Rounds Fired');
+  });
+});
+
+describe('Ammunition (#959)', () => {
+  const lot: AmmoLotRow = {
+    id: 'a1',
+    label: '9 mm handload',
+    quantity: 50,
+    isHandload: true,
+    bulletMake: 'H&N',
+    bulletModel: null,
+    bulletWeightGr: 124,
+    powder: null,
+    powderChargeGr: null,
+    sessionCount: 2,
+    shotCount: 20,
+  };
+  const ammo = (rows: AmmoLotRow[]) => renderToStaticMarkup(createElement(AmmoRows, { rows }));
+
+  it('offers the Ammunition segment under the phone title, unless hidden', () => {
+    const html = render();
+    expect(html).toContain('Firearms &amp; Ammo');
+    expect(html).toContain('Ammunition');
+    const off = render(tables({ settings: [...PROFILE, hidden('showAmmoLots')] }));
+    expect(off).not.toContain('Ammunition');
+    expect(off).not.toContain('Firearms &amp; Ammo');
+  });
+
+  it('shows a lot as the phone row does: load, usage and rounds left', () => {
+    const html = ammo([lot]);
+    expect(html).toContain('9 mm handload');
+    expect(html).toContain('Handload');
+    expect(html).toContain('H&amp;N 124 gr');
+    expect(html).toContain('2 sessions · 20 shots');
+    expect(html).toContain('30 rounds left');
+    expect(html).not.toContain('tone-line');
+  });
+
+  it('says Running Low and Used Up in their tones, and nothing without a quantity', () => {
+    expect(ammo([{ ...lot, shotCount: 45 }])).toMatch(/tone-warning.*Running Low · 5 rounds left/);
+    expect(ammo([{ ...lot, shotCount: 52 }])).toMatch(
+      /tone-danger.*Used Up · 2 rounds more fired than the quantity/,
+    );
+    expect(ammo([{ ...lot, quantity: null }])).not.toContain('left');
+  });
+
+  it('says so when there are no lots', () => {
+    expect(ammo([])).toContain('No Ammo Lots Yet');
   });
 });

@@ -117,7 +117,10 @@ tests against each mutant. A mutant the tests still pass on "survived",
 which means a bug of that shape would ship unnoticed. The score is the
 share of mutants killed; `stryker.config.json` breaks the build below 95%
 and lists exactly which modules are mutated. Run `pnpm mutation`. It is
-slow, so it is part of `pnpm gauntlet`, not of `pnpm check`.
+slow (about 25 minutes), so it is part of `pnpm gauntlet`, not of `pnpm check`.
+Stryker runs the tests through `vitest.stryker.config.ts`, which isolates
+each test file: Stryker's per-test coverage misses hits once test files share
+a module cache, as `vitest.config.ts` lets them for speed.
 
 #### CI runners
 

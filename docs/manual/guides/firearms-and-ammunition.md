@@ -147,6 +147,25 @@ If you never handload, switch off **Settings → Optional Fields → Handloads**
 the handload switch and recipe leave the ammunition form's Details. A lot that is already
 a handload keeps them.
 
+### Rounds left
+
+A lot with a quantity shows how many rounds it has left, on the Ammo list and
+at the top of the lot's page: the quantity minus every round fired in the
+sessions logged with it, counted
+[the same way as the firearm's round count](../explanation/how-shots-are-counted.md).
+Nothing is subtracted when you save a session; the figure is worked out each
+time, so editing or deleting a session, or changing the quantity, keeps it
+right. A deleted session does not count.
+
+At a tenth of the quantity or less it says **Running Low**, amber: 5 rounds
+of a 50-round box, 100 of a 1000-round case. At none left it says
+**Used Up**, red. If you fired more than the quantity, it says by how many,
+so you can correct the quantity when you bought more.
+
+A lot with no quantity shows only its usage. With sync on, the web app shows
+the same on its Ammunition list: see
+[Your account on the web](your-account-on-the-web.md#firearms).
+
 ### Merging two lots that are the same
 
 When one lot was entered twice, open the copy you do not want and tap

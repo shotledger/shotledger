@@ -445,6 +445,19 @@ describe('coverage (#318)', () => {
     expect(coverage).toEqual({ considered: 267, counted: 2, ungrouped: 0 });
   });
 
+  it('R9b: freeform coverage counts a counted session with no weapon group as ungrouped', () => {
+    const coverage = freeformPbCoverage(
+      [
+        freeformSession({ sessionId: 'a', weaponGroup: null }),
+        freeformSession({ sessionId: 'b', weaponGroup: '' }),
+        freeformSession({ sessionId: 'c' }),
+        freeformSession({ sessionId: 'd', weaponGroup: null, seriesTenths: [] }),
+      ],
+      4,
+    );
+    expect(coverage).toEqual({ considered: 4, counted: 3, ungrouped: 2 });
+  });
+
   it('R10: a session with no scored series is considered but not counted', () => {
     const coverage = freeformPbCoverage([freeformSession({ seriesTenths: [] })], 10);
     expect(coverage.counted).toBe(0);

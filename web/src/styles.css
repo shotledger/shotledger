@@ -1607,6 +1607,29 @@ a.button.secondary {
   margin: 0;
 }
 
+/* Account's refused changes, each with Discard (sync-discard-refused-spec §2.4). */
+.refusals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.refusals li {
+  padding: var(--space-two) 0;
+  border-top: 1px solid var(--border);
+}
+
+.refusal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-two);
+}
+
+.refusal-row p {
+  margin: 0;
+}
+
 @media (max-width: 720px) {
   .edit-series .series-row {
     grid-template-columns: 72px minmax(0, 1fr);
@@ -2047,4 +2070,45 @@ a.license-activity:hover > span:first-child {
 .firearm-facts dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+}
+
+/* An ammo lot row (#959): the label with its Handload badge, as the phone's
+   ListRow puts the chip beside the title. */
+.ammo-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-three);
+}
+
+/* The session recap (#958): plain rows, the figures right-aligned. */
+.recap {
+  display: grid;
+  gap: 8px;
+}
+
+.recap h2 {
+  margin: 0;
+}
+
+.recap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.recap-figures {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.recap-value {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.recap-basis {
+  font-size: 12px;
+  margin: 0;
 }

@@ -201,6 +201,25 @@ decimal.
 I ett mästerskapsformat delas totalen upp i **före final** och **final**,
 eftersom de bedöms var för sig.
 
+## Jämfört med tidigare pass
+
+Under resultatet ställer **Jämfört med tidigare** passets total mot de pass du
+skjutit före det som går att jämföra rättvist: samma gren, matchupplägg,
+vapengrupp och poängräkning, samma antal skott per serie och samma antal
+räknande serier, final inräknad, och samma antal skott, så en serie som sparats
+kort jämförs bara med pass som är lika korta. Provserier och tomma serier
+räknas inte.
+
+- **Snitt senaste** är medeltotalen för de fem senaste av de passen, eller för
+  så många som finns.
+- **Personbästa** är den bästa totalen bland dem alla, med datum. Av två lika
+  totaler gäller det tidigare datumet.
+
+Varje rad slutar med skillnaden för det här passet, till exempel _Det här
+passet +3.6_. Bara tidigare pass räknas, så ett gammalt pass visar jämförelsen
+som den var den dagen. Finns inget jämförbart pass före det visas inte kortet.
+Fältskjutning har inget kort: resultatet är träffar och figurer, inte en total.
+
 ## Nationell helmatch
 
 **Hela matchen** i nationell helmatch kommer som tre delmoment om fyra serier:

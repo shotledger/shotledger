@@ -39,6 +39,11 @@ describe('NoiseFloorTracker', () => {
     expect(afterFall).toBeGreaterThan(afterRise);
   });
 
+  it('moves by the configured fraction of the gap on each side', () => {
+    expect(new NoiseFloorTracker({ initialDb: -20 }).push(-60)).toBeCloseTo(-23.2, 10);
+    expect(new NoiseFloorTracker({ initialDb: -60 }).push(-20)).toBeCloseTo(-59.84, 10);
+  });
+
   it('barely moves for a single loud transient', () => {
     const tracker = new NoiseFloorTracker({ initialDb: -50 });
     for (let i = 0; i < 200; i += 1) tracker.push(-50);
@@ -107,6 +112,37 @@ describe('MicDiagnosticsRecorder', () => {
     expect(snapshot.droppedSampleCount).toBe(2);
     expect(snapshot.totalSampleCount).toBe(5);
     expect(recorder.getLiveStats().sampleCount).toBe(3);
+  });
+
+  it('keeps every sample when the buffer is exactly full', () => {
+    const recorder = new MicDiagnosticsRecorder({ maxSamples: 3 });
+    for (let i = 0; i < 3; i += 1) recorder.push(i * 60, -50 + i);
+
+    const snapshot = recorder.getSnapshot();
+    expect(snapshot.samples.map((s) => s.atMs)).toEqual([0, 60, 120]);
+    expect(snapshot.droppedSampleCount).toBe(0);
+    expect(recorder.getLiveStats().sampleCount).toBe(3);
+  });
+
+  it('reports the lowest level wherever it falls in the recording', () => {
+    const recorder = new MicDiagnosticsRecorder();
+    recorder.push(0, -30);
+    recorder.push(60, -70);
+    recorder.push(120, -20);
+
+    const snapshot = recorder.getSnapshot();
+    expect(snapshot.minDb).toBe(-70);
+    expect(snapshot.maxDb).toBe(-20);
+  });
+
+  it('analyzes a mark made when the buffer is exactly full', () => {
+    const recorder = new MicDiagnosticsRecorder({ maxSamples: 3 });
+    recorder.push(0, -50);
+    recorder.push(60, -10);
+    recorder.push(120, -50);
+    recorder.mark(120);
+
+    expect(recorder.getLiveStats().lastMark?.peakDb).toBe(-10);
   });
 
   it('reports duration and the retained level range', () => {
@@ -257,6 +293,48 @@ describe('analyzeMark', () => {
       { atMs: 220, db: -5, noiseFloorDb: -50 },
     ];
     expect(analyzeMark(twoEvents, { index: 0, atMs: 240 }).samplesAboveFloor).toBe(2);
+  });
+
+  it('includes a sample exactly at the start of the window', () => {
+    const edge = [{ atMs: 1_000, db: -5, noiseFloorDb: -50 }];
+    const mark = { index: 0, atMs: 1_000 + DEFAULT_MARK_WINDOW.lookbackMs };
+    expect(analyzeMark(edge, mark).peakDb).toBe(-5);
+  });
+
+  it('takes the earliest sample when two share the peak level', () => {
+    const tied = [
+      { atMs: 100, db: -10, noiseFloorDb: -50 },
+      { atMs: 160, db: -10, noiseFloorDb: -50 },
+      { atMs: 220, db: -40, noiseFloorDb: -50 },
+    ];
+    expect(analyzeMark(tied, { index: 0, atMs: 300 }).peakOffsetMs).toBe(200);
+  });
+
+  it('counts no loud samples when the peak is under the event threshold', () => {
+    const quiet = [
+      { atMs: 100, db: -41, noiseFloorDb: -50 },
+      { atMs: 160, db: -45, noiseFloorDb: -50 },
+    ];
+    expect(analyzeMark(quiet, { index: 0, atMs: 200 }).samplesAboveFloor).toBe(0);
+  });
+
+  it('counts samples sitting exactly at the event threshold', () => {
+    const edge = [
+      { atMs: 100, db: -40, noiseFloorDb: -50 },
+      { atMs: 160, db: -30, noiseFloorDb: -50 },
+      { atMs: 220, db: -40, noiseFloorDb: -50 },
+    ];
+    expect(analyzeMark(edge, { index: 0, atMs: 240 }).samplesAboveFloor).toBe(3);
+    const lone = [{ atMs: 100, db: -40, noiseFloorDb: -50 }];
+    expect(analyzeMark(lone, { index: 0, atMs: 200 }).samplesAboveFloor).toBe(1);
+  });
+
+  it('counts a loud sample at the very start of the window', () => {
+    const first = [
+      { atMs: 100, db: -30, noiseFloorDb: -50 },
+      { atMs: 160, db: -5, noiseFloorDb: -50 },
+    ];
+    expect(analyzeMark(first, { index: 0, atMs: 200 }).samplesAboveFloor).toBe(2);
   });
 
   it('honors a custom window', () => {

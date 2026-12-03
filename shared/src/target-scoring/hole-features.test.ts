@@ -118,6 +118,42 @@ describe('holeFeatures', () => {
     expect(edge.orientEntropy).toBeLessThan(noise.orientEntropy);
   });
 
+  it.each([
+    ['vertical step', (x: number) => (x < 16 ? 30 : 220)],
+    ['vertical step, other levels', (x: number) => (x < 11 ? 97 : 143)],
+    ['dark-to-light step', (x: number) => (x < 16 ? 220 : 30)],
+    ['horizontal-gradient ramp', (x: number) => 3 + x * 7],
+    ['shallow ramp', (x: number) => 100 + Math.floor(x / 3)],
+  ])('puts an exactly axis-aligned %s into a single direction bin', (_label, level) => {
+    // Rounding residue in the perpendicular derivative must not pick a
+    // neighbouring bin: the gradients of a straight edge all point one way.
+    const vertical = holeFeatures(crop(32, (x) => level(x)));
+    const horizontal = holeFeatures(crop(32, (_x, y) => level(y)));
+    expect(vertical.orientEntropy).toBeLessThan(1e-6);
+    expect(horizontal.orientEntropy).toBeLessThan(1e-6);
+  });
+
+  it.each([
+    [
+      [
+        10, 90, 10, 200, 200, 90, 90, 90, 200, 200, 90, 10, 90, 200, 200, 50, 50, 10, 200, 200, 10,
+        90, 10, 200, 200,
+      ],
+      0.999183524857548,
+    ],
+    [
+      [
+        10, 50, 50, 200, 200, 50, 50, 90, 200, 200, 90, 10, 90, 200, 200, 90, 90, 50, 200, 200, 10,
+        90, 10, 200, 200,
+      ],
+      0.9296871540086209,
+    ],
+  ])('snaps the rounding residue of a mirrored crop to zero (%#)', (data, entropy) => {
+    // Mathematically zero perpendicular gradients that float arithmetic leaves
+    // as ~1e-17; unsnapped, their sign moves pixels between direction bins.
+    expect(holeFeatures({ data, size: 5 }).orientEntropy).toBeCloseTo(entropy, 9);
+  });
+
   it('measures the center window as a magnitude, so polarity does not matter', () => {
     const bright = crop(30, (x, y) => (Math.abs(x - 15) < 5 && Math.abs(y - 15) < 5 ? 220 : 40));
     const dark = crop(30, (x, y) => (Math.abs(x - 15) < 5 && Math.abs(y - 15) < 5 ? 40 : 220));

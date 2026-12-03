@@ -5,13 +5,13 @@
 // switches. What the phone's screens write — a firearm, a caliber, a group, a
 // license, a maintenance event, an interval, a sight setting, archiving — the
 // web leaves to the phone (docs/manual/guides/license-activity.md, "On the
-// web"). The phone's Ammunition segment is not here either: the web has no
-// ammunition pages.
+// web"). The phone's Ammunition segment is here as a read-only list (#959,
+// ammo.ts); the lot's page on the phone is its edit form, so the web has none.
 import { resolveActiveSightSetting, sightTurnsBetween } from '@shotledger/shared/src/firearms';
 import { weaponGroupLabel } from '@shotledger/shared/src/disciplines';
 import { localDayStartIso } from '@shotledger/shared/src/dates';
 import { readAccountSettings } from '@shotledger/shared/src/sync-client/account-settings';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { licenseActivityKey } from '../../../app/src/features/compliance/activity-key';
@@ -20,6 +20,8 @@ import {
   missingFirearmFields,
   requiresLicense,
 } from '../../../app/src/features/firearms/completeness';
+import { formatAmmoRecipe } from '../../../app/src/features/ammo/format-ammo-recipe';
+import { roundsLeft, type RoundsLeft } from '../../../app/src/features/ammo/rounds-left';
 import {
   maintenanceEventLines,
   maintenanceEventTitle,
@@ -29,9 +31,11 @@ import {
   sightTurnsText,
 } from '../../../app/src/features/firearms/sight-turns-text';
 import { showDate, showDay } from '../dates';
+import { ChoiceGroup } from '../fields/choice';
 import type { PulledTables } from '../pull';
 import { PageTitle } from '../shell/shell';
 import { firearmHash } from '../shell/route';
+import { ammoLotsList, type AmmoLotRow } from './ammo';
 import { firearmDetail, firearmsList, type FirearmDetail, type FirearmListRow } from './model';
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
@@ -112,6 +116,7 @@ function Row({ row, shown }: { row: FirearmListRow; shown: Shown }) {
 }
 
 interface Shown {
+  ammoLots: boolean;
   licenseActivity: boolean;
   maintenance: boolean;
   sightSettings: boolean;
@@ -120,6 +125,7 @@ interface Shown {
 function shownOf(tables: Pick<PulledTables, 'settings'>): Shown {
   const settings = readAccountSettings(tables.settings);
   return {
+    ammoLots: settings.showAmmoLots,
     licenseActivity: settings.showLicenseActivity,
     maintenance: settings.showMaintenance,
     sightSettings: settings.showSightSettings,
@@ -137,38 +143,125 @@ export function FirearmRows({ rows, shown }: { rows: FirearmListRow[]; shown: Sh
   );
 }
 
+/** The phone's `RoundsLeftLine`: plain while plenty is left, a ToneLine once low or used up. */
+function RoundsLeftText({ left }: { left: RoundsLeft | null }) {
+  const { t } = useTranslation();
+  if (left === null) return null;
+  const rounds =
+    left.remaining < 0
+      ? t('ammo.roundsOver', { count: -left.remaining })
+      : t('ammo.roundsLeft', { count: left.remaining });
+  if (left.level === 'ok') return <span className="muted">{rounds}</span>;
+  return (
+    <span className="firearm-statuses">
+      <ToneLine
+        tone={left.level === 'low' ? 'warning' : 'danger'}
+        label={t('ammo.stockLine', {
+          status: t(left.level === 'low' ? 'ammo.lowStock' : 'ammo.usedUp'),
+          rounds,
+        })}
+      />
+    </span>
+  );
+}
+
+/** The phone's Ammunition segment rows: label, load, usage, rounds left (#959). */
+export function AmmoRows({ rows }: { rows: AmmoLotRow[] }) {
+  const { t } = useTranslation();
+  if (rows.length === 0) {
+    return (
+      <section className="card">
+        <h2>{t('ammo.emptyTitle')}</h2>
+      </section>
+    );
+  }
+  return (
+    <ul className="card firearm-list">
+      {rows.map((lot) => {
+        const recipe = formatAmmoRecipe(lot, (value) => t('ammo.grainsValue', { value }));
+        return (
+          <li key={lot.id} className="firearm-row ammo-row">
+            <span className="ammo-row-head">
+              <span className="firearm-row-name">{lot.label}</span>
+              {lot.isHandload && <span className="badge">{t('ammo.isHandload')}</span>}
+            </span>
+            {recipe && <span className="muted">{recipe}</span>}
+            <span className="muted">
+              {t('ammo.usageCount', { sessions: lot.sessionCount, shots: lot.shotCount })}
+            </span>
+            <RoundsLeftText left={roundsLeft(lot.quantity, lot.shotCount)} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+type Section = 'firearms' | 'ammo';
+
 function FirearmsList({ tables }: { tables: PulledTables }) {
   const { t } = useTranslation();
   const rows = useMemo(() => firearmsList(tables), [tables]);
   const shown = useMemo(() => shownOf(tables), [tables]);
+  const ammoRows = useMemo(() => (shown.ammoLots ? ammoLotsList(tables) : []), [tables, shown]);
+  const [chosen, setSection] = useState<Section>('firearms');
+  // Ammunition lots hidden (#801): the page is the firearms list alone, as on the phone.
+  const section: Section = shown.ammoLots ? chosen : 'firearms';
+  const sectionLabelId = useId();
   const [showArchived, setShowArchived] = useState(false);
   // Archived firearms (#799) sit behind a toggle under the active ones.
   const active = rows.filter((row) => !row.isArchived);
   const archived = rows.filter((row) => row.isArchived);
   return (
     <>
-      <PageTitle title={t('firearms.tabFirearms')} />
-      {active.length === 0 ? (
-        <section className="card">
-          <h2>{t('firearms.emptyTitle')}</h2>
-        </section>
+      <PageTitle title={t(shown.ammoLots ? 'firearms.title' : 'firearms.tabFirearms')} />
+      {shown.ammoLots && (
+        <>
+          <span id={sectionLabelId} hidden>
+            {t('firearms.title')}
+          </span>
+          <ChoiceGroup
+            labelledBy={sectionLabelId}
+            layout="segmented"
+            options={[
+              { value: 'firearms' as Section, label: t('firearms.tabFirearms') },
+              { value: 'ammo' as Section, label: t('firearms.tabAmmo') },
+            ]}
+            value={section}
+            onChange={setSection}
+          />
+        </>
+      )}
+      {section === 'ammo' ? (
+        <>
+          <AmmoRows rows={ammoRows} />
+          <p className="muted">{t('web.firearms.ammoReadOnly')}</p>
+        </>
       ) : (
-        <FirearmRows rows={active} shown={shown} />
+        <>
+          {active.length === 0 ? (
+            <section className="card">
+              <h2>{t('firearms.emptyTitle')}</h2>
+            </section>
+          ) : (
+            <FirearmRows rows={active} shown={shown} />
+          )}
+          {archived.length > 0 && (
+            <button
+              type="button"
+              className="secondary firearms-toggle"
+              aria-expanded={showArchived}
+              onClick={() => setShowArchived((was) => !was)}
+            >
+              {showArchived
+                ? t('firearms.hideArchived')
+                : t('firearms.showArchived', { count: archived.length })}
+            </button>
+          )}
+          {showArchived && archived.length > 0 && <FirearmRows rows={archived} shown={shown} />}
+          <p className="muted">{t('web.firearms.readOnly')}</p>
+        </>
       )}
-      {archived.length > 0 && (
-        <button
-          type="button"
-          className="secondary firearms-toggle"
-          aria-expanded={showArchived}
-          onClick={() => setShowArchived((was) => !was)}
-        >
-          {showArchived
-            ? t('firearms.hideArchived')
-            : t('firearms.showArchived', { count: archived.length })}
-        </button>
-      )}
-      {showArchived && archived.length > 0 && <FirearmRows rows={archived} shown={shown} />}
-      <p className="muted">{t('web.firearms.readOnly')}</p>
     </>
   );
 }

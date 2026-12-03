@@ -423,6 +423,13 @@
     "create": "Create Ammo Lot",
     "usage": "Usage",
     "usageCount": "{{sessions}} sessions · {{shots}} shots",
+    "roundsLeft_one": "{{count}} round left",
+    "roundsLeft_other": "{{count}} rounds left",
+    "roundsOver_one": "{{count}} round more fired than the quantity",
+    "roundsOver_other": "{{count}} rounds more fired than the quantity",
+    "lowStock": "Running Low",
+    "usedUp": "Used Up",
+    "stockLine": "{{status}} · {{rounds}}",
     "grainsValue": "{{value}} gr",
     "compareOpen": "Compare Lots",
     "compareOpenSubtitle": "See whether one lot actually shoots better than another.",
@@ -1307,6 +1314,33 @@
     "pendingChanges": "{{count}} change(s) waiting to upload",
     "refusedChanges": "{{count}} change(s) refused by the server and not synced",
     "heldChanges": "{{count}} change(s) waiting on a refused change",
+    "refusal": {
+      "discard": "Discard",
+      "confirmTitle": "Discard Refused Change?",
+      "confirmBody": "This deletes the refused change on all your devices, and any older version the server stores.",
+      "confirmMember": "The rest of the session will sync without it.",
+      "confirmRoot": "Everything that belongs to it is deleted with it.",
+      "waiting_one": "{{count}} change waits on it",
+      "waiting_other": "{{count}} changes wait on it",
+      "notOnDevice": "Not on this device",
+      "discardFailed": "Couldn't discard the change. Try again.",
+      "kind": {
+        "firearms": "Firearm",
+        "licenses": "License",
+        "firearm_groups": "Group",
+        "firearm_calibers": "Caliber",
+        "ammo_lots": "Ammo Lot",
+        "sessions": "Session",
+        "series": "Series",
+        "shots": "Shot",
+        "falt_stations": "Station",
+        "maintenance_events": "Maintenance",
+        "tags": "Tag",
+        "sight_settings": "Sight Setting",
+        "session_tags": "Session Tag",
+        "settings": "Setting"
+      }
+    },
     "server": "Server: {{url}}",
     "deleteTitle": "Delete Account",
     "deleteSubtitle": "Removes your account and everything synced to the server",
@@ -1691,7 +1725,8 @@
       "profileUnset": "No profile chosen. Your phone uses the default for its language."
     },
     "firearms": {
-      "readOnly": "The web shows your firearms as the app has recorded them. Add, change or archive a firearm in the app on your phone."
+      "readOnly": "The web shows your firearms as the app has recorded them. Add, change or archive a firearm in the app on your phone.",
+      "ammoReadOnly": "The web shows your ammunition lots as the app has recorded them. Add or change a lot, or compare lots, in the app on your phone."
     }
   },
   "notifications": {
@@ -1752,5 +1787,14 @@
     "sessionDetailsSummaryNoEntry": "Location, notes, tags",
     "seriesEntry": "Series Entry",
     "webSessionDetailsSummary": "Location, notes"
+  },
+  "recap": {
+    "title": "Compared With Earlier",
+    "recentAverage": "Recent Average",
+    "recentCount_one": "Last session",
+    "recentCount_other": "Last {{count}} sessions",
+    "record": "Personal Record",
+    "difference": "This session {{delta}}",
+    "basis": "Earlier sessions of the same discipline, match format, weapon group, scoring, shots per series, number of series and number of shots."
   }
 }

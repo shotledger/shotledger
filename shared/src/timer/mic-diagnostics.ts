@@ -284,7 +284,7 @@ export class MicDiagnosticsRecorder {
 
   /** Retained samples, oldest first. O(n) — call it on export, not per sample. */
   private retainedSamples(): DiagnosticSample[] {
-    const wrapped = this.totalSampleCount > this.maxSamples;
+    const wrapped = this.totalSampleCount >= this.maxSamples;
     const ordered = wrapped
       ? [...this.ring.slice(this.writeIndex), ...this.ring.slice(0, this.writeIndex)]
       : this.ring.slice(0, this.writeIndex);

@@ -137,6 +137,12 @@ included, or by the rounds fired; for fält, by six for each saved station,
 scratched and shoot-off ones included. Photos are sent first, and the session only
 once every photo has arrived; the phone downloads them like any synced photo.
 
+Once the session is saved and the page has fetched it again, **Compared With
+Earlier** appears under the form: the saved total against your recent average
+and personal record, as the phone shows on the session after its last series.
+See [Compared with earlier sessions](logging-a-session.md#compared-with-earlier-sessions).
+A session's own page under **Sessions** shows the same card.
+
 If the server refuses part of the session, the page says how many changes
 were refused and not saved, as the phone's Account screen counts refused
 changes, and your series stay on the page. **Sessions** shows what did arrive.

@@ -1,6 +1,6 @@
-// Ammo lot detail/edit (§4 M4 §5): usage (sessions x shots) at top, then
-// the same fields as new.tsx, editable in place — label, caliber and
-// quantity first, the optional rest folded under "Details" (#822). No separate detail vs
+// Ammo lot detail/edit (§4 M4 §5): usage (sessions x shots) and rounds left
+// (#959) at top, then the same fields as new.tsx, editable in place — label,
+// caliber and quantity first, the optional rest folded under "Details" (#822). No separate detail vs
 // edit route — lot-vs-lot comparison stays v3, so a form is the whole screen.
 import { muzzleEnergyJoules, powerFactor, TEXT_LIMITS } from '@shotledger/shared';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -24,6 +24,8 @@ import { db } from '@/db/client';
 import { getAmmoLot, listAmmoLots, mergeAmmoLots, updateAmmoLot } from '@/db/queries/ammo-lots';
 import { getAmmoLotUsage } from '@/db/queries/ammo-usage';
 import { parseMeasure, parseQuantity } from '@/features/ammo/quantity';
+import { roundsLeft } from '@/features/ammo/rounds-left';
+import { RoundsLeftLine } from '@/features/ammo/rounds-left-line';
 import { readTrackedInputs } from '@/features/settings/tracked-inputs';
 import { Spacing } from '@/theme/tokens';
 
@@ -118,6 +120,11 @@ export default function AmmoLotDetailScreen() {
         <ThemedText testID="ammo-usage">
           {t('ammo.usageCount', { sessions: usage.sessionCount, shots: usage.shotCount })}
         </ThemedText>
+        {/* From the saved quantity, not the field below: it moves on Save (#959). */}
+        <RoundsLeftLine
+          left={roundsLeft(lot.quantity, usage.shotCount)}
+          testID="ammo-rounds-left"
+        />
       </View>
 
       <Card>

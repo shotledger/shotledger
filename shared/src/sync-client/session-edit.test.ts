@@ -762,6 +762,47 @@ describe('edit builder', () => {
     ]);
   });
 
+  it('K7 a match format with no skeleton keeps the one-sighter rule and new sighter rows', () => {
+    const context = logbook();
+    const sessions = context.sessions as Map<string, Payload>;
+    sessions.set('s1', { ...sessions.get('s1')!, program_id: 'spsf-precision' });
+    // r2 is the sighter; marking r1 too is a second one.
+    expect(edit(draft('s1', {}, [asDrafted('r1', R1, true)]), context)).toEqual({
+      ok: false,
+      errors: [{ kind: 'secondSighter', row: 1 }],
+    });
+    // With r2 cleared, a new row marked as the sighter is stored as one.
+    const changes = changesOf(
+      edit(
+        draft('s1', {}, [
+          asDrafted('r2', R2, false),
+          { id: null, text: '9', isSighter: true, deleted: false },
+        ]),
+        context,
+      ),
+    );
+    expect(
+      changes.find((c) => c.tableName === 'series' && c.rowId !== 'r2')!.payload,
+    ).toMatchObject({ is_sighter: 1 });
+  });
+
+  it('K7 secondSighter lands only on the rows that newly mark one', () => {
+    // r2 stays the sighter, unchanged; r1 is newly marked.
+    expect(edit(draft('s1', {}, [asDrafted('r1', R1, true), asDrafted('r2', R2, true)]))).toEqual({
+      ok: false,
+      errors: [{ kind: 'secondSighter', row: 1 }],
+    });
+    // A deleted row marks nothing, even beside a second sighter.
+    expect(
+      edit(
+        draft('s1', {}, [
+          { ...asDrafted('r1', R1), deleted: true },
+          { id: null, text: '9', isSighter: true, deleted: false },
+        ]),
+      ),
+    ).toEqual({ ok: false, errors: [{ kind: 'secondSighter', row: 2 }] });
+  });
+
   it('K7 a sighter set on another device since the form opened still counts', () => {
     const context = logbook();
     const series = context.series as Map<string, Payload>;

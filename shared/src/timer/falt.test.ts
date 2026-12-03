@@ -85,6 +85,34 @@ describe('normalizeFaltSettings', () => {
   });
 });
 
+describe('normalizeFaltSettings — limits', () => {
+  it('accepts the longest and shortest legal times', () => {
+    const longest = normalizeFaltSettings({
+      ...solo,
+      shootingSeconds: 300,
+      laddaSeconds: 90,
+      partiSeconds: [299],
+    });
+    expect(longest.shootingSeconds).toBe(300);
+    expect(longest.laddaSeconds).toBe(90);
+    const shortest = normalizeFaltSettings({
+      ...solo,
+      shootingSeconds: 3,
+      laddaSeconds: 5,
+      partiSeconds: [],
+    });
+    expect(shortest.shootingSeconds).toBe(3);
+    expect(shortest.laddaSeconds).toBe(5);
+  });
+
+  it('rejects a time one past either limit', () => {
+    expect(() => normalizeFaltSettings({ ...solo, shootingSeconds: 301 })).toThrow();
+    expect(() => normalizeFaltSettings({ ...solo, laddaSeconds: 91 })).toThrow();
+    expect(() => normalizeFaltSettings({ ...solo, shootingSeconds: 2 })).toThrow();
+    expect(() => normalizeFaltSettings({ ...solo, laddaSeconds: 4 })).toThrow();
+  });
+});
+
 describe('buildFaltProgram — the timeline is anchored at ELD', () => {
   it('puts ELD at t = 0', () => {
     const eld = buildFaltProgram(solo).commands.find((cue) => cue.kind === 'eld');
@@ -202,6 +230,16 @@ describe('buildFaltProgram — partier, speech and vibration', () => {
       'eldUpphor',
       'patronUr',
       'visitation',
+    ]);
+  });
+
+  it('numbers a parti after ELD UPPHÖR when it falls inside the call', () => {
+    const program = buildFaltProgram({ ...solo, shootingSeconds: 8, partiSeconds: [6] });
+    expect(program.commands.slice(5).map((cue) => [cue.number, cue.kind])).toEqual([
+      [6, 'eldUpphor'],
+      [7, 'parti'],
+      [8, 'patronUr'],
+      [9, 'visitation'],
     ]);
   });
 
@@ -532,6 +570,20 @@ describe('FaltTimerEngine — solo mode', () => {
     ]);
   });
 
+  it('is shooting, with the full time left, at exactly ELD', () => {
+    const engine = new FaltTimerEngine(solo);
+    engine.start();
+    engine.advance(44_999);
+    expect(engine.getPhase()).toMatchObject({ kind: 'countdown', shootingRemainingMs: 0 });
+    engine.advance(1);
+    expect(engine.getPhase()).toMatchObject({
+      kind: 'shooting',
+      atMs: 0,
+      toEldMs: 0,
+      shootingRemainingMs: 8_000,
+    });
+  });
+
   it('walks prep → countdown → shooting → clearing → done', () => {
     const engine = new FaltTimerEngine(solo);
     engine.start();
@@ -689,6 +741,32 @@ describe('FaltTimerEngine — lifecycle', () => {
     expect(engine.advance(60_000)).toEqual([]);
   });
 
+  it('resumes after ELD but not once the program is over', () => {
+    const engine = new FaltTimerEngine(solo);
+    engine.start();
+    engine.advance(50_000);
+    engine.pause();
+    expect(engine.isRunning()).toBe(false);
+    engine.resume();
+    expect(engine.isRunning()).toBe(true);
+
+    engine.advance(600_000);
+    engine.pause();
+    engine.resume();
+    expect(engine.isRunning()).toBe(false);
+    expect(engine.getPhase().kind).toBe('done');
+  });
+
+  it('is not running after reset, and the clock stays at the start', () => {
+    const engine = new FaltTimerEngine(solo);
+    engine.start();
+    engine.advance(10_000);
+    engine.reset();
+    expect(engine.isRunning()).toBe(false);
+    expect(engine.advance(1_000)).toEqual([]);
+    expect(engine.getAtMs()).toBe(-45_000);
+  });
+
   it('stops the clock at the end of the program', () => {
     const engine = new FaltTimerEngine(solo);
     engine.start();
@@ -821,6 +899,29 @@ describe('FaltTimerEngine.seek', () => {
     // which SHOULD fire, but nothing earlier than the new position.
     const cues = engine.advance(0);
     expect(cues).toEqual([]);
+  });
+
+  it('fires the cues ahead of a position scrubbed back to, and none behind it', () => {
+    const engine = run();
+    engine.advance(10_000);
+    engine.pause();
+    engine.seek(-5_000);
+    engine.resume();
+    expect(engine.advance(14_000).map((c) => c.kind)).toEqual([
+      'fardiga',
+      'eld',
+      'eldUpphor',
+      'timeUp',
+    ]);
+  });
+
+  it('keeps a cue at exactly the scrubbed position spent, and what follows armed', () => {
+    const engine = run();
+    engine.pause();
+    engine.seek(0);
+    engine.resume();
+    expect(engine.advance(0)).toEqual([]);
+    expect(engine.advance(5_000).map((c) => c.kind)).toEqual(['eldUpphor']);
   });
 
   it('clamps to the program rather than running off either end', () => {

@@ -120,6 +120,37 @@ describe('mapStationResultsToFaltStations', () => {
     expect(result.ok && result.stations.map((s) => s.points)).toEqual([null, 27]);
   });
 
+  it('accepts a station whose points are null', () => {
+    const row = fixtureResultRow({
+      results: [
+        fixtureStationResult({ id: 1, stations_id: 1, hits: 5, figure_hits: 3, points: null }),
+      ],
+      results_finals: [],
+      results_distinguish: [],
+    });
+
+    expect(mapStationResultsToFaltStations(row)).toEqual({
+      ok: true,
+      stations: [{ position: 1, hits: 5, figuresHit: 3, points: null, isShootOff: false }],
+    });
+  });
+
+  it('maps a finals station as an ordinary station, not a shoot-off', () => {
+    const row = fixtureResultRow({
+      results: [station(1, 6, 3)],
+      results_finals: [station(2, 4, 2)],
+      results_distinguish: [],
+    });
+
+    expect(mapStationResultsToFaltStations(row)).toEqual({
+      ok: true,
+      stations: [
+        { position: 1, hits: 6, figuresHit: 3, points: null, isShootOff: false },
+        { position: 2, hits: 4, figuresHit: 2, points: null, isShootOff: false },
+      ],
+    });
+  });
+
   it('numbers shoot-off stations on after the round and flags them', () => {
     const row = fixtureResultRow({
       results: [station(1, 6, 3), station(2, 5, 3)],
@@ -176,6 +207,8 @@ describe('mapStationResultsToFaltStations', () => {
     ['hits on no figure', station(1, 4, 0), 'station 1: 4 hits spread over 0 figures'],
     ['hits with no figure count', station(1, 4, null), 'station 1: 4 hits but no figure count'],
     ['negative points', station(1, 4, 2, -3), 'station 1: points -3'],
+    ['negative figure count', station(1, 4, -1), 'station 1: figure_hits -1 with 4 hits'],
+    ['fractional figure count', station(1, 4, 1.5), 'station 1: figure_hits 1.5 with 4 hits'],
   ])('fails soft on %s rather than correcting it', (_label, bad, reason) => {
     const row = fixtureResultRow({
       results: [bad],

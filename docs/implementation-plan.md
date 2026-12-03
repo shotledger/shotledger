@@ -478,6 +478,11 @@ already is the sighter can un-set itself.)
 - [x] Ammo lots CRUD incl. handload recipe fields (powder, charge,
       bullet, primer, brass, COL); session links lot; per-lot usage
       count; lot-vs-lot comparison stays v3
+- [x] Rounds left per ammo lot (#959): quantity minus rounds fired in its
+      live sessions, computed on read (no stored counter); Running Low at a
+      tenth of the quantity, Used Up at none left or more fired than the
+      quantity; nothing shown without a quantity. The web's Firearms page
+      gains the phone's Ammunition segment, read-only, with the same rows
 - **Done when:** Maestro covers create-firearm → session → round count
   incremented → maintenance amber; notifications verified by unit-testing
   the scheduling function (not the OS delivery).
@@ -541,6 +546,12 @@ and per-ammo-lot aggregates.
       session — `shared/src/scoring/usual-form.ts`,
       `app/src/features/session/usual-form-card.tsx`; spec and evidence in
       `docs/specs/session-vs-usual-form-*.md`.
+- [x] #958: the session detail (phone and web) and the web's Enter Series
+      after a Save show a recap: the total against the recent average (last 5) and the personal record of the earlier comparable sessions (same
+      discipline, match format, weapon group, scoring, series length and
+      series count). Plain numbers, hidden with no history, none for fält —
+      `shared/src/session-entry/recap.ts`,
+      `app/src/features/session/recap-format.ts`.
 - **Done when:** stats screens render from seed deterministically
   (Maestro screenshot compares stable numbers), formulas unit-tested
   against hand-computed fixtures.
@@ -1273,6 +1284,13 @@ restates §0 rules 1–6 verbatim.
 > refusals; the phone keeps them as `sync_refusal_marks` so a pull does not
 > overwrite a held version, and Account & Sync and the web's account page
 > show the same two counts.
+>
+> **A refused change can be discarded** (#942, spec and evidence:
+> `docs/specs/sync-discard-refused-*`). Account & Sync and the web's
+> account page list each refused change with **Discard**, which pushes a
+> tombstone of the bad row through the shared `discardRefused`
+> (`shared/src/sync-client/discard.ts`); the server releases its family in
+> that batch. The phone runs it inside its one sync loop.
 
 > **All three timers have since shipped.** The time-limit/interval timer
 > (`feat/shot-timer`, `shared/src/timer/engine.ts`), the IPSC-style
