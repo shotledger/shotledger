@@ -272,6 +272,21 @@ button.text {
   font-size: 13px;
 }
 
+/* Where shots land (sessions/shot-pictures.tsx): the face scales down to the
+   card, never past its drawn size, and keeps its square. */
+.shot-picture {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 12px auto;
+  border-radius: var(--radius-medium);
+}
+
+.session-group h3 {
+  margin: 16px 0 8px;
+}
+
 .record {
   display: flex;
   justify-content: space-between;

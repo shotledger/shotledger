@@ -24,6 +24,7 @@ import {
 } from '../../../app/src/features/sessions/session-row-format';
 import { PageTitle } from '../shell/shell';
 import { SessionActions, type SessionWriter } from '../edit/delete';
+import { SessionGroupCard } from './group';
 import type { PulledTables } from '../pull';
 import {
   browseSessions,
@@ -291,7 +292,19 @@ function SessionDetail({
       {session.falt ? (
         <FaltResult session={session} details={details} />
       ) : (
-        <RingResult session={session} details={details} recap={recapFor(tables, session.id)} />
+        <RingResult
+          session={session}
+          details={details}
+          recap={recapFor(tables, session.id)}
+          group={
+            <SessionGroupCard
+              tables={tables}
+              sessionId={session.id}
+              disciplineId={session.disciplineId}
+              programId={session.programId}
+            />
+          }
+        />
       )}
     </div>
   );
@@ -317,11 +330,14 @@ function RingResult({
   session,
   details,
   recap,
+  group,
 }: {
   session: BrowseSession;
   details: ReactNode;
   /** The phone's recap card (#958), under the result; null hides it. */
   recap: SessionRecap | null;
+  /** The phone's Group view; renders nothing for a session without marks. */
+  group: ReactNode;
 }) {
   const { t } = useTranslation();
   const score = (tenths: number) => String(tenthsToScore(tenths));
@@ -374,6 +390,7 @@ function RingResult({
       </section>
       {recap && <RecapSection recap={recap} />}
       {details}
+      {group}
 
       {seriesSections(session.series).map(({ title, series }) => (
         <SeriesList
