@@ -1,6 +1,6 @@
 # Integritetspolicy
 
-Gäller från: 20 oktober 2026.
+Gäller från: 3 december 2026.
 
 Policyn gäller ShotLedger-appen för Android och iOS, den valfria synktjänsten på
 `web.shotledger.app` och webbappen som körs därifrån. En kortare genomgång,
@@ -56,8 +56,9 @@ Om du skapar ett konto lagrar synktjänsten:
   vilken sorts lösenordshanterare eller enhet som skapade den om den uppger
   det, namnet på webbläsaren du lade till den från, och när. Den privata
   nyckeln och ditt fingeravtryck eller ansikte lämnar aldrig din enhet.
-- **Din loggbok:** pass, serier, skott, foton, vapen, licenser, ammunition,
-  taggar och övriga poster som appen synkar, samt inställningarna födelseår,
+- **Din loggbok:** pass, serier, skott, foton, markeringarna du satte när du
+  poängsatte från ett foto, vapen, licenser, ammunition, taggar och övriga
+  poster som appen synkar, samt inställningarna födelseår,
   klass, val om damklasser, efterlevnadsprofil och vilka funktioner du har
   dolt. Tavelfoton förminskas och sparas om innan de laddas upp, vilket tar bort
   deras platsuppgifter; originalet stannar i telefonen.

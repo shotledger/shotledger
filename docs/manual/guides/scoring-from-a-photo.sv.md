@@ -92,6 +92,8 @@ på knappsatsen. **⋮ → Redigera pass** ändrar svaret i efterhand (**Fråga*
    markerar. **⋮ → Poängsätt från det här fotot** markerar det på nytt.
    [Passrapporten](logging-a-session.md#passrapport)
    samlar alla seriers tavlor och siffror på en sida att skriva ut eller dela.
+   Med synk påslagen visar passets kort **Träffbild** i webbappen samma plot,
+   värmekarta och siffror.
 
 ## Att få ett bra foto
 

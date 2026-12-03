@@ -86,7 +86,9 @@ Session** changes the answer later (**Ask**, **Manual** or **Photo**).
    with the figures below it; pinch or double-tap to zoom, as when marking.
    **⋮ → Score from This Photo** marks it again. The
    [session report](logging-a-session.md#session-report) puts every series'
-   target and figures on one page to print or share.
+   target and figures on one page to print or share. With sync on, the
+   session's **Group** card in the web app shows the same plot, heatmap and
+   figures.
 
 ## Getting a good photograph
 

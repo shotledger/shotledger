@@ -38,7 +38,7 @@ a choice, once marks can reach the web.
 ## 2. Decision change (ARCHITECTURE.md § What syncs)
 
 `shot_marks` joins the synced tables. `training_samples` stays on the device.
-Marks are target-millimetre coordinates of shots whose values (`shots`) and
+Marks are target-millimeter coordinates of shots whose values (`shots`) and
 photos already sync; they carry no image and no location.
 
 Rejected, added to that section's "Rejected" list:
@@ -62,7 +62,7 @@ Rejected, added to that section's "Rejected" list:
   derived Zod 4 `z.number()` rejects it. S2 pins this, so a validator change
   cannot drop the rejection unnoticed.
 - `family.ts`: an ownership edge `{ child: 'shot_marks', column: 'shot_id',
-  parent: 'shots' }`, and `shot_marks: 'session'` in `FAMILY_KIND`. A mark is
+parent: 'shots' }`, and `shot_marks: 'session'` in `FAMILY_KIND`. A mark is
   part of its session's family: a refused mark holds the session back, and a
   refused shot holds its mark back.
 
@@ -134,7 +134,7 @@ Each becomes a named test.
   `x_mm`/`y_mm` of `1e400` (parsed to `Infinity`) is refused
   as `invalid_payload`.
 - S3 `familyKind('shot_marks')` is `'session'`, and `ownerOf('shot_marks',
-  {shot_id: 's1'})` is `{tableName: 'shots', rowId: 's1'}`.
+{shot_id: 's1'})` is `{tableName: 'shots', rowId: 's1'}`.
 - S4 Server judge: a push of session, series, shot and mark where the mark
   is invalid refuses the whole session family (existing C2 rule, now
   covering marks).
@@ -236,8 +236,11 @@ Each becomes a named test.
 - The web has no ammo-lot comparison at all (`app/src/app/ammo/compare.tsx`),
   so its group half (`listGroupSamplesByAmmoLot`) has no web counterpart
   either. That's a separate parity gap. It gets its own issue, not this PR.
-- `docs/implementation-plan.md` §9 still lists the score-analysis heat map as
-  deferred. It shipped on the phone.
+- `docs/implementation-plan.md` §9 still listed the score-analysis heat map as
+  deferred, though it had shipped on the phone. Corrected in this PR.
+- The phone's photo viewer draws the marks over the series photo
+  (`series.photo_geometry`). The web's photo view does not yet. Now that marks
+  sync, that's a separate parity issue, not this PR.
 
 ## Revisions
 
@@ -247,3 +250,21 @@ Each becomes a named test.
 - 2026-11-28, before approval (review): §3.1 had claimed that JSON cannot
   carry Infinity. That was wrong, so non-finite coordinates are now an
   explicit S2 case.
+- 2026-12-03, during implementation (visible, after approval):
+  - S12: `useCrossSessionGroup` had no tests to move. The function moved
+    unchanged, and new example tests pin it
+    (`app/src/features/stats/cross-session-group.test.ts`), with
+    `session-group.test.ts` for the Group view. No assertion was edited.
+  - S13 compares the StoredMark fields only. The phone's `listMarksBySession`
+    also spreads its session columns into each mark, and no group reads
+    those. The per-session comparison covers live sessions only, because a
+    deleted session has no detail screen on either side. (The phone's
+    `listMarksForSession` does not check the session's own tombstone.)
+  - The web pictures come from the session report's SVG (`targetFaceSvg`,
+    `heatDensitySvg`), which frames the view on the marks. The phone's
+    zoomable view opens on the whole face. The data and figures are the same;
+    only the initial framing differs.
+  - Three tests used `shot_marks` as their example of a table that does not
+    sync (`foreign-keys.test.ts`, `sync-apply-order.test.ts`,
+    `backend/test/sync-validation.spec.ts`). They now use `training_samples`,
+    which keeps their intent. S6b adds the sweep case for marks.

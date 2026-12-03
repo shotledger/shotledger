@@ -141,8 +141,9 @@ vanliga form**, finns bara i telefonen.
 Ovanför rapporten står din status för skjutaktivitet, när en profil är vald;
 se [Skjutaktivitet](license-activity.md#pa-webben).
 
-Webben har ingen **Exportera JSON** och ingen värmekarta för **Var dina skott
-hamnar**; använd telefonen för dem. Ett eget intervall där **Från** ligger
+**Var dina skott hamnar** står sist på sidan, som i telefonen, från samma
+markeringar: synken tar med markeringarna du satte när du poängsatte från ett
+foto. Webben har ingen **Exportera JSON**; använd telefonen för den. Ett eget intervall där **Från** ligger
 efter **Till** matchar ingenting, och sidan säger det. Dess datum skrivs som i
 [Mata in serier](entering-series-on-the-web.md) eller väljs med
 kalenderknappen.

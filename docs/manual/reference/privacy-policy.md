@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective: 20 October 2026.
+Effective: 3 December 2026.
 
 This policy covers the ShotLedger app for Android and iOS, the optional sync
 service at `web.shotledger.app` and the web app served from it. A shorter,
@@ -56,8 +56,9 @@ If you create an account, the sync service stores:
   password manager or device that made it if that says, the name of the browser
   you added it from, and when. The private key and your fingerprint or face
   never leave your device.
-- **Your logbook:** the sessions, series, shots, photos, firearms, licences,
-  ammunition, tags and other records the app syncs, and the settings birth year,
+- **Your logbook:** the sessions, series, shots, photos, the marks you placed
+  when scoring from a photo, firearms, licences, ammunition, tags and other
+  records the app syncs, and the settings birth year,
   class, women's classes choice, compliance profile and which features you have
   hidden. Target photos are resized and re-saved before upload, which drops
   their location metadata; the original stays on your phone.
