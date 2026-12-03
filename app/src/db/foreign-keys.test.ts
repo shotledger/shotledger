@@ -11,7 +11,7 @@ import {
 } from './foreign-keys';
 import { createSession } from './queries/sessions';
 import { createSyncStore, readRowSync } from './queries/sync-store';
-import { series, shotMarks, shots, syncOutbox, syncPendingRows } from './schema';
+import { series, shotMarks, shots, syncOutbox, syncPendingRows, trainingSamples } from './schema';
 import { createTestDb } from './test-db';
 
 const OFF_ERROR =
@@ -167,7 +167,35 @@ describe('FK7 the sweep at open', () => {
     expect((held.payload as { position: number }).position).toBe(7);
   });
 
+  // shot_marks synced from docs/specs/sync-shot-marks-spec.md on, so the
+  // local-only table here is training_samples.
   it('leaves a row of a table that does not sync in place', () => {
+    const { db, now } = legacyDatabase();
+    db.insert(trainingSamples)
+      .values({
+        id: 't1',
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+        seriesId: 'gone',
+        targetFaceId: 'spsf-precision',
+        geometrySource: 'manual',
+        photoUri: null,
+        marksJson: '[]',
+      })
+      .run();
+    expect(finishOpeningDatabase(db)).toBe(0);
+    expect(
+      db
+        .select()
+        .from(trainingSamples)
+        .all()
+        .map((r) => r.id),
+    ).toEqual(['t1']);
+  });
+
+  // docs/specs/sync-shot-marks-spec.md S6b: a synced mark is swept like any row.
+  it('S6b moves an orphan shot mark with no queued edit', () => {
     const { db, now } = legacyDatabase();
     db.insert(shotMarks)
       .values({
@@ -181,14 +209,10 @@ describe('FK7 the sweep at open', () => {
         caliberMm: 4.5,
       })
       .run();
-    expect(finishOpeningDatabase(db)).toBe(0);
-    expect(
-      db
-        .select()
-        .from(shotMarks)
-        .all()
-        .map((r) => r.id),
-    ).toEqual(['m1']);
+    db.delete(syncOutbox).run();
+    expect(finishOpeningDatabase(db)).toBe(1);
+    expect(db.select().from(shotMarks).all()).toEqual([]);
+    expect(pendingKeys(db)).toEqual(['shot_marks/m1']);
   });
 
   it('a swept orphan is promoted when its parent arrives, deleted_at intact', async () => {

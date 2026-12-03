@@ -202,6 +202,22 @@ describe('validatePayload: P2 a malformed firearm is refused', () => {
     expect(validatePayload(setting(1980)).ok).toBe(false);
   });
 
+  // docs/specs/sync-shot-marks-spec.md S2.
+  it('S2 a shot mark needs a positive caliber, a shot and finite coordinates', () => {
+    const mark = (overrides: Record<string, unknown>) =>
+      live('shot_marks', fullRow('shot_marks', 'm1', { updated_at: NOW, ...overrides }), 'm1');
+    expect(validatePayload(mark({ shot_id: 's1', x_mm: -3.5, y_mm: 12.25 })).ok).toBe(true);
+    expect(validatePayload(mark({ caliber_mm: 0 })).ok).toBe(false);
+    expect(validatePayload(mark({ caliber_mm: -9 })).ok).toBe(false);
+    expect(validatePayload(mark({ shot_id: undefined })).ok).toBe(false);
+    expect(validatePayload(mark({ x_mm: '1' })).ok).toBe(false);
+    // JSON can spell an overflow: this is what the server's JSON.parse yields.
+    const overflow = (JSON.parse('{"v":1e400}') as { v: number }).v;
+    expect(overflow).toBe(Infinity);
+    expect(validatePayload(mark({ x_mm: overflow })).ok).toBe(false);
+    expect(validatePayload(mark({ y_mm: -overflow })).ok).toBe(false);
+  });
+
   it('N6 an issue never carries the offending value', () => {
     const secret = 'SE-0000-SECRET';
     const verdict = validatePayload(live('firearms', { ...F, round_count: secret, [secret]: 1 }));
@@ -303,6 +319,7 @@ describe('derivation from the Drizzle tables (C1)', () => {
       sight_settings: ['is_active'],
       session_tags: [],
       settings: [],
+      shot_marks: [],
     });
   });
 
@@ -332,6 +349,7 @@ describe('derivation from the Drizzle tables (C1)', () => {
       sight_settings: ['elevation_clicks', 'windage_clicks'],
       session_tags: [],
       settings: [],
+      shot_marks: [],
     });
   });
 
@@ -419,6 +437,7 @@ describe('the wire rules on a freshly derived schema', () => {
     ['sessions', { decimal_scoring: true }],
     ['shots', { is_inner_ten: -1 }],
     ['settings', { value: 'not json' }],
+    ['shot_marks', { caliber_mm: 0 }],
   ])('%s refuses %o', (tableName, overrides) => {
     expect(accepts(tableName, overrides)).toBe(false);
   });
@@ -441,6 +460,9 @@ describe('properties', () => {
       }
       if (tableName === 'settings' && column.name === 'value') {
         return fc.jsonValue().map((value) => JSON.stringify(value));
+      }
+      if (tableName === 'shot_marks' && column.name === 'caliber_mm') {
+        return fc.double({ noNaN: true, min: Number.MIN_VALUE, max: 1e9 });
       }
       if (isFlagColumn(column)) return fc.constantFrom(0, 1);
       if (enumValues.length > 0) return fc.constantFrom(...enumValues);

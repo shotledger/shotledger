@@ -23,7 +23,7 @@ const synced = new Set<string>(SYNC_TABLE_NAMES);
 
 // Local-only tables that reference synced ones. They never arrive in a pull,
 // so their place relative to APPLY_ORDER does not matter.
-const LOCAL_ONLY_CHILDREN = ['shot_marks', 'training_samples'];
+const LOCAL_ONLY_CHILDREN = ['training_samples'];
 
 describe('APPLY_ORDER against the schema foreign keys', () => {
   it('reads a non-trivial edge set out of the schema', () => {

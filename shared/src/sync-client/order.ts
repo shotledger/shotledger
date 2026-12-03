@@ -24,6 +24,8 @@ export const APPLY_ORDER: readonly SyncTableName[] = [
   'session_tags',
   'series',
   'shots',
+  // A mark belongs to its shot (docs/specs/sync-shot-marks-spec.md §3.2).
+  'shot_marks',
   // A fält station hangs off a session, like a series does.
   'falt_stations',
 ];

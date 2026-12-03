@@ -20,6 +20,7 @@ const ref = (tableName: SyncTableName, rowId: string): RowRef => ({ tableName, r
 const S = (id = 's1') => live('sessions', id);
 const R = (id: string, sessionId = 's1') => live('series', id, { session_id: sessionId });
 const T = (id: string, seriesId: string) => live('shots', id, { series_id: seriesId });
+const M = (id: string, shotId: string) => live('shot_marks', id, { shot_id: shotId });
 const F = (id = 'f1') => live('firearms', id);
 const L = (id: string, firearmId = 'f1') => live('licenses', id, { firearm_id: firearmId });
 
@@ -586,5 +587,39 @@ describe('judgePush: re-validation of released payloads (REVAL)', () => {
     expect(plan.demoted).toEqual([ref('shots', 't9')]);
     expect(plan.inert).toEqual([ref('shots', 't2'), ref('shots', 't9')]);
     expect(plan.release).toEqual([ref('series', 'r9')]);
+  });
+});
+
+// docs/specs/sync-shot-marks-spec.md S4, S5: a mark is a member of its
+// session's family, under its shot.
+describe('S4 S5 shot marks in the session family', () => {
+  it('S4 a bad mark refuses its whole session', () => {
+    const changes = [S(), R('r1'), T('t1', 'r1'), M('m1', 't1')];
+    expect(kinds(changes, [3])).toEqual([
+      'family_refused',
+      'family_refused',
+      'family_refused',
+      'invalid_payload',
+    ]);
+  });
+
+  it('S5 a valid mark under a bad shot waits, and is released when the shot is fixed', () => {
+    const records = [bad('shots', 't1', 2, ref('series', 'r1'))];
+    const first = judgePush([M('m1', 't1')], new Set(), snapshot({ records, stored: FAMILY }));
+    expect(first.verdicts).toEqual([
+      { kind: 'family_refused', parent: ref('shots', 't1'), blocker: ref('shots', 't1') },
+    ]);
+
+    const held = [
+      ...records,
+      waiting('shot_marks', 'm1', 3, ref('shots', 't1'), ref('shots', 't1')),
+    ];
+    const fixed = judgePush(
+      [T('t1', 'r1')],
+      new Set(),
+      snapshot({ records: held, stored: FAMILY }),
+    );
+    expect(fixed.verdicts).toEqual([{ kind: 'applied' }]);
+    expect(fixed.release).toEqual([ref('shot_marks', 'm1')]);
   });
 });

@@ -15,6 +15,7 @@ function placeholder(tableName: string, column: SQLiteColumn): unknown {
   if (column.name === 'deleted_at') return null;
   if (column.name.endsWith('_at') && column.columnType === 'SQLiteText') return FIXTURE_NOW;
   if (tableName === 'settings' && column.name === 'value') return '"x"';
+  if (tableName === 'shot_marks' && column.name === 'caliber_mm') return 9;
   if (!column.notNull) return null;
   const enumValues = (column as { enumValues?: readonly string[] }).enumValues;
   if (enumValues !== undefined && enumValues.length > 0) return enumValues[0];

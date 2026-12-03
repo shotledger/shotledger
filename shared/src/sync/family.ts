@@ -19,6 +19,7 @@ export interface ForeignKeyEdge {
 export const OWNERSHIP_EDGES: readonly ForeignKeyEdge[] = [
   { child: 'series', column: 'session_id', parent: 'sessions' },
   { child: 'shots', column: 'series_id', parent: 'series' },
+  { child: 'shot_marks', column: 'shot_id', parent: 'shots' },
   { child: 'falt_stations', column: 'session_id', parent: 'sessions' },
   { child: 'session_tags', column: 'session_id', parent: 'sessions' },
   { child: 'licenses', column: 'firearm_id', parent: 'firearms' },
@@ -51,6 +52,7 @@ const FAMILY_KIND: Partial<Record<SyncTableName, FamilyKind>> = {
   sessions: 'session',
   series: 'session',
   shots: 'session',
+  shot_marks: 'session',
   falt_stations: 'session',
   session_tags: 'session',
   firearms: 'firearm',

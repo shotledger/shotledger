@@ -36,6 +36,7 @@ const SYNCED_TABLES = [
   'session_tags',
   'sessions',
   'settings',
+  'shot_marks',
   'shots',
   'sight_settings',
   'tags',
@@ -72,6 +73,7 @@ function freshDatabase(): Database.Database {
 const SHIPPED_MIGRATIONS: Record<string, string> = {
   '0000_baseline': '3017ff1fd7bacc2274ea47cb1c4c1222a663a9843794c922210b066800f691b3',
   '0001_sync_pending_rows': '682866250623d1391b21adcb36afc2a372df7a840bf26f8e793e24f5f646b6bc',
+  '0002_sync_shot_marks': 'dfdd96ac6c5550efbba836563087f1bb0baf46215fcc3f8d5c7c295f239a06b0',
 };
 
 function sha256(tag: string): string {
@@ -333,5 +335,91 @@ describe('migration statement chunks', () => {
     }
 
     expect(offenders).toEqual([]);
+  });
+});
+
+// docs/specs/sync-shot-marks-spec.md S7, S8.
+describe('0002_sync_shot_marks', () => {
+  const T = '2026-01-01T00:00:00.000Z';
+
+  /** A database at 0001 holding one shot and the given marks, then upgraded. */
+  function upgradedWith(marks: { id: string; createdAt: string; deletedAt: string | null }[]) {
+    const sqlite = new Database(':memory:');
+    sqlite.pragma('foreign_keys = ON');
+    const tags = journalTags();
+    const at = tags.indexOf('0002_sync_shot_marks');
+    tags.slice(0, at).forEach((tag) => applyMigration(sqlite, tag));
+    sqlite.exec(`
+      INSERT INTO sessions (id, created_at, updated_at, name, type, discipline_id, started_at)
+        VALUES ('s1', '${T}', '${T}', 'Training', 'training', 'spsf-precision', '${T}');
+      INSERT INTO series (id, created_at, updated_at, session_id, position)
+        VALUES ('r1', '${T}', '${T}', 's1', 1);
+      INSERT INTO shots (id, created_at, updated_at, series_id, position, value_tenths)
+        VALUES ('h1', '${T}', '${T}', 'r1', 1, 100);
+    `);
+    const insert = sqlite.prepare(
+      `INSERT INTO shot_marks (id, created_at, updated_at, deleted_at, shot_id, x_mm, y_mm, caliber_mm)
+       VALUES (?, ?, ?, ?, 'h1', 1.5, -2, 9)`,
+    );
+    for (const mark of marks) insert.run(mark.id, mark.createdAt, mark.createdAt, mark.deletedAt);
+    const before = (
+      sqlite.prepare('SELECT last_rev FROM sync_control').get() as { last_rev: number }
+    ).last_rev;
+    tags.slice(at).forEach((tag) => applyMigration(sqlite, tag));
+    return { sqlite, before };
+  }
+
+  const outbox = (sqlite: Database.Database, table: string) =>
+    sqlite
+      .prepare(
+        `SELECT row_id, rev, client_change_id FROM sync_outbox WHERE table_name = ? ORDER BY rev`,
+      )
+      .all(table) as { row_id: string; rev: number; client_change_id: string | null }[];
+
+  it('S8 queues every existing mark, tombstones included, each with its own rev above last_rev', () => {
+    const { sqlite, before } = upgradedWith([
+      { id: 'm2', createdAt: '2026-01-02T00:00:00.000Z', deletedAt: null },
+      { id: 'm1', createdAt: '2026-01-01T00:00:00.000Z', deletedAt: null },
+      { id: 'm3', createdAt: '2026-01-03T00:00:00.000Z', deletedAt: '2026-01-04T00:00:00.000Z' },
+    ]);
+    expect(before).toBeGreaterThan(0); // the session, series and shot inserts queued
+    expect(outbox(sqlite, 'shot_marks')).toEqual([
+      { row_id: 'm1', rev: before + 1, client_change_id: null },
+      { row_id: 'm2', rev: before + 2, client_change_id: null },
+      { row_id: 'm3', rev: before + 3, client_change_id: null },
+    ]);
+    expect(sqlite.prepare('SELECT last_rev FROM sync_control').get()).toEqual({
+      last_rev: before + 3,
+    });
+  });
+
+  it('S8 leaves last_rev and the outbox alone on a phone without marks', () => {
+    const { sqlite, before } = upgradedWith([]);
+    expect(outbox(sqlite, 'shot_marks')).toEqual([]);
+    expect(sqlite.prepare('SELECT last_rev FROM sync_control').get()).toEqual({ last_rev: before });
+  });
+
+  it('S7 queues a new mark and a soft delete, and neither while a pull applies', () => {
+    const { sqlite, before } = upgradedWith([]);
+    sqlite.exec(`
+      INSERT INTO shot_marks (id, created_at, updated_at, shot_id, x_mm, y_mm, caliber_mm)
+        VALUES ('m1', '${T}', '${T}', 'h1', 0, 0, 9);
+    `);
+    expect(outbox(sqlite, 'shot_marks')).toEqual([
+      { row_id: 'm1', rev: before + 1, client_change_id: null },
+    ]);
+    sqlite.exec(`UPDATE sync_outbox SET client_change_id = 'c1' WHERE table_name = 'shot_marks'`);
+    sqlite.exec(`UPDATE shot_marks SET deleted_at = '${T}' WHERE id = 'm1'`);
+    expect(outbox(sqlite, 'shot_marks')).toEqual([
+      { row_id: 'm1', rev: before + 2, client_change_id: null },
+    ]);
+
+    sqlite.exec(`DELETE FROM sync_outbox; UPDATE sync_control SET applying = 1`);
+    sqlite.exec(`
+      INSERT INTO shot_marks (id, created_at, updated_at, shot_id, x_mm, y_mm, caliber_mm)
+        VALUES ('m2', '${T}', '${T}', 'h1', 0, 0, 9);
+      UPDATE shot_marks SET x_mm = 1 WHERE id = 'm2';
+    `);
+    expect(outbox(sqlite, 'shot_marks')).toEqual([]);
   });
 });

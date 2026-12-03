@@ -68,6 +68,10 @@ function refined(
   if (getTableName(table) === 'settings' && column.name === 'value') {
     return z.string().refine(isJsonText);
   }
+  // The phone's assertFiniteMark (docs/specs/sync-shot-marks-spec.md §3.1).
+  if (getTableName(table) === 'shot_marks' && column.name === 'caliber_mm') {
+    return z.number().positive();
+  }
   return undefined;
 }
 
