@@ -134,6 +134,7 @@ function tables(): PulledTables {
     ammo_lots: table([{ id: 'a1', label: 'Lot 7', deleted_at: null }]),
     session_tags: table([{ id: 'l1', session_id: 'ring', tag_id: 't1', deleted_at: null }]),
     settings: new Map(),
+    shot_marks: new Map(),
   };
 }
 

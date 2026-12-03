@@ -95,7 +95,10 @@ describe('V1 /sync/pull refuses a malformed request with 400 invalid_request', (
     ['V1d empty tables', JSON.stringify({ protocolVersion: 1, tables: [] })],
     [
       'V1e unknown tableName',
-      JSON.stringify({ protocolVersion: 1, tables: [{ tableName: 'shot_marks', cursor: 0 }] }),
+      JSON.stringify({
+        protocolVersion: 1,
+        tables: [{ tableName: 'training_samples', cursor: 0 }],
+      }),
     ],
     [
       'V1f negative cursor',
@@ -128,7 +131,11 @@ describe('V2 /sync/push refuses a malformed request with 400 invalid_request and
     ],
     [
       'V2f unknown tableName',
-      () => JSON.stringify({ protocolVersion: 1, changes: [change({ tableName: 'shot_marks' })] }),
+      () =>
+        JSON.stringify({
+          protocolVersion: 1,
+          changes: [change({ tableName: 'training_samples' })],
+        }),
     ],
     [
       'V2g a payload alongside deletedAt',
@@ -156,7 +163,7 @@ describe('V2 /sync/push refuses a malformed request with 400 invalid_request and
       () =>
         JSON.stringify({
           protocolVersion: 1,
-          changes: [change(), change({ tableName: 'shot_marks' })],
+          changes: [change(), change({ tableName: 'training_samples' })],
         }),
     ],
   ];

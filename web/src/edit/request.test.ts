@@ -58,6 +58,7 @@ function tables(): PulledTables {
     ammo_lots: empty(),
     session_tags: empty(),
     settings: empty(),
+    shot_marks: empty(),
   };
 }
 
