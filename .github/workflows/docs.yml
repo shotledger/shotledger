@@ -45,7 +45,7 @@ jobs:
 
       # The two checks below are Node scripts; run them on the repo's Node,
       # not whatever the runner image ships.
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
 
