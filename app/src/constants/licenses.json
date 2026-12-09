@@ -311,7 +311,7 @@
   },
   {
     "name": "i18next",
-    "version": "26.5.11",
+    "version": "27.2.10",
     "license": "MIT"
   },
   {
@@ -361,7 +361,7 @@
   },
   {
     "name": "react-i18next",
-    "version": "17.1.9",
+    "version": "18.0.3",
     "license": "MIT"
   },
   {
@@ -462,11 +462,6 @@
   {
     "name": "strict-uri-encode",
     "version": "2.0.0",
-    "license": "MIT"
-  },
-  {
-    "name": "use-sync-external-store",
-    "version": "1.7.0",
     "license": "MIT"
   },
   {
