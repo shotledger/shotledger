@@ -17,7 +17,9 @@ function program(id: string): Program {
 }
 
 const t = ((key: string, options?: Record<string, unknown>) =>
-  options && 'series' in options ? `${key}(${options.series},${options.times})` : key) as TFunction;
+  options && 'series' in options
+    ? `${key}(${options.series},${options.times})`
+    : key) as unknown as TFunction;
 
 describe('matchFormatLabel', () => {
   it('names the chips for the format, not for the program', () => {

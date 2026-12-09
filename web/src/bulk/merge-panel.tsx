@@ -87,7 +87,7 @@ export function MergeLots({
     });
   const duplicate = options.find((o) => o.id === form.duplicateId);
   const kept = options.find((o) => o.id === form.keptId);
-  const text = (message: Message) => t(message.key, message.params);
+  const text = (message: Message) => t(message.key, message.params ?? {});
   const failed = state.status.kind === 'failed' || state.status.kind === 'invalid';
 
   if (options.length < 2) return null;
