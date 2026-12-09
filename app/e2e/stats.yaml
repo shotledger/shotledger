@@ -117,15 +117,31 @@ appId: app.shotledger
     visible:
       id: 'session-total'
     timeout: 15000
-- tapOn: 'Stats'
-- extendedWaitUntil:
-    visible:
-      id: 'session-stats-view'
+# The result and recap cards push the Series / Stats switch below the fold,
+# and tapOn does not scroll.
+- scrollUntilVisible:
+    element: 'Stats'
+    direction: DOWN
     timeout: 15000
-- assertVisible:
-    id: 'session-stat-mean'
-- assertVisible:
-    id: 'session-stat-sd'
-- assertVisible:
-    id: 'session-stat-x-count'
+- tapOn: 'Stats'
+- scrollUntilVisible:
+    element:
+      id: 'session-stats-view'
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: 'session-stat-mean'
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: 'session-stat-sd'
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: 'session-stat-x-count'
+    direction: DOWN
+    timeout: 15000
 - takeScreenshot: stats-03-session-stats
