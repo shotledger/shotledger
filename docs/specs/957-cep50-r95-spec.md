@@ -167,4 +167,8 @@ is not widened by it; it belongs in its own issue.
 
 ## Revisions
 
-- (none yet)
+- 2026-12-10, during GREEN: `c4(ν)` throws a `RangeError` for a ν that is not
+  a positive integer (0, negative, fractional, NaN), tested as **C4b**. The
+  recurrence gives a silently wrong value for those, and `c4` is exported for
+  its pinned check. Inside `estimateCircularSpread` ν = 2(N − k) is always an
+  even integer ≥ 2, so no scenario's outcome changes.

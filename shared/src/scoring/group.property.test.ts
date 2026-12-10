@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CALIBER_MM } from '../target-scoring/score';
 import { SPSF_PISTOL_25M_PRECISION } from '../target-scoring/targets';
 import type { GroupPoint } from './group';
-import { analyzeGroup, analyzePointsLost } from './group';
+import { analyzeGroup, analyzePointsLost, estimateCircularSpread } from './group';
 
 /** Coordinates a real target can hold, kept well inside float precision. */
 const coord = fc.double({ min: -600, max: 600, noNaN: true, noDefaultInfinity: true });
@@ -111,6 +111,116 @@ describe('analyzePointsLost properties', () => {
           FACE,
         );
         expect(moved?.recenteredScore).toBe(base?.recenteredScore);
+      }),
+    );
+  });
+});
+
+// docs/specs/957-cep50-r95-spec.md, P1–P6.
+const series = fc.array(fc.record({ xMm: coord, yMm: coord }), { minLength: 2, maxLength: 12 });
+const lotSeries = fc.array(series, { minLength: 1, maxLength: 6 });
+
+function spread(groups: readonly (readonly GroupPoint[])[]) {
+  const result = estimateCircularSpread(groups);
+  if (!result) throw new Error('expected an estimate for groups of two or more marks');
+  return result;
+}
+
+function expectSameSpread(
+  a: ReturnType<typeof spread>,
+  b: ReturnType<typeof spread>,
+  tolerance: number,
+) {
+  for (const key of ['sigmaMm', 'cep50Mm', 'r95Mm'] as const) {
+    expect(Math.abs(a[key] - b[key])).toBeLessThanOrEqual(tolerance * Math.max(1, a[key]));
+  }
+  expect(a.shotCount).toBe(b.shotCount);
+  expect(a.groupCount).toBe(b.groupCount);
+}
+
+describe('estimateCircularSpread properties', () => {
+  it('P1: translating any series leaves the result unchanged', () => {
+    fc.assert(
+      fc.property(lotSeries, fc.nat(), coord, coord, (groups, pick, dx, dy) => {
+        const i = pick % groups.length;
+        const moved = groups.map((g, j) =>
+          j === i ? g.map((p) => ({ xMm: p.xMm + dx, yMm: p.yMm + dy })) : g,
+        );
+        expectSameSpread(spread(groups), spread(moved), 1e-9);
+      }),
+    );
+  });
+
+  it('P2: rotating any series about any point leaves the result unchanged', () => {
+    fc.assert(
+      fc.property(
+        lotSeries,
+        fc.nat(),
+        fc.double({ min: 0, max: 2 * Math.PI, noNaN: true }),
+        coord,
+        coord,
+        (groups, pick, angle, cx, cy) => {
+          const i = pick % groups.length;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const rotated = groups.map((g, j) =>
+            j === i
+              ? g.map((p) => ({
+                  xMm: cx + (p.xMm - cx) * cos - (p.yMm - cy) * sin,
+                  yMm: cy + (p.xMm - cx) * sin + (p.yMm - cy) * cos,
+                }))
+              : g,
+          );
+          expectSameSpread(spread(groups), spread(rotated), 1e-9);
+        },
+      ),
+    );
+  });
+
+  it('P3: scaling every coordinate by λ scales sigma, CEP50 and R95 by λ', () => {
+    fc.assert(
+      fc.property(lotSeries, fc.double({ min: 0.01, max: 100, noNaN: true }), (groups, lambda) => {
+        const base = spread(groups);
+        const scaled = spread(
+          groups.map((g) => g.map((p) => ({ xMm: p.xMm * lambda, yMm: p.yMm * lambda }))),
+        );
+        for (const key of ['sigmaMm', 'cep50Mm', 'r95Mm'] as const) {
+          expect(Math.abs(scaled[key] - base[key] * lambda)).toBeLessThanOrEqual(
+            1e-9 * Math.max(1, base[key] * lambda),
+          );
+        }
+      }),
+    );
+  });
+
+  it('P4: reordering the series, or the marks within one, leaves the result unchanged', () => {
+    fc.assert(
+      fc.property(lotSeries, (groups) => {
+        const reordered = [...groups].reverse().map((g) => [...g].reverse());
+        expectSameSpread(spread(groups), spread(reordered), 1e-9);
+      }),
+    );
+  });
+
+  it('P5: R95/CEP50 and CEP50/sigma are the Rayleigh constants', () => {
+    fc.assert(
+      fc.property(lotSeries, (groups) => {
+        const result = spread(groups);
+        fc.pre(result.sigmaMm > 1e-6);
+        expect(result.r95Mm / result.cep50Mm).toBeCloseTo(Math.sqrt(Math.log(20) / Math.log(2)), 9);
+        expect(result.cep50Mm / result.sigmaMm).toBeCloseTo(Math.sqrt(2 * Math.log(2)), 9);
+      }),
+    );
+  });
+
+  it('P6: every figure is finite and not negative', () => {
+    fc.assert(
+      fc.property(lotSeries, (groups) => {
+        const result = spread(groups);
+        for (const value of [result.sigmaMm, result.cep50Mm, result.r95Mm]) {
+          expect(Number.isFinite(value)).toBe(true);
+          expect(value).toBeGreaterThanOrEqual(0);
+        }
       }),
     );
   });
