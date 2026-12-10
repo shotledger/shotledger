@@ -3,8 +3,9 @@
 > Old-coder SPEC for #957. Evidence report: `docs/specs/957-cep50-r95-evidence.md`
 > (after code).
 >
-> **Approval status: not approved.** The code starts once the maintainer
-> approves this spec, decisions D1–D4 included.
+> **Approval status: approved by the maintainer on 2026-12-10** ("spec
+> approved", in reply to the four decisions D1–D4), S1–S11, P1–P6 and M1–M4
+> as written.
 
 - **Tier: 2.** A new pure estimator in `shared/src/scoring/group.ts` and two
   new figures on one phone screen. No schema, sync or stored-data change.
