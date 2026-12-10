@@ -243,7 +243,9 @@ describe('c4', () => {
 
   it('C4b: rejects degrees of freedom that are not a positive integer', () => {
     for (const nu of [0, -2, 2.5, Number.NaN]) {
-      expect(() => c4(nu)).toThrow(RangeError);
+      expect(() => c4(nu)).toThrow(
+        new RangeError(`degrees of freedom must be a positive integer, got ${nu}`),
+      );
     }
   });
 });
@@ -324,5 +326,9 @@ describe('estimateCircularSpread', () => {
         ],
       ]),
     ).toThrow(new RangeError('group coordinates must be finite, got (NaN, 0)'));
+    // Also in a one-mark series, which is otherwise skipped.
+    expect(() => estimateCircularSpread([[{ xMm: Number.NaN, yMm: 0 }], SQUARE])).toThrow(
+      new RangeError('group coordinates must be finite, got (NaN, 0)'),
+    );
   });
 });
