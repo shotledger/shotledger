@@ -152,8 +152,9 @@ version into it, uncommitted, right before `eas build`. The Android
 `versionCode` (and later the iOS `buildNumber`) belong to EAS:
 `"appVersionSource": "remote"` with `autoIncrement` on the `production`
 profile. The workflow is modelled on revolve_now's and calls nothing outside
-this repository: git-cliff from `.github/actions/setup-git-cliff` (pinned and
-checksum-verified), `.github/actions/check-version`, and `.github/cliff.toml`.
+this repository except the org's `cliff.toml` (`shotledger/.github`, fetched
+from `main`): git-cliff from `.github/actions/setup-git-cliff` (pinned and
+checksum-verified) and `.github/actions/check-version`.
 
 One-time, before the first release:
 
