@@ -443,6 +443,8 @@
     "compareGroup": "Group size",
     "compareGroupValue": "{{spread}} mm over {{count}} series",
     "compareGroupNone": "No photo-scored series",
+    "compareCep50": "CEP50",
+    "compareR95": "R95",
     "compareSample": "Sample",
     "compareSampleValue": "{{shots}} shots · {{series}} series · {{sessions}} sessions",
     "compareThinChip": "Thin Sample",

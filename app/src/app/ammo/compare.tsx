@@ -65,6 +65,9 @@ export default function AmmoCompareScreen() {
       : t('ammo.compareHeadInconclusive', bounds);
   };
 
+  const millimeters = (value: number | null): string =>
+    value === null ? DASH : t('photoScoring.millimeters', { value: value.toFixed(1) });
+
   const lotCard = (row: AmmoLotComparisonRow, rank: number) => (
     <Card key={row.ammoLotId} testID={`ammo-compare-${row.ammoLotId}`}>
       <View style={styles.headerRow}>
@@ -100,6 +103,8 @@ export default function AmmoCompareScreen() {
               })
         }
       />
+      <MetricRow label={t('ammo.compareCep50')} value={millimeters(row.cep50Mm)} />
+      <MetricRow label={t('ammo.compareR95')} value={millimeters(row.r95Mm)} />
       <MetricRow
         label={t('ammo.compareSample')}
         value={t('ammo.compareSampleValue', {
