@@ -22,7 +22,7 @@
 //     during a good month will look good. This compares ammunition and
 //     shooter-form together; it cannot separate them.
 
-import { analyzeGroup, type GroupPoint } from '../scoring/group';
+import { analyzeGroup, estimateCircularSpread, type GroupPoint } from '../scoring/group';
 import {
   meanTenths,
   sampleStandardDeviationTenths,
@@ -83,6 +83,10 @@ export interface AmmoLotSummary {
   meanExtremeSpreadMm: number | null;
   /** Mean of the per-series mean radii — less tail-sensitive than spread. */
   meanRadiusMm: number | null;
+  /** Rayleigh CEP50 pooled over those series, each from its own MPI (#957). */
+  cep50Mm: number | null;
+  /** Rayleigh R95, pooled the same way. */
+  r95Mm: number | null;
   sampleBand: AmmoLotSampleBand;
 }
 
@@ -147,6 +151,8 @@ function groupFigures(samples: readonly AmmoLotGroupSample[]): {
   groupSampleCount: number;
   meanExtremeSpreadMm: number | null;
   meanRadiusMm: number | null;
+  cep50Mm: number | null;
+  r95Mm: number | null;
 } {
   const spreads: number[] = [];
   const radii: number[] = [];
@@ -161,10 +167,13 @@ function groupFigures(samples: readonly AmmoLotGroupSample[]): {
   }
   const mean = (values: number[]) =>
     values.length === 0 ? null : values.reduce((sum, v) => sum + v, 0) / values.length;
+  const circular = estimateCircularSpread(samples.map((sample) => sample.points));
   return {
     groupSampleCount: spreads.length,
     meanExtremeSpreadMm: mean(spreads),
     meanRadiusMm: mean(radii),
+    cep50Mm: circular?.cep50Mm ?? null,
+    r95Mm: circular?.r95Mm ?? null,
   };
 }
 

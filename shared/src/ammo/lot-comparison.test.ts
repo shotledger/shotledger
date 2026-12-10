@@ -155,6 +155,48 @@ describe('summarizeAmmoLot', () => {
     expect(summary.meanRadiusMm).toBeNull();
   });
 
+  // docs/specs/957-cep50-r95-spec.md S9, S10.
+  it('S9: the lot summary carries CEP50 and R95 pooled over its series', () => {
+    const samples: AmmoLotGroupSample[] = [
+      // Spread 2 mm, mean radius 1 mm.
+      {
+        ammoLotId: 'lot-a',
+        seriesId: 's1',
+        points: [
+          { xMm: 1, yMm: 0 },
+          { xMm: -1, yMm: 0 },
+          { xMm: 0, yMm: 1 },
+          { xMm: 0, yMm: -1 },
+        ],
+      },
+      // Spread 4 mm, mean radius 2 mm.
+      {
+        ammoLotId: 'lot-a',
+        seriesId: 's2',
+        points: [
+          { xMm: 12, yMm: 10 },
+          { xMm: 8, yMm: 10 },
+          { xMm: 10, yMm: 12 },
+          { xMm: 10, yMm: 8 },
+        ],
+      },
+    ];
+    const summary = summarizeAmmoLot('lot-a', [series({ shotValues: [90] })], samples);
+
+    expect(summary.cep50Mm).toBeCloseTo(1.552, 4);
+    expect(summary.r95Mm).toBeCloseTo(3.2265, 4);
+    expect(summary.groupSampleCount).toBe(2);
+    expect(summary.meanExtremeSpreadMm).toBeCloseTo(3, 10);
+    expect(summary.meanRadiusMm).toBeCloseTo(1.5, 10);
+  });
+
+  it('S10: a lot without photo-scored series has no CEP50 or R95', () => {
+    const summary = summarizeAmmoLot('lot-a', [series({ shotValues: [90] })]);
+
+    expect(summary.cep50Mm).toBeNull();
+    expect(summary.r95Mm).toBeNull();
+  });
+
   it('counts an imported Webshooter series (no shot rows) as a scored series', () => {
     const summary = summarizeAmmoLot('lot-a', [
       series({ shotValues: [], totalOverride: { tenths: 480, shotCount: 5 } }),
