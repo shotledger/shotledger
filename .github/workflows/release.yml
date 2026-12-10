@@ -63,6 +63,12 @@ jobs:
 
       - uses: ./.github/actions/setup-git-cliff
 
+      # The org default, so every repo in the org groups release notes alike.
+      - name: Fetch the org's cliff.toml
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY_OWNER}/.github/main/.github/cliff.toml" \
+            -o "$RUNNER_TEMP/cliff.toml"
+
       - uses: ./.github/actions/check-version
         with:
           version: ${{ inputs.version }}
@@ -125,7 +131,7 @@ jobs:
             # No release tag yet: the first release is a deliberate number.
             AUTO="0.1.0"
           else
-            AUTO="$(git-cliff --config .github/cliff.toml --bumped-version)"
+            AUTO="$(git-cliff --config "$RUNNER_TEMP/cliff.toml" --bumped-version)"
           fi
 
           if [ -z "$REQUESTED" ]; then
@@ -167,7 +173,7 @@ jobs:
       - name: Generate the release notes
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: git-cliff --config .github/cliff.toml --latest --unreleased --strip all --output NOTES.md
+        run: git-cliff --config "$RUNNER_TEMP/cliff.toml" --latest --unreleased --strip all --output NOTES.md
 
       - uses: actions/upload-artifact@v7.0.2
         with:
