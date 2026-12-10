@@ -558,6 +558,10 @@ and per-ammo-lot aggregates.
       `app/src/features/photo-scoring/session-group.ts`,
       `web/src/sessions/marks.ts`); spec and evidence in
       `docs/specs/sync-shot-marks-*.md`.
+- [x] #957: Compare Lots shows CEP50 and R95 per lot under Group Size, a
+      Rayleigh estimate pooled over the lot's photo-scored series, each from
+      its own MPI (`estimateCircularSpread` in `shared/src/scoring/group.ts`);
+      spec and evidence in `docs/specs/957-cep50-r95-*.md`.
 - **Done when:** stats screens render from seed deterministically
   (Maestro screenshot compares stable numbers), formulas unit-tested
   against hand-computed fixtures.

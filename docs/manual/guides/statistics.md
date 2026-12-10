@@ -31,6 +31,15 @@ The **Records** button beside the title opens your personal bests and
 year-to-year figures. **Compare Lots**, at the bottom of the tab, compares
 ammunition lots.
 
+For a lot with photo-scored series, its card also shows the group's
+precision. **Group Size** is the average extreme spread, the distance between
+the two widest shots of a series. **CEP50** is the radius around the group's
+center that holds half of the shots, and **R95** the radius that holds 95 %
+of them. CEP50 and R95 use every shot, each series measured from its own
+center, so a zero that moved between sessions does not count as spread. They
+assume the shots scatter evenly in all directions; with a clearly wider or
+taller group, such as in wind, read them with care.
+
 ## The filters
 
 **Filters** at the top opens a sheet with the filters. A change applies at

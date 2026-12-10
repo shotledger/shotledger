@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CALIBER_MM } from '../target-scoring/score';
 import { SPSF_PISTOL_25M_PRECISION } from '../target-scoring/targets';
-import { analyzeGroup, analyzePointsLost } from './group';
+import { analyzeGroup, analyzePointsLost, c4, estimateCircularSpread } from './group';
 
 const CALIBER_22 = CALIBER_MM['.22'] as number;
 const FACE = SPSF_PISTOL_25M_PRECISION;
@@ -207,5 +207,128 @@ describe('analyzePointsLost', () => {
       pointsLostToPosition: -3,
       pointsLostToSize: 13,
     });
+  });
+});
+
+// docs/specs/957-cep50-r95-spec.md. Expected values are computed by hand from
+// the spec's formula and pinned to 4 decimals.
+const SQUARE = [
+  { xMm: 1, yMm: 0 },
+  { xMm: -1, yMm: 0 },
+  { xMm: 0, yMm: 1 },
+  { xMm: 0, yMm: -1 },
+];
+const SQUARE_AT_10_10 = [
+  { xMm: 12, yMm: 10 },
+  { xMm: 8, yMm: 10 },
+  { xMm: 10, yMm: 12 },
+  { xMm: 10, yMm: 8 },
+];
+
+describe('c4', () => {
+  it('C4: matches the published values', () => {
+    const published: [number, number][] = [
+      [1, 0.79788],
+      [2, 0.88623],
+      [3, 0.92132],
+      [4, 0.93999],
+      [6, 0.95937],
+      [8, 0.96931],
+      [58, 0.9957],
+    ];
+    for (const [nu, value] of published) {
+      expect(c4(nu)).toBeCloseTo(value, 5);
+    }
+  });
+
+  it('C4b: rejects degrees of freedom that are not a positive integer', () => {
+    for (const nu of [0, -2, 2.5, Number.NaN]) {
+      expect(() => c4(nu)).toThrow(
+        new RangeError(`degrees of freedom must be a positive integer, got ${nu}`),
+      );
+    }
+  });
+});
+
+describe('estimateCircularSpread', () => {
+  it('S1: one series, a symmetric four-shot group', () => {
+    const result = estimateCircularSpread([SQUARE]);
+    expect(result?.shotCount).toBe(4);
+    expect(result?.groupCount).toBe(1);
+    expect(result?.sigmaMm).toBeCloseTo(0.8511, 4);
+    expect(result?.cep50Mm).toBeCloseTo(1.0021, 4);
+    expect(result?.r95Mm).toBeCloseTo(2.0832, 4);
+  });
+
+  it('S2: pooling two series centres each on its own MPI', () => {
+    const result = estimateCircularSpread([SQUARE, SQUARE_AT_10_10]);
+    expect(result?.shotCount).toBe(8);
+    expect(result?.groupCount).toBe(2);
+    expect(result?.sigmaMm).toBeCloseTo(1.3181, 4);
+    expect(result?.cep50Mm).toBeCloseTo(1.552, 4);
+    expect(result?.r95Mm).toBeCloseTo(3.2265, 4);
+    // As one cloud the 14 mm between the two MPIs would count as spread.
+    expect(estimateCircularSpread([[...SQUARE, ...SQUARE_AT_10_10]])?.cep50Mm).toBeCloseTo(
+      6.565,
+      3,
+    );
+  });
+
+  it('S3: where a group sits on the target does not matter', () => {
+    const moved = SQUARE.map((p) => ({ xMm: p.xMm + 50, yMm: p.yMm - 30 }));
+    const base = estimateCircularSpread([SQUARE]);
+    const result = estimateCircularSpread([moved]);
+    expect(result?.sigmaMm).toBeCloseTo(base?.sigmaMm as number, 12);
+    expect(result?.cep50Mm).toBeCloseTo(base?.cep50Mm as number, 12);
+    expect(result?.r95Mm).toBeCloseTo(base?.r95Mm as number, 12);
+  });
+
+  it('S4: a series with fewer than two marks is skipped', () => {
+    expect(estimateCircularSpread([[{ xMm: 5, yMm: 5 }], SQUARE])).toEqual(
+      estimateCircularSpread([SQUARE]),
+    );
+  });
+
+  it('S5: nothing to estimate returns null', () => {
+    expect(estimateCircularSpread([])).toBeNull();
+    expect(estimateCircularSpread([[], [{ xMm: 1, yMm: 2 }]])).toBeNull();
+  });
+
+  it('S6: the smallest group, two marks', () => {
+    const result = estimateCircularSpread([
+      [
+        { xMm: 0, yMm: 0 },
+        { xMm: 2, yMm: 0 },
+      ],
+    ]);
+    expect(result?.sigmaMm).toBeCloseTo(1.1284, 4);
+    expect(result?.cep50Mm).toBeCloseTo(1.3286, 4);
+    expect(result?.r95Mm).toBeCloseTo(2.762, 4);
+  });
+
+  it('S7: marks on top of each other have no spread', () => {
+    const result = estimateCircularSpread([
+      [
+        { xMm: 3, yMm: 3 },
+        { xMm: 3, yMm: 3 },
+        { xMm: 3, yMm: 3 },
+      ],
+    ]);
+    expect(result).toEqual({ shotCount: 3, groupCount: 1, sigmaMm: 0, cep50Mm: 0, r95Mm: 0 });
+  });
+
+  it('S8: a coordinate that is not finite throws, as analyzeGroup does', () => {
+    expect(() =>
+      estimateCircularSpread([
+        [
+          { xMm: Number.NaN, yMm: 0 },
+          { xMm: 1, yMm: 1 },
+        ],
+      ]),
+    ).toThrow(new RangeError('group coordinates must be finite, got (NaN, 0)'));
+    // Also in a one-mark series, which is otherwise skipped.
+    expect(() => estimateCircularSpread([[{ xMm: Number.NaN, yMm: 0 }], SQUARE])).toThrow(
+      new RangeError('group coordinates must be finite, got (NaN, 0)'),
+    );
   });
 });

@@ -443,6 +443,8 @@
     "compareGroup": "Träffbild",
     "compareGroupValue": "{{spread}} mm över {{count}} serier",
     "compareGroupNone": "Ingen fotopoängsatt serie",
+    "compareCep50": "CEP50",
+    "compareR95": "R95",
     "compareSample": "Underlag",
     "compareSampleValue": "{{shots}} skott · {{series}} serier · {{sessions}} pass",
     "compareThinChip": "Tunt underlag",

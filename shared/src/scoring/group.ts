@@ -84,6 +84,76 @@ export function analyzeGroup(points: readonly GroupPoint[]): GroupAnalysis | nul
   };
 }
 
+/** Rayleigh spread estimated from several groups. docs/specs/957-cep50-r95-spec.md. */
+export interface CircularSpread {
+  /** Marks in the groups that counted (two or more marks each). */
+  readonly shotCount: number;
+  readonly groupCount: number;
+  /** Per-axis standard deviation σ. */
+  readonly sigmaMm: number;
+  /** Radius around the MPI holding 50 % of the shots: σ·√(2 ln 2). */
+  readonly cep50Mm: number;
+  /** Radius around the MPI holding 95 % of the shots: σ·√(2 ln 20). */
+  readonly r95Mm: number;
+}
+
+const CEP50_PER_SIGMA = Math.sqrt(2 * Math.log(2));
+const R95_PER_SIGMA = Math.sqrt(2 * Math.log(20));
+
+/**
+ * The c₄ unbiasing factor for ν degrees of freedom (spec D2):
+ * √(2/ν) · Γ((ν+1)/2) / Γ(ν/2). The Gamma ratio g(ν) follows
+ * g(ν+2) = g(ν)·(ν+1)/ν from g(1) = 1/√π and g(2) = √π/2.
+ */
+export function c4(degreesOfFreedom: number): number {
+  if (!Number.isInteger(degreesOfFreedom) || degreesOfFreedom < 1) {
+    throw new RangeError(`degrees of freedom must be a positive integer, got ${degreesOfFreedom}`);
+  }
+  const odd = degreesOfFreedom % 2 === 1;
+  let ratio = odd ? 1 / Math.sqrt(Math.PI) : Math.sqrt(Math.PI) / 2;
+  for (let n = odd ? 1 : 2; n < degreesOfFreedom; n += 2) {
+    ratio *= (n + 1) / n;
+  }
+  return Math.sqrt(2 / degreesOfFreedom) * ratio;
+}
+
+/**
+ * Pools the groups' residuals, each mark measured from its own group's MPI,
+ * into one Rayleigh σ (spec D1, D2). Groups of fewer than two marks carry no
+ * spread and are skipped; null when no group is left.
+ */
+export function estimateCircularSpread(
+  groups: readonly (readonly GroupPoint[])[],
+): CircularSpread | null {
+  for (const group of groups) assertFinite(group);
+
+  let shotCount = 0;
+  let groupCount = 0;
+  let sumSquares = 0;
+  for (const group of groups) {
+    if (group.length < 2) continue;
+    // A group of two or more marks always has an analysis.
+    const { mpiMm } = analyzeGroup(group) as GroupAnalysis;
+    for (const p of group) {
+      sumSquares += (p.xMm - mpiMm.xMm) ** 2 + (p.yMm - mpiMm.yMm) ** 2;
+    }
+    shotCount += group.length;
+    groupCount += 1;
+  }
+  if (groupCount === 0) return null;
+
+  // Each group's MPI uses one degree of freedom per axis.
+  const degreesOfFreedom = 2 * (shotCount - groupCount);
+  const sigmaMm = Math.sqrt(sumSquares / degreesOfFreedom) / c4(degreesOfFreedom);
+  return {
+    shotCount,
+    groupCount,
+    sigmaMm,
+    cep50Mm: sigmaMm * CEP50_PER_SIGMA,
+    r95Mm: sigmaMm * R95_PER_SIGMA,
+  };
+}
+
 /** A scored mark: position plus the caliber it was scored with. Spec §9.2. */
 export interface PointsLostMark {
   readonly xMm: number;

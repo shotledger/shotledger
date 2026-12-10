@@ -31,6 +31,15 @@ ringvärde säger något om en fältomgång.
 Knappen **Rekord** bredvid rubriken öppnar dina personbästa och jämförelser
 år för år. **Jämför partier**, längst ner på fliken, jämför ammunitionspartier.
 
+För ett parti med fotopoängsatta serier visar kortet också gruppens precision.
+**Träffbild** är den genomsnittliga största spridningen, avståndet mellan
+seriens två yttersta skott. **CEP50** är radien kring gruppens mitt som rymmer
+hälften av skotten och **R95** radien som rymmer 95 % av dem. CEP50 och R95
+använder varje skott, och varje serie mäts från sin egen mitt, så en
+inskjutning som flyttats mellan passen räknas inte som spridning. De utgår
+från att skotten sprids lika åt alla håll; är gruppen tydligt bredare eller
+högre, till exempel i vind, ska de läsas med försiktighet.
+
 ## Filtren
 
 **Filter** högst upp öppnar ett blad med filtren. En ändring gäller direkt;
