@@ -1,4 +1,5 @@
 import { type ReactNode, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -87,6 +88,7 @@ export function SearchablePicker<T extends string | number>({
   filter = substringFilter,
   testID,
 }: SearchablePickerProps<T>) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
@@ -150,6 +152,7 @@ export function SearchablePicker<T extends string | number>({
             style={StyleSheet.absoluteFill}
             onPress={close}
             accessibilityRole="button"
+            accessibilityLabel={t('common.close')}
             testID={testID ? `${testID}-backdrop` : undefined}
           />
           <View
@@ -168,6 +171,7 @@ export function SearchablePicker<T extends string | number>({
               value={query}
               onChangeText={setQuery}
               placeholder={searchPlaceholder ?? label}
+              accessibilityLabel={searchPlaceholder ?? label}
               keyboardType={keyboardType}
               autoFocus
               style={[styles.searchInput, { color: theme.text, borderColor: theme.border }]}

@@ -205,16 +205,19 @@ describe('New firearm', () => {
     await renderWithProviders(<NewFirearmScreen />);
     await openDetails();
 
-    await fireEvent.press(screen.getByTestId('caliber-toggle'));
-    await fireEvent.changeText(screen.getByTestId('caliber-search'), '9x19');
-    expect(screen.getByTestId('caliber-option-9×19 mm')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Select a caliber' }));
+    const search = screen.getByLabelText('Search calibers');
+    await fireEvent.changeText(search, '9x19');
+    expect(screen.getByText('9×19 mm')).toBeOnTheScreen();
 
-    await fireEvent.changeText(screen.getByTestId('caliber-search'), '9');
+    await fireEvent.changeText(search, '9');
     const shown = screen
-      .getAllByTestId(/^caliber-option-/)
-      .map((node) => String(node.props.testID).replace('caliber-option-', ''));
-    expect(shown.indexOf('9.3×62 mm')).toBeLessThan(shown.indexOf('7.62×39 mm'));
-    expect(shown.indexOf('9×21 mm')).toBeLessThan(shown.indexOf('7.62×39 mm'));
+      .getAllByText(/^(9×21 mm|9\.3×62 mm|7\.62×39 mm)$/)
+      .map((node) => node.props.children as string);
+    expect(shown).toEqual(['9×21 mm', '9.3×62 mm', '7.62×39 mm']);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('Search calibers')).toBeNull();
   });
 
   it.each(['often', '-50', '1.5', '0'])(
