@@ -2,6 +2,7 @@
 // navigation bar, and a FAB gets a strip of its own below the scroll view, so
 // it never covers a row at rest (it used to float over the list, #62, #348).
 import { render, screen } from '@testing-library/react-native';
+import { HeaderShownContext } from 'expo-router/react-navigation';
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -74,4 +75,37 @@ it('gives the FAB its own strip below the scroll view, so no row sits under it',
       { position?: string } | undefined;
     expect(style?.position).not.toBe('absolute');
   }
+});
+
+/** The safe-area edges the screen insets, read off the SafeAreaView. */
+function insetEdges(): readonly string[] {
+  const edges = ancestorWith(screen.getByText('Body') as unknown as Node, 'edges')?.props.edges as
+    readonly string[] | Record<string, string> | undefined;
+  if (edges === undefined) throw new Error('no SafeAreaView above the content');
+  return Array.isArray(edges)
+    ? edges
+    : Object.entries(edges)
+        .filter(([, mode]) => mode !== 'off')
+        .map(([edge]) => edge);
+}
+
+async function renderPlainScreen(headerShown: boolean) {
+  await renderScreen(
+    <HeaderShownContext.Provider value={headerShown}>
+      <Screen>
+        <Text>Body</Text>
+      </Screen>
+    </HeaderShownContext.Provider>,
+  );
+}
+
+it('leaves the top to the header on a pushed screen, so the gap is not doubled (#977)', async () => {
+  await renderPlainScreen(true);
+  expect(insetEdges()).not.toContain('top');
+  expect(insetEdges()).toEqual(expect.arrayContaining(['left', 'right', 'bottom']));
+});
+
+it('insets the top under the status bar on a screen with no header (the tabs)', async () => {
+  await renderPlainScreen(false);
+  expect(insetEdges()).toContain('top');
 });

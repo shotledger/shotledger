@@ -93,7 +93,14 @@ export function SessionMenu({ sessionId, reportAvailable = false, onDeleted }: S
       >
         <OverflowIcon color={theme.primary} />
       </Pressable>
-      <BottomSheet visible={open} onClose={close} testID="action-sheet">
+      <BottomSheet
+        visible={open}
+        onClose={close}
+        // Names what the sheet acts on: it rises from the bottom, away from
+        // the ⋮ that opened it (#977). The confirmation carries its own title.
+        title={confirmingDelete ? undefined : t('session.detailTitle')}
+        testID="action-sheet"
+      >
         {confirmingDelete ? (
           <ConfirmContent
             title={t('common.deleteSessionConfirmTitle')}

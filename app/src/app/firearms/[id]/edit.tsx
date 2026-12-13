@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { ScreenTitle } from '@/components/screen-title';
 import { CaliberPicker } from '@/components/caliber-picker';
 import { Card } from '@/components/card';
+import { FieldError } from '@/components/field-error';
 import { LoadSystemPicker } from '@/components/load-system-picker';
 import { OwnershipPicker } from '@/components/ownership-picker';
 import { PrimaryButton } from '@/components/primary-button';
@@ -40,6 +41,8 @@ export default function EditFirearmScreen() {
   const [vapenId, setVapenId] = useState(firearm?.vapenId ?? '');
   const [loadSystem, setLoadSystem] = useState<string | null>(firearm?.loadSystem ?? null);
   const [notes, setNotes] = useState(firearm?.notes ?? '');
+  // Save stays pressable: a press with a field missing says so (#974).
+  const [attempted, setAttempted] = useState(false);
 
   if (!firearm) {
     return (
@@ -51,9 +54,15 @@ export default function EditFirearmScreen() {
 
   // As on New Firearm: a firearm always has a make and a model.
   const canSave = make.trim().length > 0 && model.trim().length > 0;
+  const makeMissing = attempted && make.trim().length === 0;
+  const modelMissing = attempted && model.trim().length === 0;
 
   function onSave() {
-    if (!firearm || !canSave) return;
+    if (!firearm) return;
+    if (!canSave) {
+      setAttempted(true);
+      return;
+    }
     updateFirearm(db, firearm.id, {
       make: make.trim(),
       model: model.trim(),
@@ -77,16 +86,20 @@ export default function EditFirearmScreen() {
           value={make}
           onChangeText={setMake}
           maxLength={TEXT_LIMITS.firearms.make}
+          invalid={makeMissing}
           testID="firearm-make"
         />
+        <FieldError message={makeMissing ? t('formsA.required') : null} testID="make-error" />
         <ThemedText type="smallBold">{t('firearms.model')}</ThemedText>
         <TextField
           accessibilityLabel={t('firearms.model')}
           value={model}
           onChangeText={setModel}
           maxLength={TEXT_LIMITS.firearms.model}
+          invalid={modelMissing}
           testID="firearm-model"
         />
+        <FieldError message={modelMissing ? t('formsA.required') : null} testID="model-error" />
         <CaliberPicker label={t('firearms.caliber')} value={caliber} onChange={setCaliber} />
         <ThemedText type="smallBold">{t('firearms.weaponType')}</ThemedText>
         <SegmentedControl
@@ -141,12 +154,11 @@ export default function EditFirearmScreen() {
         </View>
       </DetailsDisclosure>
 
-      <PrimaryButton
-        label={t('firearms.save')}
-        onPress={onSave}
-        disabled={!canSave}
-        testID="save-firearm"
+      <FieldError
+        message={attempted && !canSave ? t('formsA.fixFields') : null}
+        testID="save-firearm-error"
       />
+      <PrimaryButton label={t('firearms.save')} onPress={onSave} testID="save-firearm" />
     </Screen>
   );
 }

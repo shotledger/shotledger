@@ -20,15 +20,25 @@ number, national register ID, load system, the maintenance intervals and notes.
 Tap **Details** to open it; an empty optional field says **Optional**. **Edit**,
 at the top right of the firearm's page, opens the same form.
 
+Make and model are required. If you tap **Create Firearm** or **Save** with
+one missing, nothing is saved: the empty field is outlined in red and says
+**Required**. A maintenance interval that is not a whole number is marked the
+same way, and **Details** opens to show it.
+
 On the Firearms list and the firearm's page, a status is a word with a
 coloured dot: green for **Valid** or **OK**, amber for **Expiring Soon** or
-**Due Soon**, red for **Expired** or **Maintenance Due**.
+**Due Soon**, red for **Expired** or **Due Now**. On the list each status says
+what it is of — **License**, **Maintenance** or **Activity** — since one row can
+carry all three.
 
 ### Incomplete
 
 A firearm shows **Incomplete** while something the app needs is missing: the
 weapon type, the chambering, or a licence. Imported firearms usually arrive
-that way, because an import carries little more than a make and a model.
+that way, because an import carries little more than a make and a model. The
+firearm's page names what is missing at the top (**Missing: weapon type,
+caliber**); the license check needs it to tell which activity requirement
+applies to you.
 
 An **air weapon is never asked for a licence**. One that is _effektbegränsat_
 needs none in Sweden, and a 10 m match air pistol is well inside that — so it
@@ -51,8 +61,11 @@ choice between recording the chambering and recording what you shoot — and
 either answer was half wrong.
 
 Listing a cartridge does not restrict anything. When you pick an ammunition lot
-for a session the app will not stop you choosing one the firearm does not list:
-you may have a good reason, and the app does not know it.
+for a session, the list shows the lots in the firearm's cartridges first, plus
+any lot with no caliber recorded; **Show All Lots** brings back the rest. The
+app will not stop you choosing one the firearm does not list: you may have a
+good reason, and the app does not know it. A lot already on the session always
+stays in the list.
 
 A firearm accumulates:
 
@@ -138,6 +151,11 @@ An ammunition lot is either factory ammunition or a handload.
 The form leads with the label, caliber and quantity. Purchase date, the
 handload switch, brand and lot number or the recipe, the bullet and its
 velocity, and notes are under **Details**.
+
+The label is required. The quantity is optional and opens a number pad; it
+takes a whole number of rounds. Anything else, such as `12.5` or `-5`, is
+marked in red and the lot is not saved until you correct it or clear the
+field.
 
 For a handload you can record bullet make, model and weight, powder and charge,
 primer, brass, cartridge overall length and crimp. Those exist so a load that

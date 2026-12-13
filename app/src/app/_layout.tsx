@@ -122,14 +122,6 @@ function RootStack() {
         options={{ presentation: 'modal', headerShown: true, title: t('settings.personal') }}
       />
       <Stack.Screen
-        name="settings/language"
-        options={{ presentation: 'modal', headerShown: true, title: t('settings.language') }}
-      />
-      <Stack.Screen
-        name="settings/theme"
-        options={{ presentation: 'modal', headerShown: true, title: t('settings.theme') }}
-      />
-      <Stack.Screen
         name="settings/features"
         options={{ presentation: 'modal', headerShown: true, title: t('settings.featuresTitle') }}
       />

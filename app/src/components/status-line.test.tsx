@@ -37,6 +37,12 @@ describe('StatusLine', () => {
     );
   });
 
+  it('names what the status is of, before the words (#977)', async () => {
+    await renderWithProviders(<StatusLine status="valid" subject="License" testID="line" />);
+    expect(screen.getByText('License')).toBeTruthy();
+    expect(screen.getByTestId('line').props.accessibilityLabel).toBe('License: Valid');
+  });
+
   it('has Swedish words for every status', () => {
     const sv = i18n.getFixedT('sv');
     for (const key of Object.values(STATUS_LINE_KEY)) {

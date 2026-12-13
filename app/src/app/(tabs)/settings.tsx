@@ -9,12 +9,15 @@
 // opening anything — the language, the theme, the rule sets in play.
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Card } from '@/components/card';
 import { DEV_TOOLS_ENABLED } from '@/constants/flags';
 import { effectiveRegulations } from '@shotledger/shared/src/regulations/registry';
 
+import { ActionSheet } from '@/components/action-sheet';
+import { ExternalLinkIcon } from '@/components/icons';
 import { DrillDownRow } from '@/components/drill-down-row';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
@@ -24,13 +27,21 @@ import { useRegulations } from '@/features/regulations/use-regulations';
 import { SUPPORT_URL } from '@/constants/links';
 import { useComplianceProfile } from '@/features/compliance/use-compliance-profile';
 import { useFeatures } from '@/features/settings/feature-visibility';
-import { useAppSettings } from '@/state/app-settings';
+import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
+import { useTheme } from '@/hooks/use-theme';
+import { useAppSettings, type LanguageSetting, type ThemeSetting } from '@/state/app-settings';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { theme, language } = useAppSettings();
+  const { theme, language, setTheme, setLanguage } = useAppSettings();
+  const colors = useTheme();
+  // Language and Theme are three choices each: a sheet over this list, not a
+  // page of its own that held one control and nothing else (#977).
+  const [picker, setPicker] = useState<'none' | 'language' | 'theme'>('none');
+  const closePicker = () => setPicker('none');
   const features = useFeatures();
+  const scrollRef = useTabScrollToTop();
 
   // The short names of everything in effect, adoption included — "SPSF, ISSF,
   // SvSF" rather than only what has a switch turned on.
@@ -43,7 +54,7 @@ export default function SettingsScreen() {
   const { selection: complianceSelection } = useComplianceProfile();
 
   return (
-    <Screen>
+    <Screen scrollRef={scrollRef}>
       <ScreenTitle>{t('settings.title')}</ScreenTitle>
 
       <Card>
@@ -82,18 +93,14 @@ export default function SettingsScreen() {
       <Card>
         <DrillDownRow
           title={t('settings.language')}
-          value={t(
-            `settings.language${language === 'system' ? 'System' : language === 'sv' ? 'Sv' : 'En'}` as const,
-          )}
-          onPress={() => router.push('/settings/language')}
+          value={t(LANGUAGE_LABEL[language])}
+          onPress={() => setPicker('language')}
           testID="settings-open-language"
         />
         <DrillDownRow
           title={t('settings.theme')}
-          value={t(
-            `settings.theme${theme === 'system' ? 'System' : theme === 'light' ? 'Light' : 'Dark'}` as const,
-          )}
-          onPress={() => router.push('/settings/theme')}
+          value={t(THEME_LABEL[theme])}
+          onPress={() => setPicker('theme')}
           testID="settings-open-theme"
         />
         <DrillDownRow
@@ -142,6 +149,7 @@ export default function SettingsScreen() {
           title={t('settings.supportDevelopment')}
           subtitle={t('settings.supportSubtitle')}
           onPress={() => void Linking.openURL(SUPPORT_URL)}
+          trailing={<ExternalLinkIcon color={colors.textSecondary} size={16} />}
           testID="settings-support-development"
         />
         <DrillDownRow
@@ -164,6 +172,43 @@ export default function SettingsScreen() {
           />
         </Card>
       )}
+
+      <ActionSheet
+        visible={picker === 'language'}
+        onClose={closePicker}
+        title={t('settings.language')}
+        actions={LANGUAGES.map((value) => ({
+          key: `language-${value}`,
+          label: t(LANGUAGE_LABEL[value]),
+          selected: value === language,
+          onPress: () => setLanguage(value),
+        }))}
+      />
+      <ActionSheet
+        visible={picker === 'theme'}
+        onClose={closePicker}
+        title={t('settings.theme')}
+        actions={THEMES.map((value) => ({
+          key: `theme-${value}`,
+          label: t(THEME_LABEL[value]),
+          selected: value === theme,
+          onPress: () => setTheme(value),
+        }))}
+      />
     </Screen>
   );
 }
+
+const LANGUAGES: readonly LanguageSetting[] = ['system', 'sv', 'en'];
+const LANGUAGE_LABEL = {
+  system: 'settings.languageSystem',
+  sv: 'settings.languageSv',
+  en: 'settings.languageEn',
+} as const satisfies Record<LanguageSetting, string>;
+
+const THEMES: readonly ThemeSetting[] = ['system', 'light', 'dark'];
+const THEME_LABEL = {
+  system: 'settings.themeSystem',
+  light: 'settings.themeLight',
+  dark: 'settings.themeDark',
+} as const satisfies Record<ThemeSetting, string>;
