@@ -405,6 +405,7 @@
     "label": "Label",
     "caliber": "Caliber",
     "quantity": "Quantity",
+    "quantityInvalid": "Enter a whole number of rounds, or leave it empty.",
     "purchasedOn": "Purchased On",
     "isHandload": "Handload",
     "brand": "Brand",
@@ -1788,6 +1789,8 @@
   "formsA": {
     "details": "Details",
     "optional": "Optional",
+    "required": "Required.",
+    "fixFields": "Fill in or correct the marked fields first.",
     "ammoDetailsSummary": "Purchase date, brand, bullet, velocity, notes",
     "ammoDetailsSummaryHandload": "Purchase date, recipe, bullet, velocity, notes",
     "firearmDetailsSummary": "Serial number, register ID, load system, maintenance, notes",

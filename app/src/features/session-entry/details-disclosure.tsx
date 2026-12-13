@@ -17,6 +17,11 @@ export interface DetailsDisclosureProps {
   /** What is inside, in sentence case: "Name, location, tags". */
   summary?: string;
   defaultOpen?: boolean;
+  /**
+   * Opens the fold whenever it turns true: a field inside has an error the
+   * user must see (#974). The user can still close it again.
+   */
+  reveal?: boolean;
   testID?: string;
   children: ReactNode;
 }
@@ -25,11 +30,18 @@ export function DetailsDisclosure({
   title,
   summary,
   defaultOpen = false,
+  reveal = false,
   testID,
   children,
 }: DetailsDisclosureProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(defaultOpen);
+  // Adjusted while rendering, not in an effect, when `reveal` turns true.
+  const [wasRevealed, setWasRevealed] = useState(reveal);
+  if (reveal !== wasRevealed) {
+    setWasRevealed(reveal);
+    if (reveal) setOpen(true);
+  }
 
   return (
     <Card>
