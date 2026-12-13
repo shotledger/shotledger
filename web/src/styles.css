@@ -2005,6 +2005,12 @@ a.license-activity:hover > span:first-child {
   background: currentColor;
 }
 
+/* What the status is of ("License"), quiet beside the coloured words (#977). */
+.tone-line > .tone-subject {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
 .tone-success {
   color: var(--success);
 }

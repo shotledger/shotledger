@@ -236,8 +236,13 @@
   "firearms": {
     "title": "Firearms & Ammo",
     "incomplete": "Incomplete",
-    "incompleteTitle": "Some details are missing",
-    "incompleteBody": "This firearm has no {{fields}} recorded. Compliance reads the weapon type and your licenses to work out which activity requirement applies to you, so filling these in may change what the app asks of you. Firearms created by an import usually arrive this way.",
+    "incompleteTitle": "Missing: {{fields}}",
+    "incompleteBody": "The license check needs these to tell which activity requirement applies.",
+    "statusSubject": {
+      "license": "License",
+      "maintenance": "Maintenance",
+      "activity": "Activity"
+    },
     "missing": {
       "weaponType": "weapon type",
       "caliber": "caliber",
@@ -356,7 +361,7 @@
     "kindPlaceholder": "E.g. cleaning, service",
     "maintenanceStatusGreen": "OK",
     "maintenanceStatusAmber": "Due Soon",
-    "maintenanceStatusRed": "Maintenance Due",
+    "maintenanceStatusRed": "Due Now",
     "maintenanceStatusUnknown": "No Interval Set",
     "adjustRoundCount": "Adjust Round Count",
     "adjustmentEvent": "Round Count Adjustment",
@@ -737,6 +742,8 @@
     "event": "Event",
     "firearm": "Firearm",
     "ammoLot": "Ammo Lot",
+    "ammoLotShowAll_one": "Show All Lots ({{count}} more)",
+    "ammoLotShowAll_other": "Show All Lots ({{count}} more)",
     "none": "None",
     "decimalScoring": "Decimal Scoring",
     "name": "Session Name",

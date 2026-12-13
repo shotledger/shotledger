@@ -2,6 +2,7 @@
 // the button's measured height, so a larger system font cannot push the
 // button over the last row (Home's "See all", #823).
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { HeaderShownContext } from 'expo-router/react-navigation';
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -53,4 +54,47 @@ it('reserves room for the measured button when it is taller than the estimate', 
   });
   expect(bottomPadding()).toBe(fabClearanceFor(88));
   expect(fabClearanceFor(88)).toBeGreaterThan(FabClearance);
+});
+
+/** The safe-area edges the screen insets, read off the SafeAreaView. */
+function insetEdges(): readonly string[] {
+  let node = screen.getByText('Body').parent;
+  while (node && node.props.edges === undefined) node = node.parent;
+  const edges = node?.props.edges as readonly string[] | Record<string, string> | undefined;
+  if (edges === undefined) throw new Error('no SafeAreaView above the content');
+  return Array.isArray(edges)
+    ? edges
+    : Object.entries(edges)
+        .filter(([, mode]) => mode !== 'off')
+        .map(([edge]) => edge);
+}
+
+async function renderPlainScreen(headerShown: boolean) {
+  await render(
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 24, left: 0, right: 0, bottom: 0 },
+      }}
+    >
+      <AppSettingsProvider>
+        <HeaderShownContext.Provider value={headerShown}>
+          <Screen>
+            <Text>Body</Text>
+          </Screen>
+        </HeaderShownContext.Provider>
+      </AppSettingsProvider>
+    </SafeAreaProvider>,
+  );
+}
+
+it('leaves the top to the header on a pushed screen, so the gap is not doubled (#977)', async () => {
+  await renderPlainScreen(true);
+  expect(insetEdges()).not.toContain('top');
+  expect(insetEdges()).toEqual(expect.arrayContaining(['left', 'right']));
+});
+
+it('insets the top under the status bar on a screen with no header (the tabs)', async () => {
+  await renderPlainScreen(false);
+  expect(insetEdges()).toContain('top');
 });

@@ -15,6 +15,12 @@ export interface StatusLineProps {
   status: LicenseStatus;
   /** What the status is about or until when ("Valid until 2027-03-01"), after the words. */
   detail?: string;
+  /**
+   * What the status is of ("License"), before the words. A list row that
+   * carries several statuses needs it: a bare "Valid" beside "OK" did not say
+   * which was the licence (#977).
+   */
+  subject?: string;
   testID?: string;
 }
 
@@ -34,21 +40,27 @@ export const STATUS_LINE_KEY = {
   none: 'firearms.licenseStatusNone',
 } as const satisfies Record<LicenseStatus, string>;
 
-export function StatusLine({ status, detail, testID }: StatusLineProps) {
+export function StatusLine({ status, detail, subject, testID }: StatusLineProps) {
   const theme = useTheme();
   const { t } = useTranslation();
   const tone = STATUS_LINE_TONE[status];
   const words = t(STATUS_LINE_KEY[status]);
+  const spoken = subject ? `${subject}: ${words}` : words;
 
   return (
     <View
       style={styles.row}
       accessible
       accessibilityRole="text"
-      accessibilityLabel={detail ? `${words}, ${detail}` : words}
+      accessibilityLabel={detail ? `${spoken}, ${detail}` : spoken}
       testID={testID}
     >
       <View style={[styles.dot, { backgroundColor: theme[tone] }]} />
+      {subject ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          {subject}
+        </ThemedText>
+      ) : null}
       <ThemedText type="smallBold" themeColor={tone}>
         {words}
       </ThemedText>

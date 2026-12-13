@@ -1,7 +1,8 @@
 // Material-style bottom sheet of actions — used for the session overflow
 // menu. The modal chrome lives in `bottom-sheet.tsx`; this file is only the
 // action rows.
-import { Pressable, StyleSheet } from 'react-native';
+import { Fragment } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BottomSheet } from '@/components/bottom-sheet';
 import { CheckIcon } from '@/components/icons';
@@ -55,32 +56,43 @@ export function ActionSheetRows({
     action.onPress();
   }
 
-  return actions.map((action) => (
-    <Pressable
-      key={action.key}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: action.disabled }}
-      onPress={() => select(action)}
-      style={styles.row}
-      testID={`action-sheet-${action.key}`}
-    >
-      <ThemedText
-        type="default"
-        style={styles.rowLabel}
-        themeColor={
-          action.disabled
-            ? 'textSecondary'
-            : action.destructive
-              ? 'danger'
-              : action.selected
-                ? 'primary'
-                : undefined
-        }
+  // A destructive action sits apart from the rest behind a rule, so Delete is
+  // never one slip below an everyday action (#977).
+  const firstDestructive = actions.findIndex((action) => action.destructive);
+
+  return actions.map((action, index) => (
+    <Fragment key={action.key}>
+      {index > 0 && index === firstDestructive ? (
+        <View
+          style={[styles.separator, { backgroundColor: theme.border }]}
+          testID="action-sheet-separator"
+        />
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: action.disabled }}
+        onPress={() => select(action)}
+        style={styles.row}
+        testID={`action-sheet-${action.key}`}
       >
-        {action.label}
-      </ThemedText>
-      {action.selected ? <CheckIcon color={theme.primary} size={20} /> : null}
-    </Pressable>
+        <ThemedText
+          type="default"
+          style={styles.rowLabel}
+          themeColor={
+            action.disabled
+              ? 'textSecondary'
+              : action.destructive
+                ? 'danger'
+                : action.selected
+                  ? 'primary'
+                  : undefined
+          }
+        >
+          {action.label}
+        </ThemedText>
+        {action.selected ? <CheckIcon color={theme.primary} size={20} /> : null}
+      </Pressable>
+    </Fragment>
   ));
 }
 
@@ -95,5 +107,10 @@ const styles = StyleSheet.create({
   },
   rowLabel: {
     flexShrink: 1,
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: Spacing.two,
+    marginHorizontal: Spacing.three,
   },
 });

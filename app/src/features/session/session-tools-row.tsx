@@ -50,16 +50,18 @@ export function SessionToolsRow({ sessionId, sightsFirearmId }: SessionToolsRowP
 
   return (
     <>
+      {/* Tonal, not text: two bare words in the accent colour read as plain
+          text on the session screen, not as buttons (#977). */}
       <View style={styles.row}>
         <Button
-          variant="text"
+          variant="tonal"
           label={t('session.stopwatchButton')}
           onPress={() => setSheet('stopwatch')}
           testID="session-open-stopwatch"
         />
         {showSights && (
           <Button
-            variant="text"
+            variant="tonal"
             label={t('session.menuSights')}
             onPress={() => {
               loadSights();

@@ -151,9 +151,12 @@ describe('the Firearms list on the web', () => {
     expect(html).toContain('href="#firearms/f1"');
     expect(html).toContain('Walther GSP');
     expect(html).toContain('Pistol');
-    expect(html).toContain('>Valid<');
-    expect(html).toContain('Maintenance Due');
-    expect(html).toMatch(/tone-success"><i aria-hidden="true"><\/i>On Track</);
+    // Each status says what it is of (#977).
+    expect(html).toContain('<span class="tone-subject">License</span>Valid<');
+    expect(html).toContain('<span class="tone-subject">Maintenance</span>Due Now<');
+    expect(html).toMatch(
+      /tone-success"><i aria-hidden="true"><\/i><span class="tone-subject">Activity<\/span>On Track</,
+    );
     // An airgun needs no license, so no license status at all (#365).
     expect(html).toContain('Steyr LP10');
     expect(html).not.toContain('No License');
@@ -167,7 +170,7 @@ describe('the Firearms list on the web', () => {
     const html = render(
       tables({ settings: [...PROFILE, hidden('showMaintenance'), hidden('showLicenseActivity')] }),
     );
-    expect(html).not.toContain('Maintenance Due');
+    expect(html).not.toContain('Due Now');
     expect(html).not.toContain('On Track');
   });
 
@@ -251,7 +254,7 @@ describe('a firearm on the web', () => {
   it("says an airgun's license is not required, and names a gap", () => {
     const html = render(tables(), 'f2');
     expect(html).toContain('Not required');
-    expect(html).toContain('Some details are missing');
+    expect(html).toContain('<h2>Missing: caliber</h2>');
   });
 
   it('shows only the title for a firearm that is not there', () => {
