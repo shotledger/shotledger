@@ -1,58 +1,22 @@
-import {
-  ReactNode,
-  cloneElement,
-  isValidElement,
-  useContext,
-  useRef,
-  useState,
-  type ReactElement,
-  type Ref,
-} from 'react';
-import {
-  Animated,
-  ScrollView,
-  StyleSheet,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type LayoutChangeEvent,
-  type ViewProps,
-} from 'react-native';
+import { ReactNode, useContext, type Ref } from 'react';
+import { ScrollView, StyleSheet, View, type ViewProps } from 'react-native';
 import { HeaderShownContext } from 'expo-router/react-navigation';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { FabClearance, fabClearanceFor } from '@/components/fab';
 import { ThemedView } from '@/components/themed-view';
 import { KeyboardAvoider } from '@/platform/keyboard-avoider';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/theme/tokens';
+import { MaxContentWidth, Spacing } from '@/theme/tokens';
 
 export interface ScreenProps extends ViewProps {
   children: ReactNode;
   /** Wraps content in a ScrollView. Default true. */
   scroll?: boolean;
   /**
-   * A `<FAB>` for this screen. Passing it here rather than as a child is what
-   * keeps it pinned to the viewport and keeps the content clear of it — see
-   * the `fabLayer` comment below.
+   * A `<FAB>` for this screen. It sits in its own strip below the scroll view,
+   * so it never covers a row: floating it over the list hid the row under it
+   * until the list was scrolled (#976, after #62 and #348).
    */
   fab?: ReactNode;
-  /**
-   * Inset the bottom edge for the system navigation / gesture bar.
-   *
-   * **Defaults to `!scroll`**, which is the whole of the problem it solves.
-   * A scrolling screen already clears the bottom: `scrollContent` pads
-   * `BottomTabInset + Spacing.four` (80 dp on Android), far more than a
-   * gesture bar. A `scroll={false}` screen gets `plainContent`, which is
-   * bare `flex: 1`, so its last element sits under the system bar —
-   * maintainer, on device 2026-09-11, first on the photo viewer and then
-   * "in other places as well".
-   *
-   * An audit of every route found **no tab screen uses `scroll={false}`**,
-   * so keying off `scroll` cannot double a tab bar's gap. Opting in per
-   * screen was the wrong shape: it left 9 screens broken and every new one
-   * broken by default.
-   */
-  safeBottom?: boolean;
   /**
    * Ref to the underlying `ScrollView`, for a screen that needs to move it
    * itself — the Statistics tab scrolls back to the top when it regains
@@ -69,77 +33,39 @@ export interface ScreenProps extends ViewProps {
 }
 
 /**
- * How far a finger must travel before the FAB reacts, so a list that jitters
- * by a pixel does not make the button flicker.
+ * Standard screen shell: safe area, max content width, and a bottom edge that
+ * clears the system navigation bar.
+ *
+ * Every edge is inset, the bottom included. Android draws edge to edge, so a
+ * scroll view without the bottom inset runs under the 3-button bar: its rows
+ * show through, and a control resting there (the Timer's Cues) takes taps
+ * meant for Back and Home (#976). The native inset is the part of *this view*
+ * that overlaps the system bar, so a tab screen, which already ends at the tab
+ * bar, gets none and no gap is doubled.
  */
-const FabHideThreshold = 8;
-
-/** Standard screen shell: safe area, max content width, bottom tab-bar clearance. */
 export function Screen({
   children,
   scroll = true,
   fab,
-  safeBottom,
   scrollRef,
   contentRef,
   footer,
   style,
   ...rest
 }: ScreenProps) {
-  // A FAB sits in the bottom-right corridor of every row it floats over, and
-  // on Home that is where the session-type chip is — so whichever card the
-  // button happens to land on loses it (#348). Sliding the button out while
-  // the user scrolls down gives the list the whole width back, and scrolling
-  // up (or reaching the top) brings it straight back.
-  const [fabOffset] = useState(() => new Animated.Value(0));
-  const lastOffsetY = useRef(0);
-  // The button's real height, once laid out. A larger system font makes it
-  // taller than `FabClearance` assumes, and the reserved strip then left the
-  // last row ("See all") under the button (maintainer, 2026-10-13).
-  const [fabClearance, setFabClearance] = useState(FabClearance);
-
-  function onFabLayout(event: LayoutChangeEvent) {
-    const next = fabClearanceFor(Math.ceil(event.nativeEvent.layout.height));
-    setFabClearance((current) => (current === next ? current : next));
-  }
-
-  function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const y = event.nativeEvent.contentOffset.y;
-    const delta = y - lastOffsetY.current;
-    lastOffsetY.current = y;
-    if (Math.abs(delta) < FabHideThreshold) return;
-    const hide = y > FabHideThreshold && delta > 0;
-    Animated.timing(fabOffset, {
-      toValue: hide ? fabClearance : 0,
-      duration: 150,
-      useNativeDriver: true,
-    }).start();
-  }
-
   const inner = (
     <View ref={contentRef} style={[styles.inner, !scroll && styles.innerFlex, style]} {...rest}>
       {children}
     </View>
   );
-  const contentStyle = [
-    scroll ? styles.scrollContent : styles.plainContent,
-    // Reserves the strip the FAB floats over, so the last row can scroll clear
-    // of it instead of sitting under it (issue #62, reopened on Ammunition).
-    fab ? { paddingBottom: fabClearance } : null,
-    footer ? styles.contentWithFooter : null,
-  ];
+  const contentStyle = scroll ? styles.scrollContent : styles.plainContent;
 
   // A pushed screen sits under the navigator's header, which already clears
   // the status bar. Insetting the top again stacked a second status-bar gap
   // under the header on every pushed screen (#977); only a screen without a
   // header (the tabs) needs it.
   const headerShown = useContext(HeaderShownContext) === true;
-  const edges: Edge[] = [
-    ...(headerShown ? [] : (['top'] as const)),
-    'left',
-    'right',
-    ...((safeBottom ?? (!scroll || footer != null)) ? (['bottom'] as const) : []),
-  ];
+  const edges: Edge[] = [...(headerShown ? [] : (['top'] as const)), 'left', 'right', 'bottom'];
 
   return (
     <ThemedView style={styles.container}>
@@ -149,8 +75,6 @@ export function Screen({
             <ScrollView
               ref={scrollRef}
               contentContainerStyle={contentStyle}
-              onScroll={fab ? onScroll : undefined}
-              scrollEventThrottle={16}
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
             >
@@ -166,20 +90,8 @@ export function Screen({
           </View>
         ) : null}
         {fab ? (
-          <View pointerEvents="box-none" style={styles.fabLayer}>
-            <Animated.View
-              pointerEvents="box-none"
-              style={[styles.fabLayerInner, { transform: [{ translateY: fabOffset }] }]}
-            >
-              {isValidElement<{ onLayout?: (event: LayoutChangeEvent) => void }>(fab)
-                ? cloneElement(
-                    fab as ReactElement<{ onLayout?: (event: LayoutChangeEvent) => void }>,
-                    {
-                      onLayout: onFabLayout,
-                    },
-                  )
-                : fab}
-            </Animated.View>
+          <View style={styles.fabStrip}>
+            <View style={styles.fabStripInner}>{fab}</View>
           </View>
         ) : null}
       </SafeAreaView>
@@ -196,17 +108,15 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingTop: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.four,
+    // The safe area already clears the system bar, and a tab screen ends at
+    // the tab bar, so this is only breathing room below the last row.
+    paddingBottom: Spacing.four,
     alignItems: 'center',
   },
   plainContent: {
     flex: 1,
     paddingTop: Spacing.three,
     alignItems: 'center',
-  },
-  // The footer already sits above the system bar; the scroll view needs no tab gap.
-  contentWithFooter: {
-    paddingBottom: Spacing.three,
   },
   footer: {
     alignItems: 'center',
@@ -219,23 +129,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     gap: Spacing.two,
   },
-  // The FAB is a sibling of the scroll view, not a child, so `bottom` resolves
-  // against the viewport rather than the content box and the button neither
-  // scrolls away nor rides up into a short list. This layer only mirrors the
-  // content column's width so the button lines up with the rows on a wide
-  // screen; `box-none` keeps it from swallowing taps meant for the list.
-  fabLayer: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
+  // The FAB's strip: a sibling below the scroll view, so the list's viewport
+  // ends above the button. Right-aligned within the content column so the
+  // button lines up with the rows on a wide screen.
+  fabStrip: {
     alignItems: 'center',
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.three,
   },
-  fabLayerInner: {
-    flex: 1,
+  fabStripInner: {
     width: '100%',
     maxWidth: MaxContentWidth,
+    paddingHorizontal: Spacing.three,
+    alignItems: 'flex-end',
   },
   inner: {
     width: '100%',
