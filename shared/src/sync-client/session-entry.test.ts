@@ -37,7 +37,6 @@ const draft = (overrides: Partial<SessionEntryDraft> = {}): SessionEntryDraft =>
   programId: null,
   startedAt: '2026-10-06T16:00:00.000Z',
   name: '',
-  defaultName: 'Training — 6 Oct 2026',
   location: '',
   competitionLevel: null,
   isChampionship: false,
@@ -110,7 +109,7 @@ describe('buildSessionEntry', () => {
     const s = session(changes);
     expect(result.ok && result.sessionId).toBe(s.id);
     expect(s).toMatchObject({
-      name: 'Training — 6 Oct 2026',
+      name: '',
       type: 'training',
       discipline_id: 'generic-rings',
       program_id: null,
@@ -481,9 +480,9 @@ describe('buildSessionEntry', () => {
         { kind: 'tooLong', field: 'location', max: TEXT_LIMITS.sessions.location },
       ],
     });
-    // A blank name takes the default, as on the phone.
+    // A blank name is stored empty, as on the phone (#975).
     expect(session(changesOf(build(draft({ name: '   ' }))))).toMatchObject({
-      name: 'Training — 6 Oct 2026',
+      name: '',
     });
     // At the limit is fine; a training session does not store a competition name.
     const atLimit = changesOf(

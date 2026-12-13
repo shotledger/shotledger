@@ -63,7 +63,6 @@ describe('a tagged web entry applied with applyChangesSync', () => {
         programId: null,
         startedAt: '2026-10-06T16:00:00.000Z',
         name: 'Web',
-        defaultName: 'Training',
         location: '',
         competitionLevel: null,
         isChampionship: false,

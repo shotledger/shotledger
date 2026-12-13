@@ -100,7 +100,6 @@ const FIELDS = {
   disciplineId: 'spsf-precision',
   startedAt: '2026-10-09T16:00:00.000Z',
   name: '',
-  defaultName: 'Training — 9 Oct 2026',
   location: 'Range',
   competitionLevel: null,
   isChampionship: false,

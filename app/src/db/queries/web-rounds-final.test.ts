@@ -108,7 +108,6 @@ describe('web rounds-only and final rows on the phone schema', () => {
           disciplineId: 'spsf-falt',
           startedAt: STARTED,
           name: '',
-          defaultName: 'Competition — 9 Oct 2026',
           location: 'Range',
           competitionLevel: 'krets',
           isChampionship: false,
@@ -132,7 +131,7 @@ describe('web rounds-only and final rows on the phone schema', () => {
 
     // The phone's new-session form for the same entry (new.tsx onCreate).
     const phoneSession = createSession(phone, {
-      name: 'Competition — 9 Oct 2026',
+      name: '',
       type: 'competition',
       kind: 'rounds',
       disciplineId: 'spsf-falt',
@@ -189,7 +188,6 @@ describe('web rounds-only and final rows on the phone schema', () => {
           programId: 'spsf-precision',
           startedAt: STARTED,
           name: 'KM',
-          defaultName: '',
           location: '',
           competitionLevel: 'forening',
           isChampionship: false,

@@ -51,7 +51,13 @@ export function SessionMenu({ sessionId, reportAvailable = false, onDeleted }: S
   async function onReport() {
     const html = buildSessionReportHtmlFor(t, i18n.language, sessionId);
     const session = getSession(db, sessionId);
-    const filename = session ? sessionReportFilename(session.name, session.startedAt) : '';
+    // The file name carries the day already: an unnamed session adds its type.
+    const filename = session
+      ? sessionReportFilename(
+          session.name.trim() || t(`sessionType.${session.type}`),
+          session.startedAt,
+        )
+      : '';
     if (!html || !(await exportHtmlAsPdf(html, filename))) Alert.alert(t('session.reportFailed'));
   }
 

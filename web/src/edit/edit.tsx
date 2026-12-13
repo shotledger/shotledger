@@ -48,6 +48,7 @@ import {
   type OpenedForm,
 } from './model';
 import { saveDeps, type EditIo } from './request';
+import { sessionName } from '../session-name';
 import {
   afterEdit,
   destination,
@@ -284,11 +285,20 @@ export function SessionEdit({
   };
   const failedWith = state.status.kind === 'failed' ? state.status.error : null;
   const detail = `#sessions/${encodeURIComponent(sessionId)}`;
+  // What an empty name reads as (#975), as the phone's placeholder.
+  const autoName = sessionName(
+    {
+      name: '',
+      type: session.type as 'training' | 'competition',
+      startedAt: String(session.started_at),
+    },
+    t,
+  );
 
   return (
     <div className="entry edit">
       <a className="back" href={detail}>
-        ← {String(session.name)}
+        ← {String(session.name).trim() || autoName}
       </a>
       <form className="entry" onSubmit={onSubmit} onKeyDown={onFormKeyDown} noValidate>
         {/* Nothing changes under a save in flight (#669 R23). */}
@@ -302,6 +312,7 @@ export function SessionEdit({
               {t('session.name')}
               <input
                 value={form.name}
+                placeholder={autoName}
                 maxLength={TEXT_LIMITS.sessions.name}
                 onChange={(e) => set('name', e.target.value)}
               />

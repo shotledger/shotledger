@@ -75,7 +75,6 @@ const DRAFT: SessionEntryDraft = {
   programId: null,
   startedAt: '2026-10-06T16:00:00.000Z',
   name: 'Tagged',
-  defaultName: 'Training',
   location: '',
   competitionLevel: null,
   isChampionship: false,

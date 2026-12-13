@@ -162,12 +162,11 @@ describe('rounds-only and final series on the Enter Series form', () => {
       ammoLotId: 'a1',
       roundsFired: ' 60 ',
     };
-    expect(toRoundsDraft(form, 'Competition — 10 Oct 2026')).toEqual({
+    expect(toRoundsDraft(form)).toEqual({
       type: 'competition',
       disciplineId: 'spsf-precision',
       startedAt: new Date(2026, 9, 10, 18, 45).toISOString(),
       name: 'Club night',
-      defaultName: 'Competition — 10 Oct 2026',
       location: 'Range',
       competitionLevel: 'forening',
       isChampionship: false,
@@ -180,7 +179,7 @@ describe('rounds-only and final series on the Enter Series form', () => {
       roundsFired: ' 60 ',
     });
     const started = startFinal(typed(precision(), '10 9'));
-    expect(toDraft(started, '').series).toEqual([
+    expect(toDraft(started).series).toEqual([
       { text: '10 9', isSighter: false, isFinal: false },
       { text: '', isSighter: false, isFinal: true },
     ]);
@@ -202,7 +201,6 @@ describe('rounds-only and final series on the Enter Series form', () => {
     const rounds = buildEntry(
       { ...withKind(fresh(), 'rounds'), roundsFired: '60' },
       initialFalt(),
-      'd',
       context,
       deps,
       new Map(),
@@ -210,7 +208,7 @@ describe('rounds-only and final series on the Enter Series form', () => {
     expect(rounds.ok && rounds.changes.map((c) => c.payload)).toEqual([
       expect.objectContaining({ kind: 'rounds', extra_rounds: 60 }),
     ]);
-    const series = buildEntry(typed(fresh(), '10'), initialFalt(), 'd', context, deps, new Map());
+    const series = buildEntry(typed(fresh(), '10'), initialFalt(), context, deps, new Map());
     expect(series.ok && series.changes.map((c) => c.tableName)).toEqual([
       'sessions',
       'series',
@@ -235,7 +233,6 @@ describe('rounds-only and final series on the Enter Series form', () => {
     const series = buildEntry(
       { ...typed(fresh(), '10'), tags: ['km', 'Club'] },
       initialFalt(),
-      'd',
       context,
       deps,
       new Map(),
@@ -253,7 +250,6 @@ describe('rounds-only and final series on the Enter Series form', () => {
     const rounds = buildEntry(
       { ...withKind(fresh(), 'rounds'), roundsFired: '60', tags: ['KM'] },
       initialFalt(),
-      'd',
       context,
       deps,
       new Map(),
@@ -279,7 +275,7 @@ describe('rounds-only and final series on the Enter Series form', () => {
     };
     const faltForm = { ...withDiscipline(fresh(), 'spsf-falt'), tags: ['KM'] };
     const stations = withHits(initialFalt(), 0, 0);
-    const series = buildEntry(faltForm, stations, 'd', context, deps, new Map());
+    const series = buildEntry(faltForm, stations, context, deps, new Map());
     expect(series.ok && series.changes.map((c) => c.tableName)).toEqual([
       'tags',
       'sessions',
@@ -289,7 +285,6 @@ describe('rounds-only and final series on the Enter Series form', () => {
     const rounds = buildEntry(
       { ...withKind(faltForm, 'rounds'), roundsFired: '30' },
       stations,
-      'd',
       context,
       deps,
       new Map(),
@@ -301,7 +296,7 @@ describe('rounds-only and final series on the Enter Series form', () => {
     ]);
     expect(series.ok && series.photos).toEqual([]);
     const unknownFirearm = { ...faltForm, firearmId: 'gone' };
-    expect(buildEntry(unknownFirearm, stations, 'd', context, deps, new Map()).ok).toBe(false);
+    expect(buildEntry(unknownFirearm, stations, context, deps, new Map()).ok).toBe(false);
   });
 
   it("PK1 buildEntry names a row's already uploaded photo by its id, and draws new ids otherwise (photo R7)", () => {
@@ -321,19 +316,12 @@ describe('rounds-only and final series on the Enter Series form', () => {
     const [first, second] = base.rows.map((row) => row.key);
     const form = withRowPhoto(withRowPhoto(base, first!, 1), second!, 2);
     const uploaded = '0199a000-0000-7000-8000-0000000000aa';
-    const built = buildEntry(
-      form,
-      initialFalt(),
-      'd',
-      context,
-      deps,
-      new Map([[first!, uploaded]]),
-    );
+    const built = buildEntry(form, initialFalt(), context, deps, new Map([[first!, uploaded]]));
     expect(built.ok && built.photos.map((p) => p.row)).toEqual([1, 2]);
     expect(built.ok && built.photos[0]!.photoId).toBe(uploaded);
     expect(built.ok && built.photos[1]!.photoId).not.toBe(uploaded);
     // A key with no photo on its row names nothing.
-    const none = buildEntry(base, initialFalt(), 'd', context, deps, new Map([[first!, uploaded]]));
+    const none = buildEntry(base, initialFalt(), context, deps, new Map([[first!, uploaded]]));
     expect(none.ok && none.photos).toEqual([]);
   });
 

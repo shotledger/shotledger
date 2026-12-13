@@ -19,6 +19,7 @@ import { formatShotValue } from '@/components/shot-chips';
 import { db } from '@/db/client';
 import { listMarksForSeries } from '@/db/queries/shot-marks';
 import { displayLocale, formatDate } from '@/features/dates/format';
+import { sessionDisplayName } from '@/features/sessions/session-row-format';
 import { deviceRegion } from '@/i18n';
 import { disciplineLabel } from '@/features/session/labels';
 import { loadSessionDetail } from '@/features/session/use-session-detail';
@@ -158,7 +159,7 @@ export function buildSessionReportHtmlFor(
 
   return buildSessionReportHtml(
     {
-      title: session.name,
+      title: sessionDisplayName(session, t, (value) => formatDate(value, locale)),
       fields: [
         { label: t('session.date'), value: formatDate(session.startedAt, locale) },
         { label: t('session.discipline'), value: disciplineLabel(t, session.disciplineId) },

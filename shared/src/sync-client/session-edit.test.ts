@@ -347,11 +347,8 @@ describe('edit builder', () => {
     });
   });
 
-  it('K2 name blank → current name; location and notes trimmed, blank → null', () => {
-    expect(edit(draft('s1', { name: '   ' }))).toEqual({
-      ok: false,
-      errors: [{ kind: 'nothingToChange' }],
-    });
+  it('K2 name blank → empty (#975); location and notes trimmed, blank → null', () => {
+    expect(changesOf(edit(draft('s1', { name: '   ' })))[0]!.payload).toMatchObject({ name: '' });
     const payload = changesOf(
       edit(draft('s1', { name: '  New  ', location: '  ', notes: '  note  ' })),
     )[0]!.payload!;

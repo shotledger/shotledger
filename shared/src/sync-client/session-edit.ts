@@ -217,7 +217,8 @@ function sessionColumns(
     columns[column] = value;
   };
   if (fields.name !== undefined) {
-    text('name', 'name', fields.name.trim() || (session.name as string));
+    // Cleared, the name goes back to type and date in the UI language (#975).
+    text('name', 'name', fields.name.trim());
   }
   if (fields.startedAt !== undefined) {
     // Only an edited date is held to the entry's range (R11).

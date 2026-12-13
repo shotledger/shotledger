@@ -99,7 +99,6 @@ describe('web-built rows on the phone schema', () => {
           programId: null,
           startedAt: '2026-10-06T16:00:00.000Z',
           name: '',
-          defaultName: 'Training — 6 Oct 2026',
           location: 'Range',
           competitionLevel: null,
           isChampionship: false,
@@ -152,7 +151,7 @@ describe('web-built rows on the phone schema', () => {
 
     it('A2 a web-built entry applies on the phone', () => {
       expect(getSession(db, sessionId)).toMatchObject({
-        name: 'Training — 6 Oct 2026',
+        name: '',
         type: 'training',
         kind: 'series',
         seriesEntryMode: 'ask',

@@ -2,7 +2,12 @@
 // direction A: findings "Numbers that need decoding" and "Repeated labels
 // and double titles"). No react-native import and no `@/` path, so the web
 // imports this file as it is.
-import { formatShooterClass, sameTagName, weaponGroupLabel } from '@shotledger/shared';
+import {
+  defaultSessionName,
+  formatShooterClass,
+  sameTagName,
+  weaponGroupLabel,
+} from '@shotledger/shared';
 import type { TFunction } from 'i18next';
 
 import en from '../../i18n/en.json';
@@ -39,6 +44,53 @@ export function withoutDateSuffix(name: string, dateLabels: readonly string[]): 
   const suffix = name.slice(at + separator.length).trim();
   if (!dateLabels.some((label) => label.trim() === suffix)) return name;
   return name.slice(0, at).trim() || name;
+}
+
+/** What a session's name is read from. */
+export interface NamedSession {
+  name: string;
+  type: SessionType;
+  startedAt: string;
+}
+
+/**
+ * The name a session shows (#975). A session saved without a typed name
+ * stores an empty one and reads as `<type> — <date>` in the language and
+ * date format the app shows now, so switching language renames it too.
+ */
+export function sessionDisplayName(
+  session: NamedSession,
+  t: TFunction,
+  formatDate: (value: string) => string,
+): string {
+  const typed = session.name.trim();
+  if (typed) return typed;
+  return defaultSessionName({
+    typeLabel: t(`sessionType.${session.type}`),
+    dateLabel: formatDate(session.startedAt),
+  });
+}
+
+/**
+ * A list row's title, for a row that prints the date and type on the line
+ * under it: a typed name without the date a generated name ends with, or
+ * the session type alone when no name was typed.
+ */
+export function sessionRowTitle(
+  session: NamedSession,
+  t: TFunction,
+  dateLabels: readonly string[],
+): string {
+  const typed = session.name.trim();
+  return typed ? withoutDateSuffix(typed, dateLabels) : t(`sessionType.${session.type}`);
+}
+
+/**
+ * Whether a row's meta line prints the session type: not when the title is
+ * the type already (no typed name), nor when a tag says the same.
+ */
+export function rowShowsType(session: NamedSession, tags: readonly string[]): boolean {
+  return session.name.trim() !== '' && typeShownBesideTags(session.type, tags);
 }
 
 /** Inner tens, always printed, including "0X" (maintainer's ruling, #822). */

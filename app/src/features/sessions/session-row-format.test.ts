@@ -3,9 +3,59 @@ import i18n from '@/i18n';
 import {
   formatGroupAndClassWords,
   formatInnerTens,
+  rowShowsType,
+  sessionDisplayName,
+  sessionRowTitle,
   typeShownBesideTags,
   withoutDateSuffix,
 } from './session-row-format';
+
+// #975: an unnamed session is stored with an empty name and reads in the
+// language shown now. The date formatter is injected, so these do not
+// depend on the runtime's locale data.
+describe('unnamed sessions follow the language', () => {
+  const unnamed = { name: '', type: 'training', startedAt: '2026-12-13T10:00:00.000Z' } as const;
+  const svDate = () => '13 dec 2026';
+  const enDate = () => 'Dec 13, 2026';
+  afterAll(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it('reads as type and date in the current language', async () => {
+    await i18n.changeLanguage('sv');
+    expect(sessionDisplayName(unnamed, i18n.t.bind(i18n), svDate)).toBe('Träning — 13 dec 2026');
+    expect(sessionDisplayName({ ...unnamed, type: 'competition' }, i18n.t.bind(i18n), svDate)).toBe(
+      'Tävling — 13 dec 2026',
+    );
+    await i18n.changeLanguage('en');
+    expect(sessionDisplayName(unnamed, i18n.t.bind(i18n), enDate)).toBe('Training — Dec 13, 2026');
+  });
+
+  it('keeps a typed name as typed, trimmed, in every language', async () => {
+    await i18n.changeLanguage('sv');
+    const named = { ...unnamed, name: '  KM Precision  ' };
+    expect(sessionDisplayName(named, i18n.t.bind(i18n), svDate)).toBe('KM Precision');
+    expect(sessionDisplayName({ ...unnamed, name: '   ' }, i18n.t.bind(i18n), svDate)).toBe(
+      'Träning — 13 dec 2026',
+    );
+  });
+
+  it('titles a row with the type alone, and a typed name without its date', async () => {
+    await i18n.changeLanguage('sv');
+    const t = i18n.t.bind(i18n);
+    expect(sessionRowTitle(unnamed, t, ['13 dec 2026'])).toBe('Träning');
+    expect(
+      sessionRowTitle({ ...unnamed, name: 'Training — Dec 13, 2026' }, t, ['Dec 13, 2026']),
+    ).toBe('Training');
+    expect(sessionRowTitle({ ...unnamed, name: 'KM' }, t, ['13 dec 2026'])).toBe('KM');
+  });
+
+  it('prints the type beside the title only when the title is a typed name', () => {
+    expect(rowShowsType(unnamed, [])).toBe(false);
+    expect(rowShowsType({ ...unnamed, name: 'KM' }, [])).toBe(true);
+    expect(rowShowsType({ ...unnamed, name: 'KM' }, ['Träning'])).toBe(false);
+  });
+});
 
 describe('withoutDateSuffix', () => {
   it('drops the date a generated name ends with', () => {
