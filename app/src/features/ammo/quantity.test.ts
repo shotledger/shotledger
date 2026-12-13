@@ -1,6 +1,6 @@
 import { REAL_MAX, REAL_MIN } from '@shotledger/shared';
 
-import { parseMeasure, parseQuantity } from './quantity';
+import { isQuantityText, parseMeasure, parseQuantity } from './quantity';
 
 describe('parseQuantity', () => {
   it.each([
@@ -15,6 +15,19 @@ describe('parseQuantity', () => {
     'reads %j as no quantity',
     (text) => {
       expect(parseQuantity(text)).toBeNull();
+    },
+  );
+});
+
+describe('isQuantityText', () => {
+  it.each(['', '  ', '0', '500', ' 50 '])('accepts %j', (text) => {
+    expect(isQuantityText(text)).toBe(true);
+  });
+
+  it.each(['-5.5abc', '-5', '12.5', '1e3', '50 rounds', '99999999999999999999'])(
+    'refuses %j',
+    (text) => {
+      expect(isQuantityText(text)).toBe(false);
     },
   );
 });

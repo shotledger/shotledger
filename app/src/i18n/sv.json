@@ -400,6 +400,7 @@
     "label": "Namn",
     "caliber": "Kaliber",
     "quantity": "Antal",
+    "quantityInvalid": "Ange ett heltal skott eller lämna fältet tomt.",
     "purchasedOn": "Inköpt",
     "isHandload": "Handladdning",
     "brand": "Märke",
@@ -1781,6 +1782,8 @@
   "formsA": {
     "details": "Detaljer",
     "optional": "Valfritt",
+    "required": "Måste fyllas i.",
+    "fixFields": "Fyll i eller rätta de markerade fälten först.",
     "ammoDetailsSummary": "Inköpsdatum, märke, kula, hastighet, anteckningar",
     "ammoDetailsSummaryHandload": "Inköpsdatum, recept, kula, hastighet, anteckningar",
     "firearmDetailsSummary": "Serienummer, vapenregister-id, laddsystem, underhåll, anteckningar",
