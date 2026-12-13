@@ -10,6 +10,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { CaliberPicker } from '@/components/caliber-picker';
 import { Card } from '@/components/card';
+import { FieldError } from '@/components/field-error';
 import { PrimaryButton } from '@/components/primary-button';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
@@ -18,7 +19,7 @@ import { Toggle } from '@/components/toggle';
 import { DetailsDisclosure } from '@/features/session-entry/details-disclosure';
 import { db } from '@/db/client';
 import { createAmmoLot } from '@/db/queries/ammo-lots';
-import { parseMeasure, parseQuantity } from '@/features/ammo/quantity';
+import { isQuantityText, parseMeasure, parseQuantity } from '@/features/ammo/quantity';
 import { readTrackedInputs } from '@/features/settings/tracked-inputs';
 import { Spacing } from '@/theme/tokens';
 
@@ -50,12 +51,20 @@ export default function NewAmmoLotScreen() {
   const [crimpMm, setCrimpMm] = useState('');
   const [notes, setNotes] = useState('');
 
-  const canCreate = label.trim().length > 0;
+  // Create stays pressable: a press on an incomplete form marks what is
+  // missing instead of doing nothing (#974). A bad quantity shows as typed.
+  const [attempted, setAttempted] = useState(false);
+  const quantityOk = isQuantityText(quantity);
+  const labelMissing = attempted && label.trim().length === 0;
+  const canCreate = label.trim().length > 0 && quantityOk;
   const derivedPowerFactor = powerFactor(parseMeasure(bulletWeightGr), parseMeasure(velocityMps));
   const derivedEnergy = muzzleEnergyJoules(parseMeasure(bulletWeightGr), parseMeasure(velocityMps));
 
   function onCreate() {
-    if (!canCreate) return;
+    if (!canCreate) {
+      setAttempted(true);
+      return;
+    }
     createAmmoLot(db, {
       label: label.trim(),
       caliber,
@@ -90,7 +99,9 @@ export default function NewAmmoLotScreen() {
           onChangeText={setLabel}
           maxLength={TEXT_LIMITS.ammo_lots.label}
           testID="ammo-label"
+          invalid={labelMissing}
         />
+        <FieldError message={labelMissing ? t('formsA.required') : null} testID="label-error" />
         <CaliberPicker label={t('ammo.caliber')} value={caliber} onChange={setCaliber} />
         <ThemedText type="smallBold">{t('ammo.quantity')}</ThemedText>
         <TextField
@@ -99,6 +110,13 @@ export default function NewAmmoLotScreen() {
           value={quantity}
           onChangeText={setQuantity}
           keyboardType="number-pad"
+          inputMode="numeric"
+          invalid={!quantityOk}
+          testID="ammo-quantity"
+        />
+        <FieldError
+          message={quantityOk ? null : t('ammo.quantityInvalid')}
+          testID="quantity-error"
         />
       </Card>
 
@@ -274,12 +292,11 @@ export default function NewAmmoLotScreen() {
         </View>
       </DetailsDisclosure>
 
-      <PrimaryButton
-        label={t('ammo.create')}
-        onPress={onCreate}
-        disabled={!canCreate}
-        testID="create-ammo"
+      <FieldError
+        message={attempted && !canCreate ? t('formsA.fixFields') : null}
+        testID="create-ammo-error"
       />
+      <PrimaryButton label={t('ammo.create')} onPress={onCreate} testID="create-ammo" />
     </Screen>
   );
 }
