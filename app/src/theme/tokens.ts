@@ -1,7 +1,7 @@
 /**
  * Design tokens. The values live in `shared/src/design-tokens/` so the web
  * reads the same ones; this file re-exports them and adds what needs React
- * Native (`Fonts`, `BottomTabInset`). Both themes are built on one accent hue
+ * Native (`Fonts`). Both themes are built on one accent hue
  * — `SIGNAL_LAVENDER_HUE` — so light is a tonal variation of Purple Rain
  * rather than a separate palette; `shared/src/design-tokens/tokens.test.ts`
  * asserts that and the WCAG floors.
@@ -58,5 +58,4 @@ export const Fonts = Platform.select({
   },
 });
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
