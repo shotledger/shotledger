@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { CaliberPicker } from '@/components/caliber-picker';
 import { Card } from '@/components/card';
+import { FieldError } from '@/components/field-error';
 import { LoadSystemPicker } from '@/components/load-system-picker';
 import { OwnershipPicker } from '@/components/ownership-picker';
 import { PrimaryButton } from '@/components/primary-button';
@@ -53,9 +54,17 @@ export default function NewFirearmScreen() {
   const interval = parseMaintenanceInterval(maintenanceIntervalRounds);
   const months = parseMaintenanceIntervalMonths(maintenanceIntervalMonths);
   const canCreate = make.trim().length > 0 && model.trim().length > 0 && interval.ok && months.ok;
+  // Create stays pressable: a press on an incomplete form marks what is
+  // missing instead of doing nothing (#974).
+  const [attempted, setAttempted] = useState(false);
+  const makeMissing = attempted && make.trim().length === 0;
+  const modelMissing = attempted && model.trim().length === 0;
 
   function onCreate() {
-    if (!canCreate || !interval.ok || !months.ok) return;
+    if (!canCreate || !interval.ok || !months.ok) {
+      setAttempted(true);
+      return;
+    }
     const firearm = createFirearm(db, {
       make: make.trim(),
       model: model.trim(),
@@ -84,16 +93,20 @@ export default function NewFirearmScreen() {
           value={make}
           onChangeText={setMake}
           maxLength={TEXT_LIMITS.firearms.make}
+          invalid={makeMissing}
           testID="firearm-make"
         />
+        <FieldError message={makeMissing ? t('formsA.required') : null} testID="make-error" />
         <ThemedText type="smallBold">{t('firearms.model')}</ThemedText>
         <TextField
           accessibilityLabel={t('firearms.model')}
           value={model}
           onChangeText={setModel}
           maxLength={TEXT_LIMITS.firearms.model}
+          invalid={modelMissing}
           testID="firearm-model"
         />
+        <FieldError message={modelMissing ? t('formsA.required') : null} testID="model-error" />
         <CaliberPicker label={t('firearms.caliber')} value={caliber} onChange={setCaliber} />
         <ThemedText type="smallBold">{t('firearms.weaponType')}</ThemedText>
         <SegmentedControl
@@ -115,6 +128,7 @@ export default function NewFirearmScreen() {
             ? 'formsA.firearmDetailsSummary'
             : 'formsA.firearmEditDetailsSummary',
         )}
+        reveal={attempted && (!interval.ok || !months.ok)}
         testID="firearm-details"
       >
         <View style={styles.fields}>
@@ -150,6 +164,8 @@ export default function NewFirearmScreen() {
                 value={maintenanceIntervalRounds}
                 onChangeText={setMaintenanceIntervalRounds}
                 keyboardType="number-pad"
+                inputMode="numeric"
+                invalid={!interval.ok}
               />
               {interval.ok ? null : (
                 <ThemedText type="small" themeColor="danger" testID="interval-error">
@@ -166,6 +182,8 @@ export default function NewFirearmScreen() {
                 value={maintenanceIntervalMonths}
                 onChangeText={setMaintenanceIntervalMonths}
                 keyboardType="number-pad"
+                inputMode="numeric"
+                invalid={!months.ok}
                 testID="new-firearm-interval-months"
               />
               {months.ok ? null : (
@@ -195,12 +213,11 @@ export default function NewFirearmScreen() {
         </View>
       </DetailsDisclosure>
 
-      <PrimaryButton
-        label={t('firearms.create')}
-        onPress={onCreate}
-        disabled={!canCreate}
-        testID="create-firearm"
+      <FieldError
+        message={attempted && !canCreate ? t('formsA.fixFields') : null}
+        testID="create-firearm-error"
       />
+      <PrimaryButton label={t('firearms.create')} onPress={onCreate} testID="create-firearm" />
     </Screen>
   );
 }

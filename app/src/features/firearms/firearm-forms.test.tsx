@@ -67,32 +67,58 @@ describe('New firearm', () => {
     expect(listFirearms(db)[0]).toMatchObject({ serialNumber: 'SN-0003' });
   });
 
-  it('cannot be created until both make and model are filled in', async () => {
+  it('says which required fields are missing when Create is pressed empty (#974)', async () => {
     await renderWithProviders(<NewFirearmScreen />);
-    await openDetails();
-    expect(create()).toBeDisabled();
-
-    await type('Make', 'Acme');
-    expect(create()).toBeDisabled();
-
-    await type('Model', 'Target 22');
+    // Pressable, not silently disabled, and no error before the first press.
     expect(create()).toBeEnabled();
-
-    await type('Make', '');
-    expect(create()).toBeDisabled();
-  });
-
-  it('treats a blank make or model as missing', async () => {
-    await renderWithProviders(<NewFirearmScreen />);
-    await openDetails();
-
-    await type('Make', '   ');
-    await type('Model', 'Target 22');
-    expect(create()).toBeDisabled();
+    expect(screen.queryByText('Required.')).toBeNull();
 
     await fireEvent.press(create());
     expect(listFirearms(db)).toHaveLength(0);
     expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(screen.getByTestId('make-error')).toHaveTextContent('Required.');
+    expect(screen.getByTestId('model-error')).toHaveTextContent('Required.');
+    expect(screen.getByText('Fill in or correct the marked fields first.')).toBeOnTheScreen();
+
+    // Each message goes as its field is filled in.
+    await type('Make', 'Acme');
+    expect(screen.queryByTestId('make-error')).toBeNull();
+    expect(screen.getByTestId('model-error')).toBeOnTheScreen();
+    await type('Model', 'Target 22');
+    expect(screen.queryByText('Required.')).toBeNull();
+    expect(screen.queryByText('Fill in or correct the marked fields first.')).toBeNull();
+
+    await fireEvent.press(create());
+    expect(listFirearms(db)).toHaveLength(1);
+  });
+
+  it('treats a blank make or model as missing', async () => {
+    await renderWithProviders(<NewFirearmScreen />);
+
+    await type('Make', '   ');
+    await type('Model', 'Target 22');
+    await fireEvent.press(create());
+
+    expect(listFirearms(db)).toHaveLength(0);
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(screen.getByTestId('make-error')).toBeOnTheScreen();
+    expect(screen.queryByTestId('model-error')).toBeNull();
+  });
+
+  it('opens Details on Create when the error is folded inside it', async () => {
+    await renderWithProviders(<NewFirearmScreen />);
+    await openDetails();
+    await type('Make', 'Acme');
+    await type('Model', 'Target 22');
+    await type('Maintenance Interval (rounds)', '1.5');
+    await fireEvent.press(screen.getByTestId('firearm-details'));
+    expect(screen.getByTestId('firearm-details')).not.toBeExpanded();
+
+    await fireEvent.press(create());
+
+    expect(listFirearms(db)).toHaveLength(0);
+    expect(screen.getByTestId('firearm-details')).toBeExpanded();
+    expect(screen.getByTestId('interval-error')).toBeOnTheScreen();
   });
 
   it('defaults to an own pistol', async () => {
@@ -322,5 +348,7 @@ describe('Edit firearm', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
 
     expect(getFirearm(db, firearm.id)).toMatchObject({ make: 'Acme', model: 'Target 22' });
+    expect(mockRouter.back).not.toHaveBeenCalled();
+    expect(screen.getByTestId(`${label.toLowerCase()}-error`)).toHaveTextContent('Required.');
   });
 });

@@ -20,6 +20,11 @@ anteckningar. Tryck på **Detaljer** för att öppna det; ett tomt valfritt fäl
 säger **Valfritt**. **Redigera**, uppe till höger på vapnets sida, öppnar samma
 formulär.
 
+Tillverkare och modell måste fyllas i. Trycker du på **Skapa vapen** eller
+**Spara** när något av dem saknas sparas ingenting: det tomma fältet ramas in
+i rött och säger **Måste fyllas i**. Ett underhållsintervall som inte är ett
+heltal markeras på samma sätt, och **Detaljer** öppnas så att det syns.
+
 Tryck på kaliberfältet för att söka i listan. Du kan skriva kalibern som du
 brukar: `9x19`, `9 mm Luger` och `9mm para` hittar alla **9×19 mm**, och
 `.22lr` hittar **.22 LR**. Bästa träffarna kommer först, och kalibrar du redan
@@ -144,6 +149,10 @@ En ammunitionssats är antingen fabriksammunition eller en handladdning.
 Formuläret börjar med namn, kaliber och antal. Inköpsdatum, reglaget
 Handladdning, märke och partinummer eller receptet, kulan och dess hastighet
 samt anteckningar ligger under **Detaljer**.
+
+Namnet måste fyllas i. Antal är valfritt och öppnar en sifferknappsats; det
+tar ett heltal skott. Allt annat, till exempel `12,5` eller `-5`, markeras i
+rött och partiet sparas inte förrän du rättar eller tömmer fältet.
 
 För en handladdning kan du anteckna kulans fabrikat, modell och vikt, krut och
 laddning, tändhatt, hylsa, patronens totallängd och crimp. Det finns där för

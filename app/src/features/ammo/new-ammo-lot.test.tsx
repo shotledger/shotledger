@@ -56,19 +56,50 @@ describe('New ammo lot', () => {
     expect(screen.getByTestId('handload-toggle')).toBeOnTheScreen();
   });
 
-  it('cannot be created without a label', async () => {
+  it('says the label is missing when Create is pressed without one (#974)', async () => {
     await renderWithProviders(<NewAmmoLotScreen />);
-    await openDetails();
-    expect(create()).toBeDisabled();
+    expect(create()).toBeEnabled();
+    expect(screen.queryByTestId('label-error')).toBeNull();
 
     await type('Label', '   ');
-    expect(create()).toBeDisabled();
     await fireEvent.press(create());
     expect(listAmmoLots(db)).toHaveLength(0);
+    expect(mockRouter.back).not.toHaveBeenCalled();
+    expect(screen.getByTestId('label-error')).toHaveTextContent('Required.');
+    expect(screen.getByText('Fill in or correct the marked fields first.')).toBeOnTheScreen();
 
     await type('Label', 'Practice box');
-    expect(create()).toBeEnabled();
+    expect(screen.queryByTestId('label-error')).toBeNull();
+    await fireEvent.press(create());
+    expect(listAmmoLots(db)).toHaveLength(1);
   });
+
+  it('asks for the quantity on a number pad', async () => {
+    await renderWithProviders(<NewAmmoLotScreen />);
+    expect(screen.getByLabelText('Quantity')).toHaveProp('keyboardType', 'number-pad');
+    expect(screen.getByLabelText('Quantity')).toHaveProp('inputMode', 'numeric');
+  });
+
+  it.each(['-5.5abc', '-5', '12.5', 'a box'])(
+    'refuses a quantity that is not a whole number (%s) rather than dropping it',
+    async (quantity) => {
+      await renderWithProviders(<NewAmmoLotScreen />);
+
+      await type('Label', 'Practice box');
+      await type('Quantity', quantity);
+      // Shown as typed, before any press.
+      expect(screen.getByTestId('quantity-error')).toHaveTextContent(
+        'Enter a whole number of rounds, or leave it empty.',
+      );
+      await fireEvent.press(create());
+      expect(listAmmoLots(db)).toHaveLength(0);
+
+      await type('Quantity', '50');
+      expect(screen.queryByTestId('quantity-error')).toBeNull();
+      await fireEvent.press(create());
+      expect(listAmmoLots(db)[0]).toMatchObject({ quantity: 50 });
+    },
+  );
 
   it('stores a factory lot, numbers parsed and text trimmed', async () => {
     await renderWithProviders(<NewAmmoLotScreen />);
@@ -106,12 +137,12 @@ describe('New ammo lot', () => {
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
-  it('stores nothing for a number field holding text', async () => {
+  it('stores nothing for a blank quantity or a measure holding text', async () => {
     await renderWithProviders(<NewAmmoLotScreen />);
     await openDetails();
 
     await type('Label', 'Practice box');
-    await type('Quantity', 'a box');
+    await type('Quantity', '  ');
     await type('Bullet Weight (gr)', 'heavy');
     await fireEvent.press(create());
 

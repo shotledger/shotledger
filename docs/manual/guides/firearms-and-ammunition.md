@@ -20,6 +20,11 @@ number, national register ID, load system, the maintenance intervals and notes.
 Tap **Details** to open it; an empty optional field says **Optional**. **Edit**,
 at the top right of the firearm's page, opens the same form.
 
+Make and model are required. If you tap **Create Firearm** or **Save** with
+one missing, nothing is saved: the empty field is outlined in red and says
+**Required**. A maintenance interval that is not a whole number is marked the
+same way, and **Details** opens to show it.
+
 Tap the caliber field to search the list. You can type a caliber the way
 you usually write it: `9x19`, `9 mm Luger` and `9mm para` all find **9×19 mm**,
 and `.22lr` finds **.22 LR**. The best matches come first, and the calibers
@@ -143,6 +148,11 @@ An ammunition lot is either factory ammunition or a handload.
 The form leads with the label, caliber and quantity. Purchase date, the
 handload switch, brand and lot number or the recipe, the bullet and its
 velocity, and notes are under **Details**.
+
+The label is required. The quantity is optional and opens a number pad; it
+takes a whole number of rounds. Anything else, such as `12.5` or `-5`, is
+marked in red and the lot is not saved until you correct it or clear the
+field.
 
 For a handload you can record bullet make, model and weight, powder and charge,
 primer, brass, cartridge overall length and crimp. Those exist so a load that

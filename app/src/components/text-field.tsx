@@ -4,7 +4,10 @@ import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { Radius, Spacing } from '@/theme/tokens';
 
-export type TextFieldProps = TextInputProps;
+export interface TextFieldProps extends TextInputProps {
+  /** Draws the border in the danger color; pair it with a `FieldError` below. */
+  invalid?: boolean;
+}
 
 /**
  * The app's single text input. Before this existed the same nine style
@@ -15,7 +18,7 @@ export type TextFieldProps = TextInputProps;
  * The border carries focus, which the copies had no affordance for at all.
  */
 export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
-  { style, multiline, onFocus, onBlur, ...rest },
+  { style, multiline, onFocus, onBlur, invalid, ...rest },
   ref,
 ) {
   const theme = useTheme();
@@ -42,7 +45,10 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
       style={[
         styles.field,
         multiline && styles.multiline,
-        { color: theme.text, borderColor: focused ? theme.primary : theme.border },
+        {
+          color: theme.text,
+          borderColor: invalid ? theme.danger : focused ? theme.primary : theme.border,
+        },
         style,
       ]}
       {...rest}
