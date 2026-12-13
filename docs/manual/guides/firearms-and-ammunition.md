@@ -20,6 +20,11 @@ number, national register ID, load system, the maintenance intervals and notes.
 Tap **Details** to open it; an empty optional field says **Optional**. **Edit**,
 at the top right of the firearm's page, opens the same form.
 
+Tap the caliber field to search the list. You can type a caliber the way
+you usually write it: `9x19`, `9 mm Luger` and `9mm para` all find **9×19 mm**,
+and `.22lr` finds **.22 LR**. The best matches come first, and the calibers
+you already use lead among equals.
+
 On the Firearms list and the firearm's page, a status is a word with a
 coloured dot: green for **Valid** or **OK**, amber for **Expiring Soon** or
 **Due Soon**, red for **Expired** or **Maintenance Due**.

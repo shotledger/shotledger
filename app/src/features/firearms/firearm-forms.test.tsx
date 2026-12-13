@@ -175,6 +175,22 @@ describe('New firearm', () => {
     expect(screen.getByText('Select a caliber')).toBeOnTheScreen();
   });
 
+  it('finds 9×19 mm from an ASCII x and lists name prefixes first (#973)', async () => {
+    await renderWithProviders(<NewFirearmScreen />);
+    await openDetails();
+
+    await fireEvent.press(screen.getByTestId('caliber-toggle'));
+    await fireEvent.changeText(screen.getByTestId('caliber-search'), '9x19');
+    expect(screen.getByTestId('caliber-option-9×19 mm')).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByTestId('caliber-search'), '9');
+    const shown = screen
+      .getAllByTestId(/^caliber-option-/)
+      .map((node) => String(node.props.testID).replace('caliber-option-', ''));
+    expect(shown.indexOf('9.3×62 mm')).toBeLessThan(shown.indexOf('7.62×39 mm'));
+    expect(shown.indexOf('9×21 mm')).toBeLessThan(shown.indexOf('7.62×39 mm'));
+  });
+
   it.each(['often', '-50', '1.5', '0'])(
     'refuses an interval the detail screen would refuse (%s)',
     async (interval) => {
