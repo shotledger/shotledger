@@ -45,7 +45,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { RangeSlider } from '@/components/range-slider';
 import { Screen } from '@/components/screen';
 import { SegmentedControl } from '@/components/segmented-control';
-import { Slider } from '@/components/slider';
+import { Slider, SliderEnds } from '@/components/slider';
 import { StatTile } from '@/components/stat-tile';
 import { ThemedText } from '@/components/themed-text';
 import { Toggle } from '@/components/toggle';
@@ -127,6 +127,8 @@ function SliderField({
   max,
   step,
   onChange,
+  minLabel,
+  maxLabel,
   testID,
 }: {
   label: string;
@@ -137,6 +139,9 @@ function SliderField({
   max: number;
   step?: number;
   onChange: (value: number) => void;
+  /** The scale's ends as the user reads them, unit included. */
+  minLabel: string;
+  maxLabel: string;
   testID: string;
 }) {
   return (
@@ -156,6 +161,8 @@ function SliderField({
         step={step}
         onChange={onChange}
         accessibilityLabel={label}
+        minLabel={minLabel}
+        maxLabel={maxLabel}
         testID={`${testID}-slider`}
       />
     </View>
@@ -287,6 +294,12 @@ function Timer({ modeSelector }: { modeSelector: ReactNode }) {
             max={MAX_TIME_LIMIT_SECONDS}
             step={TIME_LIMIT_STEP_SECONDS}
             onChange={(timeLimitSeconds) => update({ timeLimitSeconds })}
+            minLabel={
+              MIN_TIME_LIMIT_SECONDS === 0
+                ? t('timer.fields.noLimit')
+                : t('timer.seconds', { value: MIN_TIME_LIMIT_SECONDS })
+            }
+            maxLabel={t('timer.seconds', { value: MAX_TIME_LIMIT_SECONDS })}
             testID="timer-par"
           />
           {setup.timeLimitSeconds === 0 && (
@@ -332,6 +345,10 @@ function Timer({ modeSelector }: { modeSelector: ReactNode }) {
                 highAccessibilityLabel={t('timer.fields.delayMax')}
                 testID="timer-delay"
               />
+              <SliderEnds
+                minLabel={t('timer.seconds', { value: 0 })}
+                maxLabel={t('timer.seconds', { value: MAX_RANDOM_DELAY_SECONDS })}
+              />
             </View>
           ) : (
             <SliderField
@@ -342,6 +359,8 @@ function Timer({ modeSelector }: { modeSelector: ReactNode }) {
               max={MAX_READY_DELAY_SECONDS}
               step={TIME_LIMIT_STEP_SECONDS}
               onChange={(readyDelaySeconds) => update({ readyDelaySeconds })}
+              minLabel={t('timer.seconds', { value: 0 })}
+              maxLabel={t('timer.seconds', { value: MAX_READY_DELAY_SECONDS })}
               testID="timer-ready"
             />
           )}
@@ -353,6 +372,8 @@ function Timer({ modeSelector }: { modeSelector: ReactNode }) {
             min={MIN_REPETITIONS}
             max={MAX_REPETITIONS}
             onChange={(repetitions) => update({ repetitions })}
+            minLabel={String(MIN_REPETITIONS)}
+            maxLabel={String(MAX_REPETITIONS)}
             testID="timer-reps"
           />
           {/* Rest only exists between repetitions, so it is meaningless for a
@@ -365,6 +386,8 @@ function Timer({ modeSelector }: { modeSelector: ReactNode }) {
               min={0}
               max={MAX_REST_SECONDS}
               onChange={(restSeconds) => update({ restSeconds })}
+              minLabel={t('timer.seconds', { value: 0 })}
+              maxLabel={t('timer.seconds', { value: MAX_REST_SECONDS })}
               testID="timer-rest"
             />
           )}
@@ -401,6 +424,8 @@ function Timer({ modeSelector }: { modeSelector: ReactNode }) {
                   min={0}
                   max={MAX_AUTO_STOP_SECONDS}
                   onChange={(autoStopSeconds) => update({ autoStopSeconds })}
+                  minLabel={t('timer.fields.autoStopOff')}
+                  maxLabel={t('timer.seconds', { value: MAX_AUTO_STOP_SECONDS })}
                   testID="timer-auto-stop"
                 />
               )}

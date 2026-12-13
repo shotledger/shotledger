@@ -10,7 +10,8 @@ timing and shooting an IPSC-style string are the same machine with different
 settings, so they are the same timer.
 
 Time limit, start delay, repetitions and rest are all sliders, with the value
-you have dialled in shown above each one. Two of them are worth knowing about:
+you have dialled in shown above each one and the ends of its range below it.
+Two of them are worth knowing about:
 
 - **Time Limit** at its lowest reads **No limit**. The series then runs until
   you stop it — the classic shot-timer string, where the clock counts up

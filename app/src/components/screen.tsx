@@ -2,6 +2,7 @@ import {
   ReactNode,
   cloneElement,
   isValidElement,
+  useContext,
   useRef,
   useState,
   type ReactElement,
@@ -17,7 +18,8 @@ import {
   type LayoutChangeEvent,
   type ViewProps,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { HeaderShownContext } from 'expo-router/react-navigation';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { FabClearance, fabClearanceFor } from '@/components/fab';
 import { ThemedView } from '@/components/themed-view';
@@ -127,16 +129,21 @@ export function Screen({
     footer ? styles.contentWithFooter : null,
   ];
 
+  // A pushed screen sits under the navigator's header, which already clears
+  // the status bar. Insetting the top again stacked a second status-bar gap
+  // under the header on every pushed screen (#977); only a screen without a
+  // header (the tabs) needs it.
+  const headerShown = useContext(HeaderShownContext) === true;
+  const edges: Edge[] = [
+    ...(headerShown ? [] : (['top'] as const)),
+    'left',
+    'right',
+    ...((safeBottom ?? (!scroll || footer != null)) ? (['bottom'] as const) : []),
+  ];
+
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView
-        style={styles.safeArea}
-        edges={
-          (safeBottom ?? (!scroll || footer != null))
-            ? ['top', 'left', 'right', 'bottom']
-            : ['top', 'left', 'right']
-        }
-      >
+      <SafeAreaView style={styles.safeArea} edges={edges}>
         {scroll ? (
           <KeyboardAvoider>
             <ScrollView

@@ -26,6 +26,7 @@ export const expoRouterMock = {
   useLocalSearchParams: () => searchParams,
   useGlobalSearchParams: () => searchParams,
   useFocusEffect: () => undefined,
+  useScrollToTop: () => undefined,
   useNavigation: () => ({ setOptions: jest.fn(), addListener: jest.fn(() => () => undefined) }),
   Stack: { Screen: () => null },
   Link: ({ children }: { children: unknown }) => children,

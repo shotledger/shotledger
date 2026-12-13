@@ -46,6 +46,7 @@ import { DetailsDisclosure } from '@/features/session-entry/details-disclosure';
 import { enabledRegulationIds } from '@/features/regulations/use-regulations';
 import { listAmmoLots } from '@/db/queries/ammo-lots';
 import { listFirearms } from '@/db/queries/firearms';
+import { AmmoLotPicker } from '@/features/ammo/ammo-lot-picker';
 import { canChangeMatchFormat, changeMatchFormat } from '@/db/queries/match-format';
 import { getSession, updateSession } from '@/db/queries/sessions';
 import {
@@ -248,15 +249,12 @@ export default function EditSessionScreen() {
           emptyLabel={t('session.none')}
         />
         {showAmmoPicker && (
-          <OptionPicker
-            label={t('session.ammoLot')}
-            options={toOptions(
-              ammoLots.map((lot) => ({ value: lot.id, label: lot.label })),
-              'edit-ammo',
-            )}
+          <AmmoLotPicker
+            lots={ammoLots}
+            firearm={firearms.find((f) => f.id === firearmId) ?? null}
             value={ammoLotId}
             onChange={setAmmoLotId}
-            emptyLabel={t('session.none')}
+            testIDPrefix="edit-ammo"
           />
         )}
       </Card>

@@ -10,8 +10,8 @@ och att skjuta en IPSC-liknande serie är samma maskin med olika inställningar,
 så det är samma timer.
 
 Skjuttid, startfördröjning, repetitioner och vila ställs alla in med reglage,
-med det inställda värdet ovanför varje reglage. Två av dem är värda att känna
-till:
+med det inställda värdet ovanför varje reglage och skalans ändar under det. Två
+av dem är värda att känna till:
 
 - **Skjuttid** längst ned står på **Ingen gräns**. Serien går då tills du
   stoppar den — den klassiska skottimerserien, där klockan räknar upp i stället
