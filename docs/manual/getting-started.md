@@ -5,8 +5,8 @@
 You can log a session the minute you install the app. Nothing has to be set up
 first.
 
-1. **Home → Start.** The button names the discipline you shot last, and the
-   form opens on that discipline and that session's firearm; change them if
+1. **Home → New Session.** The form opens on the discipline and firearm you
+   used last, which Home shows beside the button; change them if
    today is different. The very first time, Home offers **Log Your First
    Session** instead. Everything else on the form has a sensible default.
 2. **Tap the shots, then Next Series.** The keypad moves to the next shot on
@@ -58,9 +58,9 @@ your own, and stops asking you every session. You can always override it.
 
 ### 3. Start a session
 
-On **Home**, tap **Start**. The button names the discipline of your last
-session ("Start Precision"), and the form opens with that discipline and that
-session's firearm already chosen, so a usual evening needs nothing more than
+On **Home**, tap **New Session**. Beside it Home shows the discipline and
+firearm of your last session ("Precision · Acme Target 22"), and the form opens
+with both already chosen, so a usual evening needs nothing more than
 **Create Session**; **Change**, beside the firearm, opens the same form for
 anything else. The very first time, Home offers **Log Your First Session**
 instead. On the form you choose:
@@ -125,9 +125,8 @@ sessions, competitions. **Home** is about today. From the top:
 
 - your **license activity** in words, when the compliance profile is on, with
   the date of the next session you need;
-- **Start**, on the discipline and firearm you used last;
-- your **last session**, with its result;
-- **Recent** sessions, and **All Sessions** for the full logbook.
+- **New Session**, with the discipline and firearm you used last beside it;
+- **Recent** sessions, newest first, and **All Sessions** for the full logbook.
 
 Each row gives the date, then the result: the total on the right, the average
 per series and the inner tens under the name, "0X" included. A field shooting

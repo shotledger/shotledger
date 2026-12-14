@@ -1771,9 +1771,7 @@
     "fromLastSession": "Discipline and firearm from your last session."
   },
   "homeA": {
-    "start": "Start {{discipline}}",
     "change": "Change",
-    "lastSession": "Last Session",
     "recent": "Recent",
     "allSessions": "All Sessions",
     "perSeries": "⌀ {{average}} per series",

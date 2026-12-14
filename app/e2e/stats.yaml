@@ -109,10 +109,10 @@ appId: app.shotledger
 - openLink: 'shotledger://'
 - extendedWaitUntil:
     visible:
-      id: 'home-last-session'
+      id: 'home-session-0'
     timeout: 15000
 - tapOn:
-    id: 'home-last-session'
+    id: 'home-session-0'
 - extendedWaitUntil:
     visible:
       id: 'session-total'

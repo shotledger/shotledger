@@ -69,16 +69,18 @@ describe('Home', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/session/new');
   });
 
-  it('leads with Start on the last discipline and firearm', async () => {
+  it('leads with New Session, naming the last discipline and firearm it preselects', async () => {
     const firearm = createFirearm(db, { make: 'Acme', model: 'Target 22', isOwn: true });
     session('Older', '2026-06-01T16:00:00.000Z', { disciplineId: 'spsf-milsnabb' });
     session('Latest', '2026-06-02T16:00:00.000Z', { firearmId: firearm.id });
 
     await renderWithProviders(<HomeScreen />);
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Start Precision' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'New Session' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/session/new');
-    expect(screen.getByTestId('home-start-firearm')).toHaveTextContent('Acme Target 22');
+    expect(screen.getByTestId('home-start-firearm')).toHaveTextContent(
+      'Precision · Acme Target 22',
+    );
 
     await fireEvent.press(screen.getByRole('button', { name: 'Change' }));
     expect(mockRouter.push).toHaveBeenLastCalledWith('/session/new');
@@ -91,10 +93,11 @@ describe('Home', () => {
 
     expect(screen.queryByText('Shots Logged')).toBeNull();
     expect(screen.queryByText('Competitions')).toBeNull();
-    expect(screen.queryByText('New Session')).toBeNull();
+    // The primary button is the one New Session; nothing floats a second.
+    expect(screen.getAllByText('New Session')).toHaveLength(1);
   });
 
-  it("shows the last session's result, inner tens included", async () => {
+  it('lists the newest session first, with no separate card for it', async () => {
     const older = session('Tuesday training', '2026-06-02T16:00:00.000Z');
     series(older.id, 1, [10, 10, 9, 9, 8], 1);
     const newer = session('Club match', '2026-06-06T08:00:00.000Z', { type: 'competition' });
@@ -102,24 +105,19 @@ describe('Home', () => {
 
     await renderWithProviders(<HomeScreen />);
 
-    const last = screen.getByTestId('home-last-session');
-    expect(last).toHaveTextContent(/Last Session · .* · Competition/);
-    expect(last).toHaveTextContent(/Club match/);
-    expect(screen.getByTestId('home-last-session-total')).toHaveTextContent('48');
-    expect(screen.getByTestId('home-last-session-result')).toHaveTextContent(
-      '⌀ 48.0 per series · 2X',
-    );
-
-    await fireEvent.press(last);
-    expect(mockRouter.push).toHaveBeenCalledWith(`/session/${newer.id}`);
+    expect(screen.queryByText('Last Session', { exact: false })).toBeNull();
+    const first = screen.getByTestId('home-session-0');
+    expect(first).toHaveTextContent(/Club match/);
+    expect(screen.getByTestId('home-session-0-total')).toHaveTextContent('48');
+    expect(first).toHaveTextContent(/⌀ 48\.0 per series · 2X/);
+    expect(screen.getByTestId('home-session-1')).toHaveTextContent(/Tuesday training/);
+    expect(screen.getAllByText(/Club match/)).toHaveLength(1);
   });
 
-  it('lists the rest under Recent with total, average and inner tens, 0X included', async () => {
+  it('lists sessions under Recent with total, average and inner tens, 0X included', async () => {
     const older = session('Tuesday training', '2026-06-02T16:00:00.000Z');
     series(older.id, 1, [10, 9, 9, 8, 8]);
     series(older.id, 2, [10, 10, 9, 9, 8]);
-    session('Club match', '2026-06-06T08:00:00.000Z');
-
     await renderWithProviders(<HomeScreen />);
 
     const row = screen.getByTestId('home-session-0');
@@ -131,7 +129,6 @@ describe('Home', () => {
 
   it('prints no result for a session with nothing scored', async () => {
     session('Empty evening', '2026-06-02T16:00:00.000Z');
-    session('Latest', '2026-06-03T16:00:00.000Z');
 
     await renderWithProviders(<HomeScreen />);
 
@@ -144,7 +141,6 @@ describe('Home', () => {
   it("reports a rounds session's count", async () => {
     const rounds = session('Plinking', '2026-06-02T16:00:00.000Z', { kind: 'rounds' });
     setSessionExtraRounds(db, rounds.id, 50);
-    session('Latest', '2026-06-03T16:00:00.000Z');
 
     await renderWithProviders(<HomeScreen />);
 
@@ -155,7 +151,6 @@ describe('Home', () => {
     const tagged = session('Evening', '2026-06-02T16:00:00.000Z');
     tag(tagged.id, 'Träning');
     session('Untagged', '2026-06-01T16:00:00.000Z');
-    session('Latest', '2026-06-03T16:00:00.000Z');
 
     await renderWithProviders(<HomeScreen />);
 
@@ -167,7 +162,6 @@ describe('Home', () => {
 
   it('drops the date a generated name ends with', async () => {
     session('Training — Jun 2, 2026', '2026-06-02T16:00:00.000Z');
-    session('Latest', '2026-06-03T16:00:00.000Z');
 
     await renderWithProviders(<HomeScreen />);
 
@@ -183,10 +177,9 @@ describe('Home', () => {
 
     await renderWithProviders(<HomeScreen />);
 
-    expect(screen.getByTestId('home-last-session')).toHaveTextContent(/Session 12/);
-    expect(screen.getByTestId('home-session-0')).toHaveTextContent(/Session 11/);
-    expect(screen.getByTestId('home-session-8')).toHaveTextContent(/Session 3/);
-    expect(screen.queryByTestId('home-session-9')).toBeNull();
+    expect(screen.getByTestId('home-session-0')).toHaveTextContent(/Session 12/);
+    expect(screen.getByTestId('home-session-9')).toHaveTextContent(/Session 3/);
+    expect(screen.queryByTestId('home-session-10')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'All Sessions' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/sessions');
@@ -194,7 +187,6 @@ describe('Home', () => {
 
   it('opens a recent session when its row is tapped', async () => {
     const older = session('Tuesday training', '2026-06-02T16:00:00.000Z');
-    session('Latest', '2026-06-03T16:00:00.000Z');
 
     await renderWithProviders(<HomeScreen />);
     await fireEvent.press(screen.getByTestId('home-session-0'));
