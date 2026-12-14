@@ -25,6 +25,11 @@ one missing, nothing is saved: the empty field is outlined in red and says
 **Required**. A maintenance interval that is not a whole number is marked the
 same way, and **Details** opens to show it.
 
+Tap the caliber field to search the list. You can type a caliber the way
+you usually write it: `9x19`, `9 mm Luger` and `9mm para` all find **9×19 mm**,
+and `.22lr` finds **.22 LR**. The best matches come first, and the calibers
+you already use lead among equals.
+
 On the Firearms list and the firearm's page, a status is a word with a
 coloured dot: green for **Valid** or **OK**, amber for **Expiring Soon** or
 **Due Soon**, red for **Expired** or **Due Now**. On the list each status says

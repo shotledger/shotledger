@@ -16,6 +16,10 @@ jest.mock('@/db/client', () => require('@/test-utils/test-db-client').testDbClie
 // Saving a months interval schedules its reminder (#800); keep the native module out.
 jest.mock('@/platform/notifications', () => ({ replaceMaintenanceTimeReminders: jest.fn() }));
 
+// The first render compiles the screen's module graph, which on a loaded CI
+// runner took past Jest's 5 s default (same as license-check-screens.test.tsx).
+jest.setTimeout(30_000);
+
 let db: Database;
 
 beforeEach(() => {
@@ -199,6 +203,25 @@ describe('New firearm', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.getByText('Select a caliber')).toBeOnTheScreen();
+  });
+
+  it('finds 9×19 mm from an ASCII x and lists name prefixes first (#973)', async () => {
+    await renderWithProviders(<NewFirearmScreen />);
+    await openDetails();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Select a caliber' }));
+    const search = screen.getByLabelText('Search calibers');
+    await fireEvent.changeText(search, '9x19');
+    expect(screen.getByText('9×19 mm')).toBeOnTheScreen();
+
+    await fireEvent.changeText(search, '9');
+    const shown = screen
+      .getAllByText(/^(9×21 mm|9\.3×62 mm|7\.62×39 mm)$/)
+      .map((node) => node.props.children as string);
+    expect(shown).toEqual(['9×21 mm', '9.3×62 mm', '7.62×39 mm']);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByLabelText('Search calibers')).toBeNull();
   });
 
   it.each(['often', '-50', '1.5', '0'])(

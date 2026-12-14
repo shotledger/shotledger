@@ -33,10 +33,24 @@ function nameKeys(name: string): string[] {
 }
 
 const byKey = new Map<string, string>();
+const aliasesByName = new Map<string, readonly string[]>();
 for (const preset of CALIBER_PRESETS) {
+  aliasesByName.set(preset.name, preset.aliases ?? []);
   for (const key of [...nameKeys(preset.name), ...(preset.aliases ?? [])]) {
     if (!byKey.has(key)) byKey.set(key, preset.name);
   }
+}
+
+/**
+ * The keys a picker search matches a caliber against: its own spelling keys
+ * (`nameKeys`) and, for a preset, its aliases. A legacy value has only its
+ * own key.
+ */
+export function caliberSearchKeys(name: string): {
+  readonly names: readonly string[];
+  readonly aliases: readonly string[];
+} {
+  return { names: nameKeys(name), aliases: aliasesByName.get(name) ?? [] };
 }
 
 /** Every key that resolves to a preset — the migration's mapping table. */

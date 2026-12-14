@@ -25,6 +25,11 @@ Tillverkare och modell måste fyllas i. Trycker du på **Skapa vapen** eller
 i rött och säger **Måste fyllas i**. Ett underhållsintervall som inte är ett
 heltal markeras på samma sätt, och **Detaljer** öppnas så att det syns.
 
+Tryck på kaliberfältet för att söka i listan. Du kan skriva kalibern som du
+brukar: `9x19`, `9 mm Luger` och `9mm para` hittar alla **9×19 mm**, och
+`.22lr` hittar **.22 LR**. Bästa träffarna kommer först, och kalibrar du redan
+använder står först bland likvärdiga.
+
 I vapenlistan och på vapnets sida är en status ett ord med en färgad prick:
 grön för **Giltig** eller **OK**, gul för **Går snart ut** eller **Snart dags**,
 röd för **Utgången** eller **Dags nu**. I listan säger varje status vad den

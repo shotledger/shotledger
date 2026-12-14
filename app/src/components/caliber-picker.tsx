@@ -1,10 +1,11 @@
 // Caliber field: presets only, this shooter's most-used first.
 //
-// A plain `SearchablePicker` — the same filterable dropdown the 91-option
-// birth-year list uses — over `listCaliberOptions`. There is no free-text
+// A `SearchablePicker` — the same filterable sheet the 91-option birth-year
+// list uses — over `listCaliberOptions`, filtered and ranked by
+// `searchCalibers`. There is no free-text
 // entry: a caliber the vocabulary does not have has to be added to
 // `shared/src/calibers/presets.ts`.
-import { isCaliberPreset } from '@shotledger/shared';
+import { isCaliberPreset, searchCalibers } from '@shotledger/shared';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -18,6 +19,18 @@ export interface CaliberPickerProps {
   value: string | null;
   onChange: (value: string | null) => void;
   testID?: string;
+}
+
+/** `9x19` finds `9×19 mm`, aliases count, best match first (#973). */
+function filterCalibers(
+  options: readonly SearchablePickerOption<string>[],
+  query: string,
+): SearchablePickerOption<string>[] {
+  const byName = new Map(options.map((option) => [option.value, option]));
+  return searchCalibers(
+    options.map((option) => option.value),
+    query,
+  ).flatMap((name) => byName.get(name) ?? []);
 }
 
 export function CaliberPicker({ label, value, onChange, testID }: CaliberPickerProps) {
@@ -43,6 +56,7 @@ export function CaliberPicker({ label, value, onChange, testID }: CaliberPickerP
         clearable
         clearLabel={t('common.clear')}
         onClear={() => onChange(null)}
+        filter={filterCalibers}
         testID={testID ?? 'caliber'}
       />
       {value !== null && !isCaliberPreset(value) ? (
