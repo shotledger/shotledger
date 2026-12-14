@@ -16,8 +16,13 @@ session is flagged for review — in the notes.
 
 Dates everywhere in the app, and on the web, read the way your language and
 your phone's or browser's region write them: English on a Swedish phone shows
-`12 Oct 2026`, on a US one `Oct 12, 2026`. A new session's suggested name uses
-the same date, and keeps it if you later change the language.
+`12 Oct 2026`, on a US one `Oct 12, 2026`.
+
+A session you leave unnamed is named by its type and date, such as
+`Training — Oct 12, 2026`, in the language the app shows: switch to Swedish
+and it reads `Träning — 12 okt 2026`. In a list, where the date has its own
+place, it reads just `Training`. A name you type stays as you typed it. Clear
+the name in **Edit Session** to go back to the automatic one.
 
 Notes hold up to 2,000 characters and other text fields fewer, so that every
 entry stays small enough to sync. If sync ever reports that an entry is too

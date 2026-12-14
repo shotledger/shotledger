@@ -25,7 +25,6 @@ const draft = (overrides: Partial<RoundsEntryDraft> = {}): RoundsEntryDraft => (
   disciplineId: 'spsf-precision',
   startedAt: '2026-10-09T16:00:00.000Z',
   name: '',
-  defaultName: 'Training — 9 Oct 2026',
   location: '',
   competitionLevel: 'krets',
   isChampionship: true,
@@ -149,7 +148,7 @@ describe('buildRoundsEntry', () => {
     ]);
   });
 
-  it('RO5 a blank name falls back; training nulls the competition fields and takes the vapengrupp from the gun', () => {
+  it('RO5 a blank name is stored empty (#975); training nulls the competition fields and takes the vapengrupp from the gun', () => {
     const changes = changesOf(
       build(
         draft({ name: '  ', location: ' Range ', firearmId: 'f1' }),
@@ -161,7 +160,7 @@ describe('buildRoundsEntry', () => {
       ),
     );
     expect(sessionOf(changes)).toMatchObject({
-      name: 'Training — 9 Oct 2026',
+      name: '',
       location: 'Range',
       competition_level: null,
       is_championship: 0,

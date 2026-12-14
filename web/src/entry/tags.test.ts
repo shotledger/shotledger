@@ -78,7 +78,7 @@ describe('tags on the Enter Series form (docs/specs/web-entry-tags-spec.md §3.3
 
   it('TU5 initialForm has no tags, and the draft does not carry them', () => {
     expect(initialForm(NOW, NO_PROFILE).tags).toEqual([]);
-    expect(toDraft(form(['KM']), 'Training')).toEqual(toDraft(form(), 'Training'));
+    expect(toDraft(form(['KM']))).toEqual(toDraft(form()));
   });
 
   it('TU6 save hands build the context loadContext returned, tags included', async () => {

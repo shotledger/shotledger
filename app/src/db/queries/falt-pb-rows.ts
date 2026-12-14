@@ -19,7 +19,9 @@ export interface FaltPbRow {
   mode: FaltResultMode;
   stationCount: number;
   sessionId: string;
+  /** As stored: empty when no name was typed (#975). */
   sessionName: string;
+  sessionType: 'training' | 'competition';
   startedAt: string;
   hits: number;
   hitsPossible: number;
@@ -31,7 +33,7 @@ export interface FaltPbRow {
 }
 
 export function faltPbRows(db: Database, faltSessions: FaltAnalyticsSession[]): FaltPbRow[] {
-  const nameById = new Map(listSessions(db).map((session) => [session.id, session.name] as const));
+  const byId = new Map(listSessions(db).map((session) => [session.id, session] as const));
   return [...faltPersonalBests(faltSessions)]
     .map(([groupKey, pb]) => {
       const { hitsPossible, figureCount } = faltSessionResult(db, pb.sessionId);
@@ -39,7 +41,8 @@ export function faltPbRows(db: Database, faltSessions: FaltAnalyticsSession[]): 
         groupKey,
         ...parseFaltPbGroupKey(groupKey),
         sessionId: pb.sessionId,
-        sessionName: nameById.get(pb.sessionId) ?? pb.sessionId,
+        sessionName: byId.get(pb.sessionId)?.name ?? pb.sessionId,
+        sessionType: byId.get(pb.sessionId)?.type ?? 'training',
         startedAt: pb.startedAt,
         hits: pb.result.hits,
         hitsPossible,

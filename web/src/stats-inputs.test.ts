@@ -61,7 +61,7 @@ function tables(): PulledTables {
 
 describe('statsInputs', () => {
   it('maps snake_case wire rows onto the shared builders', () => {
-    const inputs = statsInputs(tables());
+    const inputs = statsInputs(tables(), (session) => session.name);
     expect(inputs.series).toEqual([
       expect.objectContaining({
         id: 'r1',
@@ -83,7 +83,7 @@ describe('statsInputs', () => {
   });
 
   it('skips a row whose payload is soft-deleted', () => {
-    expect(statsInputs(tables()).sessionNames.has('gone')).toBe(false);
+    expect(statsInputs(tables(), (session) => session.name).sessionNames.has('gone')).toBe(false);
   });
 });
 
@@ -104,7 +104,7 @@ describe('synced tags and birth year', () => {
       { id: 't3', name: 'Cup', deleted_at: null },
     ]);
     pulled.session_tags = table([link('l1', 't2'), link('l2', 't1'), link('l3', 't3', 'x')]);
-    const inputs = statsInputs(pulled);
+    const inputs = statsInputs(pulled, (session) => session.name);
     expect(inputs.series[0]?.tagIds).toEqual(['t1']);
     expect(inputs.sessions[0]?.tagIds).toEqual(['t1']);
     expect(inputs.tags).toEqual([
@@ -116,7 +116,7 @@ describe('synced tags and birth year', () => {
   it('W3 reads birthYear from its settings row', () => {
     const pulled = tables();
     pulled.settings = table([{ id: 'birthYear', value: '1958', deleted_at: null }]);
-    expect(statsInputs(pulled).birthYear).toBe(1958);
+    expect(statsInputs(pulled, (session) => session.name).birthYear).toBe(1958);
   });
 
   it.each([
@@ -128,7 +128,7 @@ describe('synced tags and birth year', () => {
   ])('W3 birthYear is null when %s', (_label, rows) => {
     const pulled = tables();
     pulled.settings = table(rows);
-    expect(statsInputs(pulled).birthYear).toBeNull();
+    expect(statsInputs(pulled, (session) => session.name).birthYear).toBeNull();
   });
 });
 
@@ -136,7 +136,7 @@ describe('statsReport', () => {
   const NOW = Date.parse('2026-10-06T12:00:00.000Z');
 
   it('composes the report and the previous equal period, as the phone does', () => {
-    const inputs = statsInputs(tables());
+    const inputs = statsInputs(tables(), (session) => session.name);
     const { data, previous } = statsReport(
       { ...DEFAULT_ANALYTICS_FILTER, period: '30d' },
       inputs,
@@ -148,7 +148,7 @@ describe('statsReport', () => {
   });
 
   it('has no previous period for all time', () => {
-    const inputs = statsInputs(tables());
+    const inputs = statsInputs(tables(), (session) => session.name);
     expect(
       statsReport({ ...DEFAULT_ANALYTICS_FILTER, period: 'all' }, inputs, NOW).previous,
     ).toBeNull();

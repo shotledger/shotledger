@@ -23,6 +23,7 @@ import {
   type TagRecord,
 } from '@shotledger/shared/src/tags/canonical';
 
+import type { NamedSession } from '../../app/src/features/sessions/session-row-format';
 import type { PulledTables } from './pull';
 
 const camel = (key: string) => key.replace(/_([a-z])/g, (_m, c: string) => c.toUpperCase());
@@ -80,7 +81,14 @@ function birthYearOf(tables: PulledTables): number | null {
   }
 }
 
-export function statsInputs(tables: PulledTables): StatsInputs {
+/**
+ * `nameOf` names a session for its records; an unnamed one reads in the
+ * page's language (#975).
+ */
+export function statsInputs(
+  tables: PulledTables,
+  nameOf: (session: NamedSession) => string,
+): StatsInputs {
   const sessions = liveRows<SessionRow & { name: string }>(tables.sessions);
   const series = liveRows<SeriesRow>(tables.series);
   const shots = liveRows<ShotRow>(tables.shots);
@@ -92,7 +100,7 @@ export function statsInputs(tables: PulledTables): StatsInputs {
     sessions: buildAnalyticsSessions({ sessions, faltStations, sessionTags }),
     falt: buildFaltAnalyticsSessions({ sessions, faltStations, sessionTags }),
     tags: canonicalTags(tags),
-    sessionNames: new Map(sessions.map((session) => [session.id, session.name])),
+    sessionNames: new Map(sessions.map((session) => [session.id, nameOf(session)])),
     birthYear: birthYearOf(tables),
   };
 }

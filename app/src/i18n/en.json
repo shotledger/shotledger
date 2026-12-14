@@ -747,7 +747,7 @@
     "none": "None",
     "decimalScoring": "Decimal Scoring",
     "name": "Session Name",
-    "nameHint": "Filled in automatically from your choices — edit it if you want another one.",
+    "nameHint": "Leave it empty to name the session by its type and date, in the language the app shows.",
     "create": "Create Session",
     "noSeries": "No Series Yet",
     "noSeriesBody": "Add your first series and enter the shots.",

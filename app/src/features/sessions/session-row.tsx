@@ -18,7 +18,7 @@ import { formatSessionTotal, type HomeSessionRow } from '@/features/home/home-se
 import { formatFaltResult } from '@/features/session/format-falt-result';
 import { TabularNums } from '@/theme/tokens';
 
-import { formatInnerTens, typeShownBesideTags, withoutDateSuffix } from './session-row-format';
+import { formatInnerTens, rowShowsType, sessionRowTitle } from './session-row-format';
 
 export interface SessionRowProps {
   session: HomeSessionRow;
@@ -56,12 +56,9 @@ export function SessionRow({ session, onPress, testID }: SessionRowProps) {
   return (
     <ListRow
       testID={testID}
-      title={withoutDateSuffix(session.name, [date, localDayOf(session.startedAt)])}
+      title={sessionRowTitle(session, t, [date, localDayOf(session.startedAt)])}
       subtitle={[
-        [
-          date,
-          typeShownBesideTags(session.type, session.tags) ? t(`sessionType.${session.type}`) : null,
-        ]
+        [date, rowShowsType(session, session.tags) ? t(`sessionType.${session.type}`) : null]
           .filter(Boolean)
           .join(' · '),
         resultLine(session),

@@ -158,19 +158,18 @@ describe('the Enter Series form', () => {
       name: ' Evening ',
       rows: [{ key: 1, text: '10 9', isSighter: false }],
     };
-    expect(toDraft(form, 'Training — 7 Oct 2026')).toMatchObject({
+    expect(toDraft(form)).toMatchObject({
       type: 'training',
       startedAt: new Date(2026, 9, 7, 18, 45).toISOString(),
       name: ' Evening ',
-      defaultName: 'Training — 7 Oct 2026',
       seriesLength: 7,
       series: [{ text: '10 9', isSighter: false }],
     });
-    expect(toDraft({ ...form, seriesLengthText: 'x' }, '').seriesLength).toBeNull();
-    expect(toDraft({ ...form, seriesLengthText: '0' }, '').seriesLength).toBeNull();
+    expect(toDraft({ ...form, seriesLengthText: 'x' }).seriesLength).toBeNull();
+    expect(toDraft({ ...form, seriesLengthText: '0' }).seriesLength).toBeNull();
     // #837: exponent notation passed Number.isInteger and became the series length.
-    expect(toDraft({ ...form, seriesLengthText: '1e20' }, '').seriesLength).toBeNull();
-    expect(toDraft({ ...form, seriesLengthText: '101' }, '').seriesLength).toBeNull();
+    expect(toDraft({ ...form, seriesLengthText: '1e20' }).seriesLength).toBeNull();
+    expect(toDraft({ ...form, seriesLengthText: '101' }).seriesLength).toBeNull();
   });
 
   it('summarizes a row as it is typed', () => {
@@ -199,13 +198,13 @@ describe('the Enter Series form', () => {
     expect(decimalShown(generic)).toBe(true);
     const decimal = { ...generic, decimalScoring: true };
     expect(modeOf(decimal)).toBe('decimal');
-    expect(toDraft(decimal, '').decimalScoring).toBe(true);
+    expect(toDraft(decimal).decimalScoring).toBe(true);
     expect(withProgram(decimal, null).decimalScoring).toBe(false);
 
     // A choice left over where it is not offered never reaches the draft.
     const precision = { ...initialForm(NOW, NO_PROFILE), decimalScoring: true };
     expect(decimalShown(precision)).toBe(false);
-    expect(toDraft(precision, '').decimalScoring).toBe(false);
+    expect(toDraft(precision).decimalScoring).toBe(false);
     expect(modeOf(precision)).toBe('integer');
   });
 
@@ -277,10 +276,10 @@ describe('the Enter Series form', () => {
 
   it('the draft: no start time when the inputs are incomplete, no series length under a program', () => {
     const form = initialForm(NOW, NO_PROFILE);
-    expect(toDraft({ ...form, date: '' }, '').startedAt).toBe('');
+    expect(toDraft({ ...form, date: '' }).startedAt).toBe('');
     const program = withType(form, 'competition');
     expect(program.programId).not.toBeNull();
-    expect(toDraft({ ...program, seriesLengthText: '7' }, '').seriesLength).toBeNull();
+    expect(toDraft({ ...program, seriesLengthText: '7' }).seriesLength).toBeNull();
     // An id this build does not know lays out nothing.
     expect(isFixed({ programId: 'no-such-program' })).toBe(false);
   });
@@ -402,7 +401,7 @@ describe('a photo on a form row', () => {
 
   it('PM3 toDraft marks a row with a photo, and only that row', () => {
     const form = withRowPhoto({ ...initialForm(NOW, NO_PROFILE), rows: rows('10', '') }, 101, 5);
-    expect(toDraft(form, 'd').series).toEqual([
+    expect(toDraft(form).series).toEqual([
       { text: '10', isSighter: false, isFinal: false },
       { text: '', isSighter: false, isFinal: false, hasPhoto: true },
     ]);

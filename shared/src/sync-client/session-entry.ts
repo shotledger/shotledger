@@ -47,9 +47,8 @@ export interface SessionEntryDraft {
   programId: string | null;
   /** UTC, in `toISOString`'s shape (`isUtcIsoTimestamp`). */
   startedAt: string;
+  /** Blank stores an empty name, which reads as type and date in the UI language (#975). */
   name: string;
-  /** Used when `name` is blank, as the phone does. */
-  defaultName: string;
   location: string;
   competitionLevel: string | null;
   isChampionship: boolean;
@@ -196,7 +195,7 @@ export function buildSessionEntry(
 
   const errors: EntryError[] = [];
   const isCompetition = draft.type === 'competition';
-  const name = draft.name.trim() === '' ? draft.defaultName : draft.name.trim();
+  const name = draft.name.trim();
   const competitionName = isCompetition ? blankToNull(draft.competitionName) : null;
   const location = blankToNull(draft.location);
   checkLength(errors, 'name', name, TEXT_LIMITS.sessions.name);

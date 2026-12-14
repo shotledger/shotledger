@@ -388,7 +388,6 @@ export function Entry({
           const built = buildEntry(
             form,
             falt,
-            defaultName,
             context,
             {
               newId: uuidv7,

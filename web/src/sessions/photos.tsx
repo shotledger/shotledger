@@ -10,6 +10,7 @@ import type { PhotoOwner, PhotoRef } from './browse';
 import { createPhotoUrls, photoFailure, type PhotoFailure } from './photo-urls';
 import { addPicks, removePick, togglePick } from './picks';
 import { showDate } from '../dates';
+import { sessionName, sessionRowName } from '../session-name';
 
 const leasePhoto = createPhotoUrls(fetchPhoto);
 
@@ -276,7 +277,7 @@ export function Compare({ owners }: { owners: Map<string, PhotoOwner> }) {
               <figure key={owner.photoId} className="card">
                 <Photo
                   photo={{ kind: 'uploaded', photoId: owner.photoId }}
-                  alt={`${owner.session.name}, ${title}`}
+                  alt={`${sessionName(owner.session, t)}, ${title}`}
                   className="large"
                 />
                 <figcaption>
@@ -286,7 +287,7 @@ export function Compare({ owners }: { owners: Map<string, PhotoOwner> }) {
                   </div>
                   <div className="compare-meta">
                     <a href={`#sessions/${encodeURIComponent(owner.session.id)}`}>
-                      {owner.session.name}
+                      {sessionRowName(owner.session, t)}
                     </a>
                     <span className="muted">· {date}</span>
                     <button

@@ -87,7 +87,6 @@ const DRAFT: SessionEntryDraft = {
   programId: null,
   startedAt: '2026-10-06T16:00:00.000Z',
   name: 'KM',
-  defaultName: 'Competition — 6 Oct 2026',
   location: 'Range',
   competitionLevel: 'forening',
   isChampionship: true,

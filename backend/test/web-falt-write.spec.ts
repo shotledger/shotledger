@@ -101,7 +101,6 @@ const DRAFT: FaltEntryDraft = {
   disciplineId: 'spsf-falt',
   startedAt: '2026-10-06T08:00:00.000Z',
   name: '',
-  defaultName: 'Competition — 6 Oct 2026',
   location: 'Range',
   competitionLevel: 'krets',
   isChampionship: false,

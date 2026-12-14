@@ -71,7 +71,6 @@ describe('web-built fält rows on the phone schema', () => {
         disciplineId: 'spsf-falt',
         startedAt: '2026-10-06T08:00:00.000Z',
         name: 'Fältskjutning',
-        defaultName: 'Competition — 6 Oct 2026',
         location: 'Range',
         competitionLevel: 'krets',
         isChampionship: false,

@@ -31,6 +31,8 @@ import {
 import { getSetting, SETTINGS_KEYS } from '@/db/queries/settings';
 import { listSessions } from '@/db/queries/sessions';
 import { listTags } from '@/db/queries/tags';
+import type { NamedSession } from '@/features/sessions/session-row-format';
+import { useSessionRowTitle } from '@/features/sessions/use-session-name';
 
 // The filter state, period resolution and report composition are shared with
 // the web app (ARCHITECTURE.md § Web app); re-exported so the screens' imports stay put.
@@ -85,13 +87,18 @@ export interface AnalyticsReportPair {
   previous: AnalyticsReportData | null;
 }
 
-function loadReport(state: AnalyticsFilterState): AnalyticsReportPair {
+function loadReport(
+  state: AnalyticsFilterState,
+  nameOf: (session: NamedSession) => string,
+): AnalyticsReportPair {
   const inputs = {
     series: listAllAnalyticsSeries(db),
     sessions: listAnalyticsSessions(db),
     falt: listFaltAnalyticsSessions(db),
     tags: listTags(db),
-    sessionNames: new Map(listSessions(db).map((session) => [session.id, session.name] as const)),
+    sessionNames: new Map(
+      listSessions(db).map((session) => [session.id, nameOf(session)] as const),
+    ),
     birthYear: getSetting<number | null>(db, SETTINGS_KEYS.birthYear, null),
   };
   const nowMs = Date.now();
@@ -110,6 +117,8 @@ function loadReport(state: AnalyticsFilterState): AnalyticsReportPair {
 export function useAnalyticsReport(state: AnalyticsFilterState): AnalyticsReportPair {
   const key = encodeAnalyticsFilter(state);
   const [focusCount, setFocusCount] = useState(0);
+  // Records print the date beside the name, so the name leaves it out.
+  const sessionName = useSessionRowTitle();
 
   useFocusEffect(
     useCallback(() => {
@@ -118,6 +127,9 @@ export function useAnalyticsReport(state: AnalyticsFilterState): AnalyticsReport
   );
 
   // `focusCount` is a dependency on purpose: it is what reloads on focus.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => loadReport(decodeAnalyticsFilter(key)), [key, focusCount]);
+  return useMemo(
+    () => loadReport(decodeAnalyticsFilter(key), sessionName),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, focusCount, sessionName],
+  );
 }

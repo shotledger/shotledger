@@ -12,7 +12,9 @@ export interface BulkRow {
   startedAt: string;
   /** The local calendar day, YYYY-MM-DD. */
   day: string;
+  /** As stored until the page names it (#975): empty when no name was typed. */
   name: string;
+  type: 'training' | 'competition';
   disciplineId: string;
   location: string | null;
   firearmId: string | null;
@@ -53,6 +55,7 @@ export function bulkRows(tables: PulledTables): BulkRow[] {
       startedAt,
       day: localDayOf(startedAt),
       name: String(row.name),
+      type: row.type as BulkRow['type'],
       disciplineId: String(row.discipline_id),
       location: text(row.location),
       firearmId,

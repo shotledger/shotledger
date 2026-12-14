@@ -65,6 +65,7 @@ import { withLocalDay } from '@/features/session/with-local-day';
 import { readTrackedInputs } from '@/features/settings/tracked-inputs';
 import { Spacing } from '@/theme/tokens';
 import { useDateFormat } from '@/features/dates/use-date-format';
+import { sessionDisplayName } from '@/features/sessions/session-row-format';
 import { useFeatures } from '@/features/settings/feature-visibility';
 
 // The picker's value for Free Format, as on the new-session form.
@@ -185,7 +186,8 @@ export default function EditSessionScreen() {
   function onSave() {
     if (!session) return;
     updateSession(db, session.id, {
-      name: name.trim() || session.name,
+      // Cleared, the name goes back to the type and date in the app's language (#975).
+      name: name.trim(),
       startedAt,
       location: location.trim() || null,
       notes: notes.trim() || null,
@@ -213,6 +215,11 @@ export default function EditSessionScreen() {
         <ThemedText type="smallBold">{t('session.name')}</ThemedText>
         <TextField
           value={name}
+          placeholder={sessionDisplayName(
+            { name: '', type: session.type, startedAt },
+            t,
+            dates.date,
+          )}
           onChangeText={setName}
           maxLength={TEXT_LIMITS.sessions.name}
           testID="edit-name"

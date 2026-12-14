@@ -37,6 +37,7 @@ import type { PulledTables } from './pull';
 import { BarChart, LineChart, ScatterPlot } from './report/charts';
 import { CrossSessionCard } from './report/cross-session';
 import { FilterBar } from './report/filters';
+import { sessionRowName } from './session-name';
 import { statsInputs, statsReport } from './stats-inputs';
 import { showAxisDate, showDate, showDay } from './dates';
 
@@ -112,7 +113,11 @@ export function Statistics({
   onFilterChange: (next: AnalyticsFilterState) => void;
 }) {
   const { t } = useTranslation();
-  const inputs = useMemo(() => statsInputs(tables), [tables]);
+  // Records print the date beside the name, so the name leaves it out.
+  const inputs = useMemo(
+    () => statsInputs(tables, (session) => sessionRowName(session, t)),
+    [tables, t],
+  );
   const options = useMemo(() => buildFilterOptions(inputs), [inputs]);
   const { data, previous } = useMemo(() => statsReport(filter, inputs), [filter, inputs]);
 

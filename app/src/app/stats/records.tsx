@@ -28,6 +28,7 @@ import { formatTotalScore } from '@/features/stats/format-total-score';
 import { useWebshooterRecords, type FaltPbRow } from '@/features/webshooter/use-webshooter-records';
 import { Spacing } from '@/theme/tokens';
 import { useDateFormat } from '@/features/dates/use-date-format';
+import { useSessionRowTitle } from '@/features/sessions/use-session-name';
 
 /** A mean or a change in one — keeps its decimal. Totals use `formatTotalScore`. */
 function fmt(tenths: number | null): string {
@@ -57,6 +58,7 @@ function CoverageLine({ coverage, testID }: { coverage: PbCoverage; testID: stri
 export default function WebshooterRecordsScreen() {
   const { t } = useTranslation();
   const dates = useDateFormat();
+  const rowTitle = useSessionRowTitle();
   const router = useRouter();
 
   // The group key is an id, not a label — "spsf-precision:spsf:A" is what the
@@ -158,7 +160,7 @@ export default function WebshooterRecordsScreen() {
                 key={row.groupKey}
                 testID={`records-falt-${row.groupKey}`}
                 title={faltGroupLabel(row)}
-                subtitle={`${row.sessionName} · ${dates.date(row.startedAt)}`}
+                subtitle={`${rowTitle({ ...row, name: row.sessionName, type: row.sessionType })} · ${dates.date(row.startedAt)}`}
                 value={formatFaltResult(t, { ...row, poangfaltPoints: row.points })}
                 onPress={() =>
                   router.push({ pathname: '/session/[id]', params: { id: row.sessionId } })

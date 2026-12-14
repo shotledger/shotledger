@@ -98,18 +98,14 @@ describe('the fält page model', () => {
       0,
       { isShootOff: true, figureCount: 4 },
     );
-    const draft = toFaltDraft(
-      form,
-      { ...stations, resultMode: 'poangfalt' },
-      'Competition — 7 Oct',
-    );
+    const draft = toFaltDraft(form, { ...stations, resultMode: 'poangfalt' });
     const {
       programId: _programId,
       decimalScoring: _decimalScoring,
       seriesLength: _seriesLength,
       series: _series,
       ...session
-    } = toDraft(form, 'Competition — 7 Oct');
+    } = toDraft(form);
     expect(draft).toEqual({
       ...session,
       faltResultMode: 'poangfalt',
@@ -248,7 +244,7 @@ describe('the fält page model', () => {
     const after = withHits(addStation(left), 2, 5);
     expect(after.stations.map((s) => s.isShootOff)).toEqual([false, true, false]);
     const session = withDiscipline(initialForm(NOW, NO_PROFILE), 'spsf-falt');
-    expect(toFaltDraft(session, after, 'x').stations.map((s) => s.isShootOff)).toEqual([
+    expect(toFaltDraft(session, after).stations.map((s) => s.isShootOff)).toEqual([
       false,
       false,
       false,
@@ -283,11 +279,8 @@ describe('the fält page model', () => {
     expect(faltPreview(form).result).toMatchObject({ stationCount: 1, hits: 6 });
 
     const session = withDiscipline(initialForm(NOW, NO_PROFILE), 'spsf-falt');
-    expect(toFaltDraft(session, form, 'x').stations.map((s) => s.isShootOff)).toEqual([
-      false,
-      true,
-    ]);
-    expect(toFaltDraft(session, left, 'x').stations[1]).toMatchObject({
+    expect(toFaltDraft(session, form).stations.map((s) => s.isShootOff)).toEqual([false, true]);
+    expect(toFaltDraft(session, left).stations[1]).toMatchObject({
       hits: null,
       isShootOff: false,
     });
@@ -309,7 +302,7 @@ describe('the fält page model', () => {
     const figuresOnly = withFigureCount(initialFalt(), 0, 4);
     expect(faltPreview(figuresOnly).rows).toEqual(['saved']);
     const session = withDiscipline(initialForm(NOW, NO_PROFILE), 'spsf-falt');
-    expect(toFaltDraft(session, missed, 'x').stations[1]).toMatchObject({ hits: 0 });
+    expect(toFaltDraft(session, missed).stations[1]).toMatchObject({ hits: 0 });
   });
 
   it('UF12 a stored station is never blank, even a shoot-off with its numbers cleared', () => {
@@ -318,7 +311,7 @@ describe('the fält page model', () => {
       { id: 'st-1', hits: 6, figuresHit: 3, figureCount: 3 },
       { id: 'st-2', isShootOff: true, hits: null },
     );
-    expect(toFaltDraft(session, stored, 'x').stations[1]).toMatchObject({ isShootOff: true });
+    expect(toFaltDraft(session, stored).stations[1]).toMatchObject({ isShootOff: true });
     expect(nextStationIsShootOff(stored)).toBe(true);
     expect(canStartShootOff(stored)).toBe(false);
     // The stored shoot-off decides for a new row after it.
@@ -332,7 +325,7 @@ describe('the fält page model', () => {
     const left = startShootOff(falt({ hits: 6, figuresHit: 3, figureCount: 3 }));
     const outOfOrder = withHits(withHits(addStation(left), 2, 5), 1, 4);
     expect(shootOffRows(outOfOrder).map((s) => s.isShootOff)).toEqual([false, true, true]);
-    expect(toFaltDraft(session, outOfOrder, 'x').stations.map((s) => s.isShootOff)).toEqual([
+    expect(toFaltDraft(session, outOfOrder).stations.map((s) => s.isShootOff)).toEqual([
       false,
       true,
       true,
@@ -348,7 +341,7 @@ describe('the fält page model', () => {
     expect(canStartShootOff(maxOnly)).toBe(false);
     const spaced = withStation(left, 1, { pointsText: ' ' });
     expect(faltPreview(spaced).rows).toEqual(['saved', 'blank']);
-    expect(toFaltDraft(session, spaced, 'x').stations[1]).toMatchObject({ isShootOff: false });
+    expect(toFaltDraft(session, spaced).stations[1]).toMatchObject({ isShootOff: false });
     // Points that do not parse are not blank: the row is refused, not dropped.
     expect(faltPreview(falt({ pointsText: 'x' })).rows).toEqual(['invalid']);
   });

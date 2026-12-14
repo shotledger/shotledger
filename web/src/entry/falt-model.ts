@@ -198,14 +198,14 @@ export function faltSendsTheSame(prev: FaltForm, next: FaltForm): boolean {
 }
 
 /** The session fields exactly as the series form passes them, with the stations. */
-export function toFaltDraft(form: EntryForm, falt: FaltForm, defaultName: string): FaltEntryDraft {
+export function toFaltDraft(form: EntryForm, falt: FaltForm): FaltEntryDraft {
   const {
     programId: _programId,
     decimalScoring: _decimalScoring,
     seriesLength: _seriesLength,
     series: _series,
     ...session
-  } = toDraft(form, defaultName);
+  } = toDraft(form);
   return {
     ...session,
     faltResultMode: falt.resultMode,
