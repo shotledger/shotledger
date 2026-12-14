@@ -21,6 +21,7 @@ import { weaponGroupLabel } from '@shotledger/shared';
 
 import { db } from '@/db/client';
 import { listSeriesPhotos } from '@/db/queries/photos';
+import { useSessionName } from '@/features/sessions/use-session-name';
 import {
   filterPhotosByFacets,
   groupPhotosByDay,
@@ -46,7 +47,20 @@ export default function PhotosScreen() {
 
   // Read once: the gallery is a snapshot, and a photo cannot appear while it
   // is open without leaving the screen first.
-  const all = useMemo<GalleryPhoto[]>(() => listSeriesPhotos(db), []);
+  // Unnamed sessions read in the app's language, and are searched that way.
+  const sessionName = useSessionName();
+  const all = useMemo<GalleryPhoto[]>(
+    () =>
+      listSeriesPhotos(db).map((photo) => ({
+        ...photo,
+        sessionName: sessionName({
+          name: photo.sessionName,
+          type: photo.sessionType,
+          startedAt: photo.startedAt,
+        }),
+      })),
+    [sessionName],
+  );
   // Firearm ids are what the rows carry; the chips have to say make + model.
   const firearmNames = useMemo(() => {
     const names: Record<string, string> = {};

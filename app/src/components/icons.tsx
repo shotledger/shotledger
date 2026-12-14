@@ -49,6 +49,24 @@ export function OverflowIcon({ color, size = DEFAULT_SIZE }: IconProps) {
 }
 
 /**
+ * Leaves the app: a box with an arrow out of its corner. Trails a row that
+ * opens the browser, where its neighbours' chevrons stay inside (#977).
+ */
+export function ExternalLinkIcon({ color, size = DEFAULT_SIZE }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"
+        stroke={color}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+/**
  * A photo: frame, horizon and sun. Marks a series that carries a target
  * photo, and taps through to it — it replaced a "Photo attached" text chip,
  * which cost a chip's width to say what an icon says at a glance, and did not

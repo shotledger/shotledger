@@ -32,13 +32,18 @@ you already use lead among equals.
 
 On the Firearms list and the firearm's page, a status is a word with a
 coloured dot: green for **Valid** or **OK**, amber for **Expiring Soon** or
-**Due Soon**, red for **Expired** or **Maintenance Due**.
+**Due Soon**, red for **Expired** or **Due Now**. On the list each status says
+what it is of — **License**, **Maintenance** or **Activity** — since one row can
+carry all three.
 
 ### Incomplete
 
 A firearm shows **Incomplete** while something the app needs is missing: the
 weapon type, the chambering, or a licence. Imported firearms usually arrive
-that way, because an import carries little more than a make and a model.
+that way, because an import carries little more than a make and a model. The
+firearm's page names what is missing at the top (**Missing: weapon type,
+caliber**); the license check needs it to tell which activity requirement
+applies to you.
 
 An **air weapon is never asked for a licence**. One that is _effektbegränsat_
 needs none in Sweden, and a 10 m match air pistol is well inside that — so it
@@ -61,8 +66,11 @@ choice between recording the chambering and recording what you shoot — and
 either answer was half wrong.
 
 Listing a cartridge does not restrict anything. When you pick an ammunition lot
-for a session the app will not stop you choosing one the firearm does not list:
-you may have a good reason, and the app does not know it.
+for a session, the list shows the lots in the firearm's cartridges first, plus
+any lot with no caliber recorded; **Show All Lots** brings back the rest. The
+app will not stop you choosing one the firearm does not list: you may have a
+good reason, and the app does not know it. A lot already on the session always
+stays in the list.
 
 A firearm accumulates:
 

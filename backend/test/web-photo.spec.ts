@@ -67,7 +67,6 @@ function webEntry(): { changes: ClientChange[]; photos: SeriesPhoto[] } {
       programId: null,
       startedAt: '2026-10-06T16:00:00.000Z',
       name: '',
-      defaultName: 'Training — 6 Oct 2026',
       location: '',
       competitionLevel: null,
       isChampionship: false,

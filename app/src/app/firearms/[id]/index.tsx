@@ -535,13 +535,15 @@ export default function FirearmDetailScreen() {
           letting "No License" stand as a fact about the shooter (#320). */}
       {missingFields.length > 0 && (
         <Card>
+          {/* Two short lines, not a paragraph: the long explanation pushed the
+              counts and calibers below the fold on a phone (#977). */}
           <ThemedText type="smallBold" testID="firearm-incomplete-title">
-            {t('firearms.incompleteTitle')}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" testID="firearm-incomplete-body">
-            {t('firearms.incompleteBody', {
+            {t('firearms.incompleteTitle', {
               fields: missingFields.map((field) => t(`firearms.missing.${field}`)).join(', '),
             })}
+          </ThemedText>
+          <ThemedText type="small" themeColor="textSecondary" testID="firearm-incomplete-body">
+            {t('firearms.incompleteBody')}
           </ThemedText>
         </Card>
       )}

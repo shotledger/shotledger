@@ -16,9 +16,13 @@ flaggat för granskning — i anteckningarna.
 
 Datum i hela appen, och på webben, skrivs som ditt språk och telefonens eller
 webbläsarens region skriver dem: svenska visar `12 okt 2026`, engelska på en
-svensk telefon `12 Oct 2026` och på en amerikansk `Oct 12, 2026`. Namnet som
-föreslås för ett nytt pass har samma datum och behåller det om du byter språk
-senare.
+svensk telefon `12 Oct 2026` och på en amerikansk `Oct 12, 2026`.
+
+Ett pass du inte namnger får namn efter typ och datum, som
+`Träning — 12 okt 2026`, på det språk appen visar: byter du till engelska står
+det `Training — Oct 12, 2026`. I en lista, där datumet har en egen plats, står
+bara `Träning`. Ett namn du skriver själv står kvar som du skrev det. Töm namnet
+under **Redigera pass** för att få tillbaka det automatiska.
 
 Anteckningar rymmer upp till 2 000 tecken och övriga textfält färre, så att
 varje post förblir liten nog att synka. Om synken någon gång säger att en post

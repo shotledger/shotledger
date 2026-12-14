@@ -49,3 +49,18 @@ it('puts the statuses on a wrapping line under the name, not beside it (#846)', 
   }
   expect(StyleSheet.flatten(line.props.style).flexDirection).toBe('row');
 });
+
+it('says what each status on a row is of (#977)', async () => {
+  const db = resetTestDb();
+  createFirearm(db, {
+    make: 'Manurhin',
+    model: 'MR73 Sport',
+    weaponType: 'revolver',
+    roundCount: 950,
+    maintenanceIntervalRounds: 1000,
+  });
+  await renderWithProviders(<FirearmsScreen />);
+
+  expect(screen.getByText('Maintenance')).toBeTruthy();
+  expect(screen.getByLabelText('Maintenance: Due Soon')).toBeTruthy();
+});

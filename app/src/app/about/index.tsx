@@ -7,16 +7,19 @@ import { useTranslation } from 'react-i18next';
 
 import { ScreenTitle } from '@/components/screen-title';
 import { Card } from '@/components/card';
+import { ExternalLinkIcon } from '@/components/icons';
 import { ListRow } from '@/components/list-row';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import licenses from '@/constants/licenses.json';
 import { REPO_URL } from '@/constants/links';
 import { NATIVE_LICENSES } from '@/constants/native-licenses';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function AboutScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const theme = useTheme();
   const version = Constants.expoConfig?.version ?? '—';
 
   return (
@@ -40,6 +43,7 @@ export default function AboutScreen() {
         <ListRow
           title={t('about.repoLink')}
           onPress={() => void Linking.openURL(REPO_URL)}
+          trailing={<ExternalLinkIcon color={theme.textSecondary} size={16} />}
           testID="about-repo-link"
         />
       </Card>

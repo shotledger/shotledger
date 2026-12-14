@@ -50,7 +50,6 @@ const draft = (overrides: Partial<FaltEntryDraft> = {}): FaltEntryDraft => ({
   disciplineId: 'spsf-falt',
   startedAt: '2026-10-06T16:00:00.000Z',
   name: '',
-  defaultName: 'Training — 6 Oct 2026',
   location: '',
   competitionLevel: null,
   isChampionship: false,
@@ -181,7 +180,7 @@ describe('buildFaltEntry', () => {
     const s = session(changes);
     expect(result.ok && result.sessionId).toBe(s.id);
     expect(s).toMatchObject({
-      name: 'Training — 6 Oct 2026',
+      name: '',
       type: 'training',
       kind: 'series',
       series_entry_mode: 'ask',
@@ -211,9 +210,9 @@ describe('buildFaltEntry', () => {
     expect(changes.some((c) => c.tableName === 'series' || c.tableName === 'shots')).toBe(false);
   });
 
-  it('FE1 a blank name falls back to the default, as on the phone', () => {
+  it('FE1 a blank name is stored empty, as on the phone (#975)', () => {
     expect(session(changesOf(build(draft({ name: '   ' }))))).toMatchObject({
-      name: 'Training — 6 Oct 2026',
+      name: '',
     });
   });
 

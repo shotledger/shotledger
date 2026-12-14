@@ -55,21 +55,30 @@ const LICENSE_TONE: Record<FirearmListRow['licenseStatus'], Tone> = {
 };
 
 /** The phone's ToneLine and StatusLine: words in a status colour, with a dot. */
-function ToneLine({ tone, label }: { tone: Tone; label: string }) {
+function ToneLine({ tone, label, subject }: { tone: Tone; label: string; subject?: string }) {
   return (
     <span className={`tone-line tone-${tone}`}>
       <i aria-hidden="true" />
+      {/* What the status is of, as the phone's list says it (#977). */}
+      {subject && <span className="tone-subject">{subject}</span>}
       {label}
     </span>
   );
 }
 
-function LicenseLine({ status }: { status: FirearmListRow['licenseStatus'] }) {
+function LicenseLine({
+  status,
+  subject,
+}: {
+  status: FirearmListRow['licenseStatus'];
+  subject?: string;
+}) {
   const { t } = useTranslation();
   return (
     <ToneLine
       tone={LICENSE_TONE[status]}
       label={t(`firearms.licenseStatus${capitalize(status)}`)}
+      subject={subject}
     />
   );
 }
@@ -91,10 +100,14 @@ function Row({ row, shown }: { row: FirearmListRow; shown: Shown }) {
                 not "No License" beside Incomplete, which already says it. */}
             {requiresLicense(row.weaponType) &&
               !(row.isIncomplete && row.licenseStatus === 'none') && (
-                <LicenseLine status={row.licenseStatus} />
+                <LicenseLine
+                  status={row.licenseStatus}
+                  subject={t('firearms.statusSubject.license')}
+                />
               )}
             {shown.maintenance && row.maintenanceStatus !== 'unknown' && (
               <ToneLine
+                subject={t('firearms.statusSubject.maintenance')}
                 tone={levelTone(row.maintenanceStatus)}
                 label={t(`firearms.maintenanceStatus${capitalize(row.maintenanceStatus)}`)}
               />
@@ -104,6 +117,7 @@ function Row({ row, shown }: { row: FirearmListRow; shown: Shown }) {
             )}
             {shown.licenseActivity && row.licenseActivityStatus && (
               <ToneLine
+                subject={t('firearms.statusSubject.activity')}
                 tone={levelTone(row.licenseActivityStatus)}
                 label={t(`compliance.licenseActivity${capitalize(row.licenseActivityStatus)}`)}
               />
@@ -430,12 +444,12 @@ function Detail({ detail, shown }: { detail: FirearmDetail; shown: Shown }) {
 
       {missingFields.length > 0 && (
         <section className="card firearm-card">
-          <h2>{t('firearms.incompleteTitle')}</h2>
-          <p className="muted">
-            {t('firearms.incompleteBody', {
+          <h2>
+            {t('firearms.incompleteTitle', {
               fields: missingFields.map((field) => t(`firearms.missing.${field}`)).join(', '),
             })}
-          </p>
+          </h2>
+          <p className="muted">{t('firearms.incompleteBody')}</p>
         </section>
       )}
 

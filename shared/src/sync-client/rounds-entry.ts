@@ -55,7 +55,7 @@ export function buildRoundsEntry(
   if (!parsed.ok) errors.push({ kind: 'invalidRounds' });
 
   const isCompetition = draft.type === 'competition';
-  const name = draft.name.trim() === '' ? draft.defaultName : draft.name.trim();
+  const name = draft.name.trim();
   const competitionName = isCompetition ? blankToNull(draft.competitionName) : null;
   const location = blankToNull(draft.location);
   checkLength(errors, 'name', name, TEXT_LIMITS.sessions.name);

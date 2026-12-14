@@ -26,7 +26,7 @@
   "tabs": {
     "home": "Hem",
     "stats": "Statistik",
-    "firearms": "Vapen & ammo",
+    "firearms": "Vapen",
     "tools": "Verktyg",
     "settings": "Inställningar"
   },
@@ -236,8 +236,13 @@
   "firearms": {
     "title": "Vapen & ammo",
     "incomplete": "Ofullständig",
-    "incompleteTitle": "Några uppgifter saknas",
-    "incompleteBody": "Det här vapnet saknar {{fields}}. Regelstödet läser vapentyp och dina licenser för att avgöra vilket aktivitetskrav som gäller dig, så att fylla i detta kan ändra vad appen kräver. Vapen som skapats vid en import kommer oftast in så här.",
+    "incompleteTitle": "Saknas: {{fields}}",
+    "incompleteBody": "Licenskontrollen behöver dessa för att avgöra vilket aktivitetskrav som gäller.",
+    "statusSubject": {
+      "license": "Licens",
+      "maintenance": "Underhåll",
+      "activity": "Aktivitet"
+    },
     "missing": {
       "weaponType": "vapentyp",
       "caliber": "kaliber",
@@ -356,7 +361,7 @@
     "kindPlaceholder": "T.ex. rengöring, service",
     "maintenanceStatusGreen": "OK",
     "maintenanceStatusAmber": "Snart dags",
-    "maintenanceStatusRed": "Underhåll behövs",
+    "maintenanceStatusRed": "Dags nu",
     "maintenanceStatusUnknown": "Inget intervall angivet",
     "adjustRoundCount": "Justera antal skott",
     "adjustmentEvent": "Justering av skottantal",
@@ -737,10 +742,12 @@
     "event": "Gren",
     "firearm": "Vapen",
     "ammoLot": "Ammunitionsparti",
+    "ammoLotShowAll_one": "Visa alla partier ({{count}} till)",
+    "ammoLotShowAll_other": "Visa alla partier ({{count}} till)",
     "none": "Ingen",
     "decimalScoring": "Decimalräkning",
     "name": "Passets namn",
-    "nameHint": "Fylls i automatiskt utifrån dina val — ändra om du vill ha ett annat.",
+    "nameHint": "Lämna tomt så får passet namn efter typ och datum, på det språk appen visar.",
     "create": "Skapa pass",
     "noSeries": "Inga serier än",
     "noSeriesBody": "Lägg till din första serie och mata in skotten.",

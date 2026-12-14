@@ -7,7 +7,7 @@
 // Every filter dimension is a plain stored column, so the results are
 // federation-agnostic. The filter lives here for the life of the tab, so it
 // survives a visit to a session or to Records.
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter, useScrollToTop } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ScrollView, View } from 'react-native';
@@ -47,6 +47,8 @@ export default function StatsScreen() {
   const { data, previous } = useAnalyticsReport(filter);
   const scrollRef = useRef<ScrollView>(null);
   const contentRef = useRef<View>(null);
+  // Tapping the tab while on it goes back to the top too (#977).
+  useScrollToTop(scrollRef);
 
   // Coming back to the tab starts at the top, where the filter and the lead
   // are, rather than wherever the long detail was left (#349).

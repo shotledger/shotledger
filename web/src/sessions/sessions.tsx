@@ -1,7 +1,6 @@
 // Browse sessions: the logbook as a table, and one session — the phone's
 // Sessions list and session detail. Editing and deleting are in edit/.
 import { categoryKey, findEvent, programsForDiscipline } from '@shotledger/shared/src/disciplines';
-import { localDayOf } from '@shotledger/shared/src/dates';
 import { tenthsToScore } from '@shotledger/shared/src/scoring/totals';
 import type { SessionRecap } from '@shotledger/shared/src/session-entry/recap';
 import { partitionTags } from '@shotledger/shared/src/tags/machine-tag';
@@ -19,9 +18,10 @@ import {
 import { disciplineLabel, matchFormatLabel } from '../../../app/src/features/session/labels';
 import {
   formatGroupAndClassWords,
+  rowShowsType,
   typeShownBesideTags,
-  withoutDateSuffix,
 } from '../../../app/src/features/sessions/session-row-format';
+import { sessionName, sessionRowName } from '../session-name';
 import { PageTitle } from '../shell/shell';
 import { SessionActions, type SessionWriter } from '../edit/delete';
 import { SessionGroupCard } from './group';
@@ -168,15 +168,11 @@ function SessionList({ sessions }: { sessions: BrowseSession[] }) {
                   {/* The Date column prints the date, so a generated name
                       drops its own (the phone's SessionRow, #822). */}
                   <a href={`#sessions/${encodeURIComponent(session.id)}`}>
-                    {withoutDateSuffix(session.name, [
-                      showDate(session.startedAt),
-                      localDayOf(session.startedAt),
-                    ])}
+                    {sessionRowName(session, t)}
                   </a>
-                  {session.type === 'competition' &&
-                    typeShownBesideTags(session.type, session.tags) && (
-                      <span className="badge">{t('sessionType.competition')}</span>
-                    )}
+                  {session.type === 'competition' && rowShowsType(session, session.tags) && (
+                    <span className="badge">{t('sessionType.competition')}</span>
+                  )}
                 </th>
                 <td className="optional">{disciplineCell(t, session)}</td>
                 <td className="optional">{session.location ?? ''}</td>
@@ -271,7 +267,7 @@ function SessionDetail({
     <div className="session-detail">
       <BackLink />
       {/* The name is the page's h1, in the shell; no second title under it. */}
-      <PageTitle title={session.name} />
+      <PageTitle title={sessionName(session, t)} />
       <header>
         <p className="muted">{meta.join(' · ')}</p>
         {setup.length > 0 && <p className="muted">{setup.join(' · ')}</p>}
@@ -281,7 +277,7 @@ function SessionDetail({
           <SessionActions
             tables={tables}
             sessionId={session.id}
-            name={session.name}
+            name={sessionName(session, t)}
             startedAt={session.startedAt}
             writer={writer}
           />

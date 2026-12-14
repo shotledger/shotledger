@@ -14,7 +14,9 @@ export interface PhotoRow {
   /** "Series n" by order in its session; null for a sighter (#922). */
   number: number | null;
   photoUri: string;
+  /** As stored: empty when no name was typed (#975). */
   sessionName: string;
+  sessionType: 'training' | 'competition';
   startedAt: string;
   location: string | null;
   disciplineId: string | null;
@@ -34,6 +36,7 @@ export function listSeriesPhotos(db: Database): PhotoRow[] {
       position: series.position,
       photoUri: series.photoUri,
       sessionName: sessions.name,
+      sessionType: sessions.type,
       startedAt: sessions.startedAt,
       location: sessions.location,
       disciplineId: sessions.disciplineId,

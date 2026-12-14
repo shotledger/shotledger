@@ -51,7 +51,13 @@ export function SessionMenu({ sessionId, reportAvailable = false, onDeleted }: S
   async function onReport() {
     const html = buildSessionReportHtmlFor(t, i18n.language, sessionId);
     const session = getSession(db, sessionId);
-    const filename = session ? sessionReportFilename(session.name, session.startedAt) : '';
+    // The file name carries the day already: an unnamed session adds its type.
+    const filename = session
+      ? sessionReportFilename(
+          session.name.trim() || t(`sessionType.${session.type}`),
+          session.startedAt,
+        )
+      : '';
     if (!html || !(await exportHtmlAsPdf(html, filename))) Alert.alert(t('session.reportFailed'));
   }
 
@@ -93,7 +99,14 @@ export function SessionMenu({ sessionId, reportAvailable = false, onDeleted }: S
       >
         <OverflowIcon color={theme.primary} />
       </Pressable>
-      <BottomSheet visible={open} onClose={close} testID="action-sheet">
+      <BottomSheet
+        visible={open}
+        onClose={close}
+        // Names what the sheet acts on: it rises from the bottom, away from
+        // the ⋮ that opened it (#977). The confirmation carries its own title.
+        title={confirmingDelete ? undefined : t('session.detailTitle')}
+        testID="action-sheet"
+      >
         {confirmingDelete ? (
           <ConfirmContent
             title={t('common.deleteSessionConfirmTitle')}

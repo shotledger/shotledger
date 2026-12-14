@@ -300,14 +300,13 @@ export function startedAtIso(date: string, time: string): string | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
 
-export function toDraft(form: EntryForm, defaultName: string): SessionEntryDraft {
+export function toDraft(form: EntryForm): SessionEntryDraft {
   return {
     type: form.type,
     disciplineId: form.disciplineId,
     programId: form.programId,
     startedAt: startedAtIso(form.date, form.time) ?? '',
     name: form.name,
-    defaultName,
     location: form.location,
     competitionLevel: form.competitionLevel,
     isChampionship: form.isChampionship,

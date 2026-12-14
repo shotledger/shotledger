@@ -49,6 +49,7 @@ import { ThemedText } from '@/components/themed-text';
 import { disciplineLabel, matchFormatLabel } from '@/features/session/labels';
 import {
   formatGroupAndClassWords,
+  sessionDisplayName,
   typeShownBesideTags,
 } from '@/features/sessions/session-row-format';
 import { db } from '@/db/client';
@@ -506,7 +507,7 @@ export default function SessionDetailScreen() {
 
       {/* The name is the header's title (ScreenTitle); the body opens on what
           the session was, then its result, then the tools (#822, direction A). */}
-      <ScreenTitle>{session.name}</ScreenTitle>
+      <ScreenTitle>{sessionDisplayName(session, t, dates.date)}</ScreenTitle>
       <View style={styles.meta}>
         <ThemedText type="small" themeColor="textSecondary" testID="session-meta">
           {[

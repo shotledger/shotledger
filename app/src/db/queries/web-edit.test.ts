@@ -283,9 +283,10 @@ describe('a web session edit applied on the phone equals the phone editing it', 
     });
     expect(snapshot(web, ids)).toEqual(snapshot(phone, ids));
 
-    // Blank name keeps the name; blank location and notes clear them.
+    // A blank name is stored empty, as the phone's edit does (#975); blank
+    // location and notes clear them.
     webEdit({ sessionId: sT, fields: { name: ' ', location: 'Range T' }, series: [] });
-    updateSession(phone, sT, { name: getSession(phone, sT)!.name, location: 'Range T' });
+    updateSession(phone, sT, { name: '', location: 'Range T' });
     webEdit({ sessionId: sC, fields: { location: '', notes: '' }, series: [] });
     updateSession(phone, sC, { location: null, notes: null });
     expect(snapshot(web, ids)).toEqual(snapshot(phone, ids));

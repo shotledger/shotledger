@@ -55,6 +55,7 @@ import {
 } from '@shotledger/shared/src/sync-client/rounds-entry';
 import { enabledRegulationIds } from '@/features/regulations/use-regulations';
 import { listAmmoLots } from '@/db/queries/ammo-lots';
+import { AmmoLotPicker } from '@/features/ammo/ammo-lot-picker';
 import { getDefaultFirearmForGroup, listFirearmGroups } from '@/db/queries/firearm-groups';
 import { listActiveFirearms } from '@/db/queries/firearms';
 import { addSeries } from '@/db/queries/series';
@@ -180,7 +181,7 @@ export default function NewSessionScreen() {
   const [seriesLengthText, setSeriesLengthText] = useState<string>(() =>
     String(requireDiscipline(disciplineIdInitial).defaultSeriesLength),
   );
-  const [nameOverride, setNameOverride] = useState<string | null>(null);
+  const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [roundsFired, setRoundsFired] = useState('');
@@ -252,7 +253,8 @@ export default function NewSessionScreen() {
     typeLabel: t(`sessionType.${type}`),
     dateLabel: dates.date(startedAt),
   });
-  const name = nameOverride ?? defaultName;
+  // Left empty, the name is stored empty and reads in whatever language the
+  // app shows later (#975); the default is only the placeholder.
 
   function onSelectType(nextType: SessionType) {
     setType(nextType);
@@ -302,7 +304,7 @@ export default function NewSessionScreen() {
   function onCreate() {
     if (roundsInvalid) return;
     const session = createSession(db, {
-      name: name.trim() || defaultName,
+      name: name.trim(),
       type,
       kind,
       disciplineId,
@@ -625,7 +627,8 @@ export default function NewSessionScreen() {
           </View>
           <TextField
             value={name}
-            onChangeText={setNameOverride}
+            placeholder={defaultName}
+            onChangeText={setName}
             maxLength={TEXT_LIMITS.sessions.name}
             testID="session-name"
           />
@@ -639,15 +642,12 @@ export default function NewSessionScreen() {
         />
 
         {features.ammoLots && (
-          <OptionPicker
-            label={t('session.ammoLot')}
-            options={toOptions(
-              ammoLots.map((lot) => ({ value: lot.id, label: lot.label })),
-              'ammo',
-            )}
+          <AmmoLotPicker
+            lots={ammoLots}
+            firearm={firearms.find((f) => f.id === firearmId) ?? null}
             value={ammoLotId}
             onChange={setAmmoLotId}
-            emptyLabel={t('session.none')}
+            testIDPrefix="ammo"
           />
         )}
 

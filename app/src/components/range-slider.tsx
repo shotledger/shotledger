@@ -113,7 +113,7 @@ export function RangeSlider({
     <View style={[styles.container, style]} onLayout={onLayout} testID={testID} {...rest}>
       <GestureDetector gesture={pan}>
         <View style={styles.surface}>
-          <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]} />
+          <View style={[styles.track, { backgroundColor: theme.border }]} />
           {/* Only the span between the thumbs is "selected" — that span is the
               setting, which is the whole point of one track over two. */}
           <View

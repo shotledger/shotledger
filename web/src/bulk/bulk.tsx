@@ -17,6 +17,7 @@ import { locationUsage, useOnline } from '../entry/entry';
 import { DateField } from '../fields/date-time-fields';
 import type { PulledTables } from '../pull';
 import type { ReauthOutcome } from '../reauth';
+import { sessionRowName } from '../session-name';
 import { SignInAgain } from '../sign-in-again';
 import {
   accountChanged,
@@ -71,7 +72,12 @@ export function BulkEdit({
     if (element.isConnected) element.focus();
   }, [applying]);
 
-  const rows = useMemo(() => bulkRows(tables), [tables]);
+  // The Date column prints the date, so the name leaves it out; the search
+  // matches the name as shown.
+  const rows = useMemo(
+    () => bulkRows(tables).map((row) => ({ ...row, name: sessionRowName(row, t) })),
+    [tables, t],
+  );
   // Ammunition lots hidden (#801): no merging, as on the phone, whose merge
   // is on the lot's own screen.
   const { showAmmoLots } = useMemo(() => readAccountSettings(tables.settings), [tables]);

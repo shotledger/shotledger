@@ -28,7 +28,6 @@ const draft = (overrides: Partial<SessionEntryDraft> = {}): SessionEntryDraft =>
   programId: null,
   startedAt: '2026-10-06T16:00:00.000Z',
   name: '',
-  defaultName: 'Training',
   location: '',
   competitionLevel: null,
   isChampionship: false,
