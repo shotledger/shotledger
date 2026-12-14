@@ -23,6 +23,38 @@ describe('displayLocale', () => {
   it('falls back to the language for a malformed region', () => {
     expect(displayLocale('en', '!!')).toBe('en');
   });
+
+  describe('on an engine that answers an unknown pair with the device locale', () => {
+    // Hermes on Android: "sv-US" is not in the platform's locale list, so it
+    // resolves to the device's own locale instead of to Swedish (#975).
+    const Real = Intl.DateTimeFormat;
+    const known = new Set(['en', 'en-US', 'en-SE', 'sv', 'sv-SE']);
+
+    beforeEach(() => {
+      jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(((
+        locales?: string | string[],
+        options?: Intl.DateTimeFormatOptions,
+      ) => {
+        const tag = Array.isArray(locales) ? locales[0] : locales;
+        return new Real(tag && known.has(tag) ? tag : 'en-US', options);
+      }) as unknown as typeof Intl.DateTimeFormat);
+    });
+    afterEach(() => jest.restoreAllMocks());
+
+    it('drops a region the engine cannot pair with the app language', () => {
+      expect(displayLocale('sv', 'US')).toBe('sv');
+    });
+
+    it('keeps a pair the engine knows', () => {
+      expect(displayLocale('sv', 'SE')).toBe('sv-SE');
+      expect(displayLocale('en', 'SE')).toBe('en-SE');
+    });
+
+    it('shows Swedish dates on a US phone with the app in Svenska', () => {
+      const locale = displayLocale('sv', 'US');
+      expect(formatDate('2026-12-13T12:00:00Z', locale)).toBe('13 dec 2026');
+    });
+  });
 });
 
 describe('regionOf', () => {
