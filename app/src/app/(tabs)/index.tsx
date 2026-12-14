@@ -2,11 +2,13 @@
 // counts. Top to bottom:
 //
 // 1. The licence status in words, which can change what you do today.
-// 2. The next action: Start, on the last session's discipline and firearm,
-//    the one primary button. It opens New Session with those preselected
-//    (`lastSessionDefaults`); Change opens the same form to pick another.
-// 3. The last session's result.
-// 4. Recent sessions, with All Sessions for the rest.
+// 2. The next action: New Session, the one primary button, named for the
+//    screen it opens. Beside it, the last session's discipline and firearm,
+//    which that screen preselects (`lastSessionDefaults`); Change opens the
+//    same form to pick another.
+// 3. Recent sessions, newest first, with All Sessions for the rest. The
+//    newest has no card of its own: it repeated the first row (maintainer,
+//    2026-12-14).
 //
 // The lifetime totals (shots, sessions, competitions) moved to Statistics,
 // and the New Session button no longer floats over the list: Start does its
@@ -14,17 +16,15 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Swipeable } from 'react-native-gesture-handler';
 
 import { Button } from '@/components/button';
-import { Card } from '@/components/card';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { ScreenTitle } from '@/components/screen-title';
 import { SwipeAction } from '@/components/swipe-action';
-import { TagChips } from '@/components/tag-chips';
 import { ThemedText } from '@/components/themed-text';
 import { db } from '@/db/client';
 import { deleteSessionAndSeries } from '@/db/queries/round-count';
@@ -32,16 +32,14 @@ import { nextSessionDeadline } from '@/features/compliance/next-session';
 import { useComplianceProfile } from '@/features/compliance/use-compliance-profile';
 import { useOverallLicenseActivity } from '@/features/compliance/use-license-activity';
 import { useDateFormat } from '@/features/dates/use-date-format';
-import { formatSessionTotal, type HomeSessionRow } from '@/features/home/home-session-row';
+import { type HomeSessionRow } from '@/features/home/home-session-row';
 import { LicenseActivityLine } from '@/features/home/license-activity-line';
 import { useHomeData } from '@/features/home/use-home-data';
 import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
 import { useFeatures } from '@/features/settings/feature-visibility';
 import { disciplineLabel } from '@/features/session/labels';
-import { SessionRow, useSessionResultLine } from '@/features/sessions/session-row';
-import { rowShowsType, sessionRowTitle } from '@/features/sessions/session-row-format';
-import { localDayOf } from '@/features/dates/local-day';
-import { Spacing, TabularNums } from '@/theme/tokens';
+import { SessionRow } from '@/features/sessions/session-row';
+import { Spacing } from '@/theme/tokens';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -51,7 +49,6 @@ export default function HomeScreen() {
   const { profile } = useComplianceProfile();
   const features = useFeatures();
   const { overall, lapseIso } = useOverallLicenseActivity(profile);
-  const resultLine = useSessionResultLine();
   const [pendingDelete, setPendingDelete] = useState<HomeSessionRow | null>(null);
   const scrollRef = useTabScrollToTop();
 
@@ -64,8 +61,7 @@ export default function HomeScreen() {
     refresh();
   }
 
-  const [last, ...recent] = latestSessions;
-  const lastResult = last ? resultLine(last) : null;
+  const recent = latestSessions;
   const allSessions = (
     <Button
       variant="text"
@@ -93,7 +89,7 @@ export default function HomeScreen() {
         />
       )}
 
-      {last === undefined || start === null ? (
+      {recent.length === 0 || start === null ? (
         <EmptyState
           title={t('home.emptyTitle')}
           body={t('home.emptyBody')}
@@ -106,11 +102,7 @@ export default function HomeScreen() {
             <Button
               variant="primary"
               testID="home-start"
-              label={
-                start.disciplineId
-                  ? t('homeA.start', { discipline: disciplineLabel(t, start.disciplineId) })
-                  : t('home.newSession')
-              }
+              label={t('home.newSession')}
               onPress={onNewSession}
             />
             <View style={styles.nextDetail}>
@@ -120,7 +112,12 @@ export default function HomeScreen() {
                 style={styles.nextFirearm}
                 testID="home-start-firearm"
               >
-                {start.firearmName ?? ''}
+                {[
+                  start.disciplineId ? disciplineLabel(t, start.disciplineId) : null,
+                  start.firearmName,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </ThemedText>
               <Button
                 variant="text"
@@ -130,50 +127,6 @@ export default function HomeScreen() {
               />
             </View>
           </View>
-
-          <Pressable
-            accessibilityRole="button"
-            testID="home-last-session"
-            onPress={() => router.push(`/session/${last.id}`)}
-            style={({ pressed }) => pressed && styles.pressed}
-          >
-            <Card>
-              <ThemedText type="small" themeColor="textSecondary">
-                {[
-                  t('homeA.lastSession'),
-                  dates.date(last.startedAt),
-                  rowShowsType(last, last.tags) ? t(`sessionType.${last.type}`) : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </ThemedText>
-              <View style={styles.lastRow}>
-                <View style={styles.lastText}>
-                  <ThemedText type="smallBold">
-                    {sessionRowTitle(last, t, [
-                      dates.date(last.startedAt),
-                      localDayOf(last.startedAt),
-                    ])}
-                  </ThemedText>
-                  {lastResult ? (
-                    <ThemedText
-                      type="small"
-                      themeColor="textSecondary"
-                      testID="home-last-session-result"
-                    >
-                      {lastResult}
-                    </ThemedText>
-                  ) : null}
-                </View>
-                {last.falt === null && last.seriesAverage !== null && (
-                  <ThemedText type="score" style={TabularNums} testID="home-last-session-total">
-                    {formatSessionTotal(last.total)}
-                  </ThemedText>
-                )}
-              </View>
-              <TagChips names={last.tags} testID="home-last-session-tags" />
-            </Card>
-          </Pressable>
 
           {recent.length > 0 ? (
             <View style={styles.list}>
@@ -212,9 +165,7 @@ export default function HomeScreen() {
                 </Swipeable>
               ))}
             </View>
-          ) : (
-            <View style={styles.allAlone}>{allSessions}</View>
-          )}
+          ) : null}
         </>
       )}
       <ConfirmSheet
@@ -241,13 +192,6 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   nextFirearm: { flexShrink: 1 },
-  lastRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: Spacing.three,
-  },
-  lastText: { flex: 1, gap: Spacing.half },
   listHeader: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -255,6 +199,4 @@ const styles = StyleSheet.create({
   },
   list: { gap: Spacing.one },
   rowActions: { flexDirection: 'row', gap: Spacing.one },
-  allAlone: { alignItems: 'flex-start' },
-  pressed: { opacity: 0.6 },
 });

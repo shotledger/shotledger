@@ -5,8 +5,8 @@
 Du kan logga ett pass i samma stund som du installerat appen. Ingenting behöver
 ställas in först.
 
-1. **Hem → Starta.** Knappen bär grenen du sköt senast, och formuläret öppnar
-   på den grenen och det passets vapen; ändra dem om dagen är en annan. Allra
+1. **Hem → Nytt pass.** Formuläret öppnar på grenen och vapnet du använde
+   senast, som Hem visar bredvid knappen; ändra dem om dagen är en annan. Allra
    första gången erbjuder Hem **Logga ditt första pass** i stället. Allt annat i
    formuläret har ett vettigt standardvärde.
 2. **Tryck in skotten, sedan Nästa serie.** Knappsatsen går till nästa skott
@@ -59,9 +59,9 @@ och slutar fråga dig varje pass. Du kan alltid ändra själv.
 
 ### 3. Starta ett pass
 
-På **Hem** trycker du **Starta**. Knappen bär grenen från ditt senaste pass
-("Starta Precision"), och formuläret öppnas med den grenen och det passets
-vapen redan valda, så en vanlig kväll behöver inget mer än **Skapa pass**;
+På **Hem** trycker du **Nytt pass**. Bredvid visar Hem grenen och vapnet från
+ditt senaste pass ("Precision · Acme Target 22"), och formuläret öppnas med
+båda redan valda, så en vanlig kväll behöver inget mer än **Skapa pass**;
 **Ändra**, bredvid vapnet, öppnar samma formulär för något annat. Allra första
 gången erbjuder Hem **Logga ditt första pass** i stället. I formuläret väljer
 du:
@@ -125,9 +125,8 @@ tävlingar. **Hem** handlar om i dag. Uppifrån:
 
 - din **licensaktivitet** i ord, när efterlevnadsprofilen är på, med datumet
   för nästa pass du behöver;
-- **Starta**, på grenen och vapnet du använde senast;
-- ditt **senaste pass**, med dess resultat;
-- **Senaste** passen, och **Alla pass** för hela loggboken.
+- **Nytt pass**, med grenen och vapnet du använde senast bredvid;
+- **Senaste** passen, nyaste först, och **Alla pass** för hela loggboken.
 
 Varje rad ger datumet och sedan resultatet: totalen till höger, snittet per
 serie och innertiorna under namnet, "0X" inräknat. Ett fältpass skrivs som

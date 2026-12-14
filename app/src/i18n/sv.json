@@ -1771,9 +1771,7 @@
     "fromLastSession": "Gren och vapen från ditt senaste pass."
   },
   "homeA": {
-    "start": "Starta {{discipline}}",
     "change": "Ändra",
-    "lastSession": "Senaste passet",
     "recent": "Senaste",
     "allSessions": "Alla pass",
     "perSeries": "⌀ {{average}} per serie",
