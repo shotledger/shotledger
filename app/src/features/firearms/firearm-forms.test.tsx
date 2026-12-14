@@ -16,6 +16,10 @@ jest.mock('@/db/client', () => require('@/test-utils/test-db-client').testDbClie
 // Saving a months interval schedules its reminder (#800); keep the native module out.
 jest.mock('@/platform/notifications', () => ({ replaceMaintenanceTimeReminders: jest.fn() }));
 
+// The first render compiles the screen's module graph, which on a loaded CI
+// runner took past Jest's 5 s default (same as license-check-screens.test.tsx).
+jest.setTimeout(30_000);
+
 let db: Database;
 
 beforeEach(() => {
