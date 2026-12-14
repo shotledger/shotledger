@@ -12,16 +12,27 @@ type Instant = string | number | Date;
  * The BCP 47 tag dates are shown in: the language the app is showing plus
  * the device's or browser's region, so English on a Swedish phone reads
  * "14 Aug 2026" and on a US one "Aug 14, 2026".
+ *
+ * A pair the engine has no data for falls back to the bare language. Hermes
+ * on Android matches a tag only against the platform's own locale list and
+ * answers any miss with the *device* locale, so Svenska on a US phone
+ * ("sv-US") read "Dec 13, 2026" (#975). The tag is kept only when the engine
+ * resolves it to the app language.
  */
 export function displayLocale(language: string, region: string | null | undefined): string {
-  const tag = region ? `${language}-${region}` : language;
+  if (!region) return language;
+  const tag = `${language}-${region}`;
   try {
-    new Intl.DateTimeFormat(tag);
-    return tag;
+    const resolved = new Intl.DateTimeFormat(tag).resolvedOptions().locale;
+    return languageOf(resolved) === languageOf(language) ? tag : language;
   } catch {
-    // A malformed tag throws; an unknown one already falls back on its own.
+    // A malformed tag throws.
     return language;
   }
+}
+
+function languageOf(tag: string): string {
+  return tag.split('-')[0]!.toLowerCase();
 }
 
 /** The region subtag of a BCP 47 tag ("en-US" → "US"), or null. */
