@@ -25,6 +25,7 @@ import { faltSendsTheSame, type FaltForm } from '../entry/falt-model';
 import { FaltStations } from '../entry/falt-stations';
 import { rowSummary } from '../entry/model';
 import { useOnline } from '../entry/entry';
+import { lotCaliber, lotChoices } from '../fields/ammo-lots';
 import { ChoiceField } from '../fields/choice';
 import { DateField, TimeField } from '../fields/date-time-fields';
 import type { PulledTables } from '../pull';
@@ -153,9 +154,13 @@ export function SessionEdit({
     return options(pickableFirearms(tables.firearms, stored), firearmLabel, stored);
   }, [tables, opened]);
   const ammoLots = useMemo(
-    () => options(tables.ammo_lots, (row) => String(row.label), opened?.initial.ammoLotId ?? null),
+    () =>
+      options(tables.ammo_lots, (row) => String(row.label), opened?.initial.ammoLotId ?? null).map(
+        (lot) => ({ ...lot, caliber: lotCaliber(tables.ammo_lots.get(lot.id) ?? {}) }),
+      ),
     [tables, opened],
   );
+  const [showAllLots, setShowAllLots] = useState(false);
   // As the phone's Edit Session (#801): a hidden area's field stays for a lot already set.
   const { showAmmoLots } = useMemo(() => readAccountSettings(tables.settings), [tables]);
 
@@ -185,6 +190,7 @@ export function SessionEdit({
   };
   const set = <K extends keyof EditForm>(key: K, value: EditForm[K]) =>
     edit({ ...form, [key]: value });
+  const lots = lotChoices(ammoLots, tables, form.firearmId, form.ammoLotId, showAllLots);
 
   const groups = discipline ? weaponGroupsForDiscipline(disciplineId) : [];
   const classes = discipline ? shooterClassesForDiscipline(disciplineId) : [];
@@ -337,15 +343,22 @@ export function SessionEdit({
               onChange={(v) => set('firearmId', v || null)}
             />
             {(showAmmoLots || opened.initial.ammoLotId !== null) && (
-              <ChoiceField
-                label={t('session.ammoLot')}
-                options={[
-                  { value: NONE, label: t('session.none') },
-                  ...ammoLots.map((lot) => ({ value: lot.id, label: lot.label })),
-                ]}
-                value={form.ammoLotId ?? NONE}
-                onChange={(v) => set('ammoLotId', v || null)}
-              />
+              <>
+                <ChoiceField
+                  label={t('session.ammoLot')}
+                  options={[
+                    { value: NONE, label: t('session.none') },
+                    ...lots.shown.map((lot) => ({ value: lot.id, label: lot.label })),
+                  ]}
+                  value={form.ammoLotId ?? NONE}
+                  onChange={(v) => set('ammoLotId', v || null)}
+                />
+                {lots.otherCount > 0 && (
+                  <button type="button" className="text" onClick={() => setShowAllLots(true)}>
+                    {t('session.ammoLotShowAll', { count: lots.otherCount })}
+                  </button>
+                )}
+              </>
             )}
             {opened.editsRounds && (
               <label className="field">

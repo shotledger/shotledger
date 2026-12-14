@@ -36,6 +36,7 @@ import { currentUserId, loadTables, pushRows, uploadPhoto } from '../api';
 import type { ReauthOutcome } from '../reauth';
 import { SignInAgain } from '../sign-in-again';
 import type { PulledTables } from '../pull';
+import { lotCaliber, lotChoices } from '../fields/ammo-lots';
 import { DateField, TimeField } from '../fields/date-time-fields';
 import { KindPicker, RoundsFiredField, SectionHeading, StartFinalButton } from './kind-fields';
 import { buildEntry, disciplineOptions } from './kinds';
@@ -284,10 +285,12 @@ export function Entry({
   const ammoLots = useMemo(
     () =>
       [...tables.ammo_lots.values()]
-        .map((row) => ({ id: String(row.id), label: String(row.label) }))
+        .map((row) => ({ id: String(row.id), label: String(row.label), caliber: lotCaliber(row) }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     [tables],
   );
+  const [showAllLots, setShowAllLots] = useState(false);
+  const lots = lotChoices(ammoLots, tables, form.firearmId, form.ammoLotId, showAllLots);
   const usage = useMemo(() => locationUsage(tables.sessions), [tables]);
   const suggestions = rankRecentLocations(usage, form.location);
 
@@ -701,20 +704,27 @@ export function Entry({
               </label>
               {/* Hidden with the area, as New Session on the phone (#801). */}
               {profile.showAmmoLots && (
-                <label className="field">
-                  {t('session.ammoLot')}
-                  <select
-                    value={form.ammoLotId ?? ''}
-                    onChange={(event) => set('ammoLotId', event.target.value || null)}
-                  >
-                    <option value="">{t('session.none')}</option>
-                    {ammoLots.map((lot) => (
-                      <option key={lot.id} value={lot.id}>
-                        {lot.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <>
+                  <label className="field">
+                    {t('session.ammoLot')}
+                    <select
+                      value={form.ammoLotId ?? ''}
+                      onChange={(event) => set('ammoLotId', event.target.value || null)}
+                    >
+                      <option value="">{t('session.none')}</option>
+                      {lots.shown.map((lot) => (
+                        <option key={lot.id} value={lot.id}>
+                          {lot.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {lots.otherCount > 0 && (
+                    <button type="button" className="text" onClick={() => setShowAllLots(true)}>
+                      {t('session.ammoLotShowAll', { count: lots.otherCount })}
+                    </button>
+                  )}
+                </>
               )}
               {isSeries && form.programId === null && !isFalt && (
                 <label className="field">

@@ -35,6 +35,7 @@ import { useDateFormat } from '@/features/dates/use-date-format';
 import { formatSessionTotal, type HomeSessionRow } from '@/features/home/home-session-row';
 import { LicenseActivityLine } from '@/features/home/license-activity-line';
 import { useHomeData } from '@/features/home/use-home-data';
+import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
 import { useFeatures } from '@/features/settings/feature-visibility';
 import { disciplineLabel } from '@/features/session/labels';
 import { SessionRow, useSessionResultLine } from '@/features/sessions/session-row';
@@ -52,6 +53,7 @@ export default function HomeScreen() {
   const { overall, lapseIso } = useOverallLicenseActivity(profile);
   const resultLine = useSessionResultLine();
   const [pendingDelete, setPendingDelete] = useState<HomeSessionRow | null>(null);
+  const scrollRef = useTabScrollToTop();
 
   const onNewSession = () => router.push('/session/new');
 
@@ -74,7 +76,7 @@ export default function HomeScreen() {
   );
 
   return (
-    <Screen>
+    <Screen scrollRef={scrollRef}>
       <ScreenTitle>{t('home.title')}</ScreenTitle>
 
       {/* The status opens the License Check, which says what to do about it (#804). */}

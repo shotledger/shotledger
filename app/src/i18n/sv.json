@@ -236,8 +236,13 @@
   "firearms": {
     "title": "Vapen & ammo",
     "incomplete": "Ofullständig",
-    "incompleteTitle": "Några uppgifter saknas",
-    "incompleteBody": "Det här vapnet saknar {{fields}}. Regelstödet läser vapentyp och dina licenser för att avgöra vilket aktivitetskrav som gäller dig, så att fylla i detta kan ändra vad appen kräver. Vapen som skapats vid en import kommer oftast in så här.",
+    "incompleteTitle": "Saknas: {{fields}}",
+    "incompleteBody": "Licenskontrollen behöver dessa för att avgöra vilket aktivitetskrav som gäller.",
+    "statusSubject": {
+      "license": "Licens",
+      "maintenance": "Underhåll",
+      "activity": "Aktivitet"
+    },
     "missing": {
       "weaponType": "vapentyp",
       "caliber": "kaliber",
@@ -356,7 +361,7 @@
     "kindPlaceholder": "T.ex. rengöring, service",
     "maintenanceStatusGreen": "OK",
     "maintenanceStatusAmber": "Snart dags",
-    "maintenanceStatusRed": "Underhåll behövs",
+    "maintenanceStatusRed": "Dags nu",
     "maintenanceStatusUnknown": "Inget intervall angivet",
     "adjustRoundCount": "Justera antal skott",
     "adjustmentEvent": "Justering av skottantal",
@@ -400,6 +405,7 @@
     "label": "Namn",
     "caliber": "Kaliber",
     "quantity": "Antal",
+    "quantityInvalid": "Ange ett heltal skott eller lämna fältet tomt.",
     "purchasedOn": "Inköpt",
     "isHandload": "Handladdning",
     "brand": "Märke",
@@ -736,6 +742,8 @@
     "event": "Gren",
     "firearm": "Vapen",
     "ammoLot": "Ammunitionsparti",
+    "ammoLotShowAll_one": "Visa alla partier ({{count}} till)",
+    "ammoLotShowAll_other": "Visa alla partier ({{count}} till)",
     "none": "Ingen",
     "decimalScoring": "Decimalräkning",
     "name": "Passets namn",
@@ -1781,6 +1789,8 @@
   "formsA": {
     "details": "Detaljer",
     "optional": "Valfritt",
+    "required": "Måste fyllas i.",
+    "fixFields": "Fyll i eller rätta de markerade fälten först.",
     "ammoDetailsSummary": "Inköpsdatum, märke, kula, hastighet, anteckningar",
     "ammoDetailsSummaryHandload": "Inköpsdatum, recept, kula, hastighet, anteckningar",
     "firearmDetailsSummary": "Serienummer, vapenregister-id, laddsystem, underhåll, anteckningar",

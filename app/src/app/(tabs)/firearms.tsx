@@ -28,6 +28,7 @@ import { ToneLine, type ToneLevel } from '@/features/forms/tone-line';
 import { StatusLine } from '@/components/status-line';
 import { ThemedText } from '@/components/themed-text';
 import { useFeatures } from '@/features/settings/feature-visibility';
+import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
 import { Spacing } from '@/theme/tokens';
 
 type Section = 'firearms' | 'ammo';
@@ -46,6 +47,7 @@ export default function FirearmsScreen() {
   // Ammunition lots hidden (#801): the tab is the firearms list alone.
   const section: Section = features.ammoLots ? chosen : 'firearms';
   const [showArchived, setShowArchived] = useState(false);
+  const scrollRef = useTabScrollToTop();
   const { rows: allFirearmRows } = useFirearmsList();
   // Archived firearms (#799) sit behind a toggle under the active ones.
   const firearmRows = allFirearmRows.filter((row) => !row.isArchived);
@@ -78,10 +80,14 @@ export default function FirearmsScreen() {
                   there is none to fill (#365). */}
               {requiresLicense(row.weaponType) &&
                 !(row.isIncomplete && row.licenseStatus === 'none') && (
-                  <StatusLine status={row.licenseStatus} />
+                  <StatusLine
+                    status={row.licenseStatus}
+                    subject={t('firearms.statusSubject.license')}
+                  />
                 )}
               {features.maintenance && row.maintenanceStatus !== 'unknown' && (
                 <ToneLine
+                  subject={t('firearms.statusSubject.maintenance')}
                   label={t(`firearms.maintenanceStatus${capitalize(row.maintenanceStatus)}`)}
                   level={toneLevel(row.maintenanceStatus)}
                 />
@@ -101,6 +107,7 @@ export default function FirearmsScreen() {
               {features.licenseActivity && row.licenseActivityStatus && (
                 <ToneLine
                   testID={`firearm-barometer-${row.id}`}
+                  subject={t('firearms.statusSubject.activity')}
                   label={t(`compliance.licenseActivity${capitalize(row.licenseActivityStatus)}`)}
                   level={toneLevel(row.licenseActivityStatus)}
                 />
@@ -114,6 +121,7 @@ export default function FirearmsScreen() {
 
   return (
     <Screen
+      scrollRef={scrollRef}
       fab={
         <FAB
           label={section === 'firearms' ? t('firearms.newFirearm') : t('ammo.newLot')}

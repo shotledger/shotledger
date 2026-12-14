@@ -11,6 +11,7 @@ import { StyleSheet, View } from 'react-native';
 import { ScreenTitle } from '@/components/screen-title';
 import { CaliberPicker } from '@/components/caliber-picker';
 import { Card } from '@/components/card';
+import { FieldError } from '@/components/field-error';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { OptionPicker } from '@/components/option-picker';
 import { PrimaryButton } from '@/components/primary-button';
@@ -23,7 +24,7 @@ import { DetailsDisclosure } from '@/features/session-entry/details-disclosure';
 import { db } from '@/db/client';
 import { getAmmoLot, listAmmoLots, mergeAmmoLots, updateAmmoLot } from '@/db/queries/ammo-lots';
 import { getAmmoLotUsage } from '@/db/queries/ammo-usage';
-import { parseMeasure, parseQuantity } from '@/features/ammo/quantity';
+import { isQuantityText, parseMeasure, parseQuantity } from '@/features/ammo/quantity';
 import { roundsLeft } from '@/features/ammo/rounds-left';
 import { RoundsLeftLine } from '@/features/ammo/rounds-left-line';
 import { readTrackedInputs } from '@/features/settings/tracked-inputs';
@@ -66,6 +67,11 @@ export default function AmmoLotDetailScreen() {
   const otherLots = useMemo(() => listAmmoLots(db).filter((other) => other.id !== id), [id]);
   const [merging, setMerging] = useState(false);
   const [mergeTarget, setMergeTarget] = useState<string | null>(null);
+  // Save stays pressable: a press with a field missing says so (#974).
+  const [attempted, setAttempted] = useState(false);
+  const quantityOk = isQuantityText(quantity);
+  const labelMissing = attempted && label.trim().length === 0;
+  const canSave = label.trim().length > 0 && quantityOk;
 
   const derivedPowerFactor = powerFactor(parseMeasure(bulletWeightGr), parseMeasure(velocityMps));
   const derivedEnergy = muzzleEnergyJoules(parseMeasure(bulletWeightGr), parseMeasure(velocityMps));
@@ -80,6 +86,10 @@ export default function AmmoLotDetailScreen() {
 
   function onSave() {
     if (!lot) return;
+    if (!canSave) {
+      setAttempted(true);
+      return;
+    }
     updateAmmoLot(db, lot.id, {
       label: label.trim(),
       caliber,
@@ -134,7 +144,9 @@ export default function AmmoLotDetailScreen() {
           value={label}
           onChangeText={setLabel}
           maxLength={TEXT_LIMITS.ammo_lots.label}
+          invalid={labelMissing}
         />
+        <FieldError message={labelMissing ? t('formsA.required') : null} testID="label-error" />
         <CaliberPicker label={t('ammo.caliber')} value={caliber} onChange={setCaliber} />
         <ThemedText type="smallBold">{t('ammo.quantity')}</ThemedText>
         <TextField
@@ -143,6 +155,13 @@ export default function AmmoLotDetailScreen() {
           value={quantity}
           onChangeText={setQuantity}
           keyboardType="number-pad"
+          inputMode="numeric"
+          invalid={!quantityOk}
+          testID="ammo-quantity"
+        />
+        <FieldError
+          message={quantityOk ? null : t('ammo.quantityInvalid')}
+          testID="quantity-error"
         />
       </Card>
 
@@ -316,6 +335,10 @@ export default function AmmoLotDetailScreen() {
         </View>
       </DetailsDisclosure>
 
+      <FieldError
+        message={attempted && !canSave ? t('formsA.fixFields') : null}
+        testID="save-ammo-error"
+      />
       <PrimaryButton label={t('ammo.save')} onPress={onSave} testID="save-ammo" />
 
       {otherLots.length > 0 &&

@@ -20,11 +20,13 @@ import { Spacing } from '@/theme/tokens';
 import { PROVIDERS } from '@shotledger/shared/src/integrations/providers/registry';
 import { isProviderEnabled } from '@/features/providers/use-provider-enabled';
 import { useFeatures } from '@/features/settings/feature-visibility';
+import { useTabScrollToTop } from '@/hooks/use-tab-scroll-to-top';
 
 export default function ToolsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const features = useFeatures();
+  const scrollRef = useTabScrollToTop();
   // Re-read on focus, not once per mount: the tab stays mounted while the
   // shooter turns a site on over in Settings, so a plain render-time read
   // showed the site only after an app restart.
@@ -37,7 +39,7 @@ export default function ToolsScreen() {
     }, []),
   );
   return (
-    <Screen>
+    <Screen scrollRef={scrollRef}>
       <ScreenTitle>{t('tools.title')}</ScreenTitle>
 
       {features.timer && (

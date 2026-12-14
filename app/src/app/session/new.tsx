@@ -55,6 +55,7 @@ import {
 } from '@shotledger/shared/src/sync-client/rounds-entry';
 import { enabledRegulationIds } from '@/features/regulations/use-regulations';
 import { listAmmoLots } from '@/db/queries/ammo-lots';
+import { AmmoLotPicker } from '@/features/ammo/ammo-lot-picker';
 import { getDefaultFirearmForGroup, listFirearmGroups } from '@/db/queries/firearm-groups';
 import { listActiveFirearms } from '@/db/queries/firearms';
 import { addSeries } from '@/db/queries/series';
@@ -641,15 +642,12 @@ export default function NewSessionScreen() {
         />
 
         {features.ammoLots && (
-          <OptionPicker
-            label={t('session.ammoLot')}
-            options={toOptions(
-              ammoLots.map((lot) => ({ value: lot.id, label: lot.label })),
-              'ammo',
-            )}
+          <AmmoLotPicker
+            lots={ammoLots}
+            firearm={firearms.find((f) => f.id === firearmId) ?? null}
             value={ammoLotId}
             onChange={setAmmoLotId}
-            emptyLabel={t('session.none')}
+            testIDPrefix="ammo"
           />
         )}
 

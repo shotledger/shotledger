@@ -20,15 +20,24 @@ anteckningar. Tryck på **Detaljer** för att öppna det; ett tomt valfritt fäl
 säger **Valfritt**. **Redigera**, uppe till höger på vapnets sida, öppnar samma
 formulär.
 
+Tillverkare och modell måste fyllas i. Trycker du på **Skapa vapen** eller
+**Spara** när något av dem saknas sparas ingenting: det tomma fältet ramas in
+i rött och säger **Måste fyllas i**. Ett underhållsintervall som inte är ett
+heltal markeras på samma sätt, och **Detaljer** öppnas så att det syns.
+
 I vapenlistan och på vapnets sida är en status ett ord med en färgad prick:
 grön för **Giltig** eller **OK**, gul för **Går snart ut** eller **Snart dags**,
-röd för **Utgången** eller **Underhåll behövs**.
+röd för **Utgången** eller **Dags nu**. I listan säger varje status vad den
+gäller — **Licens**, **Underhåll** eller **Aktivitet** — eftersom en rad kan bära
+alla tre.
 
 ### Ofullständig
 
 Ett vapen visar **Ofullständig** så länge något appen behöver saknas: vapentyp,
 kammare eller licens. Importerade vapen kommer oftast in så, eftersom en import
-sällan bär mer än fabrikat och modell.
+sällan bär mer än fabrikat och modell. Vapnets sida säger överst vad som saknas
+(**Saknas: vapentyp, kaliber**); licenskontrollen behöver det för att avgöra
+vilket aktivitetskrav som gäller dig.
 
 Ett **luftvapen frågas aldrig efter licens**. Ett effektbegränsat luftvapen
 kräver ingen i Sverige, och en 10 m-luftpistol ligger med god marginal under
@@ -52,8 +61,10 @@ ett val mellan att registrera kammaren och att registrera vad du skjuter — och
 båda svaren var till hälften fel.
 
 Att lista en patron begränsar ingenting. När du väljer ammunitionssats till ett
-pass hindrar appen dig inte från att välja en som vapnet inte listar: du kan ha
-goda skäl, och appen känner dem inte.
+pass visar listan först satserna i vapnets patroner, plus satser utan angiven
+kaliber; **Visa alla partier** tar fram resten. Appen hindrar dig inte från att
+välja en som vapnet inte listar: du kan ha goda skäl, och appen känner dem inte.
+En sats som redan står på passet finns alltid kvar i listan.
 
 Till ett vapen samlas:
 
@@ -139,6 +150,10 @@ En ammunitionssats är antingen fabriksammunition eller en handladdning.
 Formuläret börjar med namn, kaliber och antal. Inköpsdatum, reglaget
 Handladdning, märke och partinummer eller receptet, kulan och dess hastighet
 samt anteckningar ligger under **Detaljer**.
+
+Namnet måste fyllas i. Antal är valfritt och öppnar en sifferknappsats; det
+tar ett heltal skott. Allt annat, till exempel `12,5` eller `-5`, markeras i
+rött och partiet sparas inte förrän du rättar eller tömmer fältet.
 
 För en handladdning kan du anteckna kulans fabrikat, modell och vikt, krut och
 laddning, tändhatt, hylsa, patronens totallängd och crimp. Det finns där för

@@ -12,6 +12,15 @@ export function parseQuantity(text: string): number | null {
 }
 
 /**
+ * Whether the Quantity field may be saved as typed: blank (no quantity) or a
+ * whole number `parseQuantity` reads. Anything else (`-5.5abc`, `12.5`) is an
+ * error the form shows, never a quantity silently dropped (#974).
+ */
+export function isQuantityText(text: string): boolean {
+  return text.trim() === '' || parseQuantity(text) !== null;
+}
+
+/**
  * A measured value as typed (bullet weight, velocity, powder charge, COL,
  * crimp), or null for blank, unreadable, or outside what the sync server
  * accepts in a real column (`REAL_MIN`..`REAL_MAX`), so a typo like `1e15`
