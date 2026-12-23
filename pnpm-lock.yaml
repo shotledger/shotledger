@@ -467,8 +467,8 @@ importers:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(@types/better-sqlite3@9.6.0)(better-sqlite3@13.2.0)(expo-sqlite@57.0.3(patch_hash=21836aa8008b4ac1d6f934382c39c49711f79619ff4895a96ecd7cec6b9ec176)(1b12f79fd6e1f9b471c486827b9b2945))(kysely@0.29.6)
       hono:
-        specifier: 4.13.27
-        version: 4.13.27
+        specifier: 5.0.3
+        version: 5.0.3
     devDependencies:
       '@cloudflare/vitest-plugin':
         specifier: 1.13.0
@@ -4991,9 +4991,9 @@ packages:
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
 
-  hono@4.13.27:
-    resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+    engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
     resolution: {integrity: sha512-MvG/clsADq1GPM2KGo2nyfaWVyn9naPiXrqIe4jYjXNZQt238kWyOGrsyc/DmRAQ+Re6yeo6yX/yoNCG5KAEVg==}
@@ -12359,7 +12359,7 @@ snapshots:
     dependencies:
       react-is: 16.13.1
 
-  hono@4.13.27: {}
+  hono@5.0.3: {}
 
   hookified@1.15.1: {}
 
@@ -12667,7 +12667,7 @@ snapshots:
       '@jest/environment': 29.7.0
       '@jest/fake-timers': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 26.6.6
+      '@types/node': 26.6.12
       jest-mock: 29.7.0
       jest-util: 29.7.0
 
