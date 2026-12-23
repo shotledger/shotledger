@@ -330,7 +330,7 @@ describe('scoringStations (spec S1-S7)', () => {
     expect(compareFaltResults(scoringStations(a), scoringStations(b), 'falt')).toBeLessThan(0);
     // The control: count the scratched stations and the result inverts, because
     // b's struck-out 6/6 would carry it to 17 hits against a's 11.
-    expect(compareFaltResults(a as FaltStation[], b as FaltStation[], 'falt')).toBeGreaterThan(0);
+    expect(compareFaltResults(a, b, 'falt')).toBeGreaterThan(0);
   });
 
   it('S7: a scratched station may hold numbers no valid station could', () => {
