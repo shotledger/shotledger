@@ -62,10 +62,10 @@ patchedDependencies:
   # fraction on a device and the locks sample other pixels than in Node.
   react-native-fast-opencv@1.0.1: patches/react-native-fast-opencv@1.0.1.patch
 overrides:
-  qs: 6.17.1
+  qs: 6.17.2
   decode-uri-component: 0.5.1
   uuid: 14.0.3
   esbuild: 0.28.2
   # Parents still ask for older majors, so Renovate cannot reach the fixed versions.
   'minimatch@>=7.0.0 <11.0.8': 11.0.20
-  'glob@>=9.0.0 <14.0.6': 14.0.6
+  'glob@>=9.0.0 <14.0.6': 14.0.9
