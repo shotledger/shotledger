@@ -68,4 +68,4 @@ overrides:
   esbuild: 0.28.2
   # Parents still ask for older majors, so Renovate cannot reach the fixed versions.
   'minimatch@>=7.0.0 <11.0.8': 11.0.20
-  'glob@>=9.0.0 <14.0.6': 14.0.9
+  'glob@>=9.0.0 <14.0.6': 15.0.9
