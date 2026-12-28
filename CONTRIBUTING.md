@@ -29,11 +29,13 @@ folder, and apply to human contributors just as much. Running the app is in
 
 ### Getting started
 
-Requires Node 24, the current LTS (exact version in `.node-version`, which
-`fnm`, `mise`, CI and the cloud-session hook in `.claude/hooks/` read) and
-pnpm 12 (pinned in `package.json`).
+Requires Node at the exact version in `.node-version` (which `fnm`, `mise`,
+`nvm`, CI and the cloud-session hook in `.claude/hooks/` read) and pnpm 12
+(pinned in `package.json`). Node 25 and later no longer bundle Corepack, so
+install it once to get the pinned pnpm:
 
 ```bash
+npm i -g corepack && corepack enable   # once per machine, Node 25+
 pnpm i
 pnpm approve-builds esbuild workerd   # once per machine: native build scripts pnpm blocks by default
 pnpm check                            # every gate CI runs
