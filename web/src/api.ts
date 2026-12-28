@@ -61,7 +61,7 @@ export function hasSession(): boolean {
   return memoryToken !== null;
 }
 
-export type SignInError = 'invalidCredentials' | 'network' | 'unknown';
+export type SignInError = 'invalidCredentials' | 'emailNotVerified' | 'network' | 'unknown';
 
 export async function signIn(email: string, password: string): Promise<SignInError | null> {
   try {
@@ -77,6 +77,7 @@ export async function signIn(email: string, password: string): Promise<SignInErr
 // Mirrors the app's mapping (features/account/use-account.ts).
 function signInError(error: unknown): SignInError {
   if (error instanceof AuthError) {
+    if (error.code === 'EMAIL_NOT_VERIFIED') return 'emailNotVerified';
     if ([400, 401, 403, 422].includes(error.status)) return 'invalidCredentials';
     return error.status >= 500 ? 'network' : 'unknown';
   }

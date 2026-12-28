@@ -1,13 +1,14 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { bearer } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 
 import * as authSchema from '../db/auth-schema';
 import { androidOrigin, signingFingerprints } from '../lib/app-association';
 import { redactingAuthLogger } from '../lib/errors';
+import { verificationEmail } from './verification-email';
 
 /** `expo.scheme` in app/app.json. */
 const APP_ORIGIN = 'shotledger://';
@@ -24,7 +25,12 @@ export class AuthConfigError extends Error {
  * better-auth falls back to its public default and, with no `NODE_ENV` on
  * Workers, only warns.
  */
-function deployedConfig(env: Env): { secret: string; baseURL: string; rpID: string } {
+function deployedConfig(env: Env): {
+  secret: string;
+  baseURL: string;
+  rpID: string;
+  mailer: Mailer;
+} {
   const secret = env.BETTER_AUTH_SECRET ?? '';
   if (secret === DEV_SECRET) throw new AuthConfigError('BETTER_AUTH_SECRET is the dev placeholder');
   if (secret.length < 32) {
@@ -40,8 +46,35 @@ function deployedConfig(env: Env): { secret: string; baseURL: string; rpID: stri
   if (!url || url.protocol !== 'https:' || url.hostname.endsWith('.invalid')) {
     throw new AuthConfigError('BETTER_AUTH_URL is not set to an https origin');
   }
-  return { secret, baseURL: url.origin, rpID: passkeyRpId(env.PASSKEY_RP_ID, url.hostname) };
+  return {
+    secret,
+    baseURL: url.origin,
+    rpID: passkeyRpId(env.PASSKEY_RP_ID, url.hostname),
+    mailer: deployedMailer(env),
+  };
 }
+
+/** Sends the verification email: the `send_email` binding and its sender address. */
+export interface Mailer {
+  binding: SendEmail;
+  from: string;
+}
+
+/**
+ * A deployed env proves an address before its account can sign in, so it
+ * cannot start without a way to send the proof.
+ */
+function deployedMailer(env: Env): Mailer {
+  if (!env.EMAIL) throw new AuthConfigError('the EMAIL send_email binding is missing');
+  const from = (env.EMAIL_FROM ?? '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from) || from.endsWith('.invalid')) {
+    throw new AuthConfigError('EMAIL_FROM is not an email address');
+  }
+  return { binding: env.EMAIL, from };
+}
+
+/** How long a verification link works (better-auth's default, stated). */
+export const VERIFICATION_LINK_TTL_S = 60 * 60;
 
 /**
  * The passkey relying-party id: the host passkeys are bound to. It defaults
@@ -215,13 +248,17 @@ export interface Auth {
 
 export function createAuth(env: Env): Auth {
   const deployed = env.ENVIRONMENT !== 'development';
-  const { secret, baseURL, rpID } = deployed
+  const { secret, baseURL, rpID, mailer } = deployed
     ? deployedConfig(env)
     : {
         secret: env.BETTER_AUTH_SECRET || DEV_SECRET,
         baseURL: env.BETTER_AUTH_URL || undefined,
         rpID: undefined,
+        mailer: null,
       };
+  // Deployed, an account signs in only once its email is confirmed; locally
+  // there is no mail to send, so sign-up signs in at once.
+  const verifyEmail = mailer !== null;
   const allowedSignups = signupAllowlist(env.SIGNUP_ALLOWED_EMAILS, deployed);
   // The web origin, and the Android app signed with each listed key (#681).
   const passkeyOrigins =
@@ -235,7 +272,48 @@ export function createAuth(env: Env): Auth {
     secret,
     baseURL,
     trustedOrigins: [...new Set([APP_ORIGIN, ...list(env.BETTER_AUTH_TRUSTED_ORIGINS)])],
-    emailAndPassword: { enabled: true },
+    emailAndPassword: { enabled: true, requireEmailVerification: verifyEmail },
+    ...(mailer && {
+      emailVerification: {
+        sendOnSignUp: true,
+        // A sign-in that is refused for an unconfirmed address sends a new link.
+        sendOnSignIn: true,
+        expiresIn: VERIFICATION_LINK_TTL_S,
+        sendVerificationEmail: async ({ user, url }: { user: { email: string }; url: string }) => {
+          await mailer.binding.send({
+            from: mailer.from,
+            to: user.email,
+            ...verificationEmail(url),
+          });
+        },
+      },
+    }),
+    // Email sign-up is checked here, before better-auth: once verification
+    // is on, it answers a sign-up that a `user.create` hook refuses with the
+    // same success as a new one (anti-enumeration), so a stranger would wait
+    // for an email that never comes. The hook below still covers every other
+    // route that creates a user.
+    //
+    // A second sign-up for an address that is still waiting on its link is
+    // refused, so whoever signed up first cannot be silently overtaken, and
+    // the owner learns that a sign-up is pending (`purgeUnverifiedUsers`
+    // frees the address after a day).
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== '/sign-up/email') return;
+        const email = (ctx.body as { email?: unknown } | undefined)?.email;
+        if (typeof email !== 'string') return;
+        checkSignupAllowed(allowedSignups, email);
+        if (!verifyEmail) return;
+        const found = await ctx.context.internalAdapter.findUserByEmail(email.trim().toLowerCase());
+        if (found && !found.user.emailVerified) {
+          throw new APIError('CONFLICT', {
+            message: 'A sign-up for this address is waiting for its email to be confirmed',
+            code: 'SIGNUP_PENDING_VERIFICATION',
+          });
+        }
+      }),
+    },
     // Per-isolate memory would not limit anything on Workers, so the
     // counters live in D1 (`rate_limit`, purged by the cron in index.ts),
     // one row per IP and path. Only real endpoints are counted, so a client

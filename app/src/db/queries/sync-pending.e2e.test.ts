@@ -47,7 +47,7 @@ describe.skipIf(!BASE_URL)('E2E the phone store against a running Worker', () =>
     const api = createAccountApi({ fetchImpl: fetch, baseUrl: BASE_URL!, getToken: () => null });
     // Synthetic address on a reserved TLD, never a real inbox.
     const email = `fk-e2e-${randomUUID()}@example.invalid`;
-    const tokenA = (await api.signUp(email, 'correct horse battery staple', 'E2E')).token;
+    const tokenA = (await api.signUp(email, 'correct horse battery staple', 'E2E'))!.token;
     const tokenB = (await api.signIn(email, 'correct horse battery staple')).token;
 
     // Device A: more sessions than one pull page, each with a series. The

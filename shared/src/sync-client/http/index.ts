@@ -125,12 +125,25 @@ export interface PasskeyCeremony {
 const PASSKEY_CHALLENGE_HEADER = 'x-passkey-challenge';
 
 export class AuthError extends Error {
+  /** better-auth's error code from the JSON body (`EMAIL_NOT_VERIFIED`), when it sent one. */
+  readonly code: string | null;
+
   constructor(
     readonly status: number,
     message: string,
   ) {
     super(message);
     this.name = 'AuthError';
+    this.code = errorCodeOf(message);
+  }
+}
+
+function errorCodeOf(body: string): string | null {
+  try {
+    const code = (JSON.parse(body) as { code?: unknown } | null)?.code;
+    return typeof code === 'string' ? code : null;
+  } catch {
+    return null;
   }
 }
 
@@ -188,12 +201,23 @@ function sessionFrom(response: Response, json: unknown): AccountSession {
 
 export function createAccountApi(config: HttpClientConfig) {
   return {
-    async signUp(email: string, password: string, name: string): Promise<AccountSession> {
+    /**
+     * The new account's session, or null when the server asks for the email
+     * to be confirmed first (a deployed server: the account signs in once its
+     * owner has opened the link it emailed).
+     */
+    async signUp(email: string, password: string, name: string): Promise<AccountSession | null> {
       const { response, json } = await authRequest(config, '/sign-up/email', {
         email,
         password,
         name,
       });
+      if (
+        !response.headers.get('set-auth-token') &&
+        (json as { token?: unknown })?.token === null
+      ) {
+        return null;
+      }
       return sessionFrom(response, json);
     },
 

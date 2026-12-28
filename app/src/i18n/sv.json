@@ -1317,6 +1317,7 @@
     "signedInAs": "Inloggad som",
     "emailPlaceholder": "E-post",
     "passwordPlaceholder": "Lösenord",
+    "verifyEmailSent": "Kolla din e-post. Vi har skickat en länk till {{email}}. Öppna den och logga sedan in här.",
     "syncTitle": "Synk",
     "syncNow": "Synka nu",
     "neverSynced": "aldrig",
@@ -1374,6 +1375,9 @@
       "invalidCredentials": "Fel e-post eller lösenord.",
       "emailInUse": "E-postadressen är redan registrerad, eller så är lösenordet för svagt.",
       "weakPassword": "Välj ett längre lösenord.",
+      "emailNotVerified": "Bekräfta din e-post först. Vi har skickat en ny länk.",
+      "signUpPending": "En registrering för den här e-postadressen väntar på bekräftelse. Öppna länken vi skickade, eller logga in för att få en ny.",
+      "signUpClosed": "Den här servern tar inte emot nya konton.",
       "network": "Ingen kontakt med servern.",
       "unknown": "Något gick fel. Försök igen."
     },

@@ -21,7 +21,7 @@ the PR that adds it, and a rejection worth remembering goes here.
 | Sync API                 | Cloudflare Workers (Hono), TypeScript shared with the app                                                                                                             |
 | Cloud DB                 | Cloudflare D1                                                                                                                                                         |
 | Photos                   | Cloudflare R2 ($0 egress)                                                                                                                                             |
-| Auth (sync only)         | `better-auth` on Workers/D1; opt-in email+password (bearer plugin) and passkeys; no social provider                                                                   |
+| Auth (sync only)         | `better-auth` on Workers/D1; opt-in email+password (bearer plugin, email confirmed by link) and passkeys; no social provider                                          |
 | Web app                  | Vite + React, served same-origin by the Worker                                                                                                                        |
 | JS updates               | EAS Update (`expo-updates`), `appVersion` runtime, a channel per distributable build profile                                                                          |
 | Crash reporting          | None yet; Sentry is the candidate, weighed against a privacy-sensitive audience                                                                                       |
@@ -360,6 +360,15 @@ frame-processor preview).
   account, and later routes would not be covered); Cloudflare Access in front
   of the Worker (it blocks the phone's sync calls, and a bypass for them
   reopens the API).
+- **Email confirmation**: a deployed env requires it before an account can
+  sign in, sent with Cloudflare Email Sending (the Worker's `send_email`
+  binding, no new dependency) from better-auth's `emailVerification`. A
+  sign-up for an address still waiting on its link is refused, so a stranger
+  who signs up first cannot be silently overtaken, and unconfirmed accounts
+  are deleted after a day. Locally there is no mail, so sign-up signs in at
+  once. Rejected: a third-party mail API (another account and key for one
+  email); the allowlist alone (anyone who knows a listed address could claim
+  it first).
 - **Tests** use `@testing-library/react-native` 14 on `test-renderer`. Rejected:
   `react-test-renderer` (deprecated under React 19).
 - **E2E** runs Maestro on an emulator in CI on pushes to `main` that touch the

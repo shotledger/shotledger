@@ -120,7 +120,7 @@ beforeEach(async () => {
   accountSeq += 1;
   // Synthetic address on a reserved TLD — never a real inbox.
   const email = `web-photo-${accountSeq}@example.invalid`;
-  tokenB = (await client(() => null).account.signUp(email, PASSWORD, 'Test Shooter')).token;
+  tokenB = (await client(() => null).account.signUp(email, PASSWORD, 'Test Shooter'))!.token;
   deviceB = client(() => tokenB);
   const webToken = (await client(() => null).account.signIn(email, PASSWORD)).token;
   web = client(() => webToken);

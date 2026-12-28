@@ -49,7 +49,7 @@ function client(remember: boolean) {
       return token!;
     },
     async signUp(email: string) {
-      token = (await account.signUp(email, PASSWORD, 'Test User')).token;
+      token = (await account.signUp(email, PASSWORD, 'Test User'))!.token;
     },
     async signIn(email: string) {
       token = (await account.signIn(email, PASSWORD, remember ? {} : { remember: false })).token;

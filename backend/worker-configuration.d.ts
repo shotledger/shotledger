@@ -24,6 +24,11 @@ declare namespace Cloudflare {
     // anyone. Required in a deployed env (a `wrangler secret`, so the
     // addresses stay out of the repo); unset locally means anyone.
     SIGNUP_ALLOWED_EMAILS?: string;
+    // Deployed envs only: Cloudflare Email Sending, for the verification email,
+    // and the address it is sent from (on a sending domain onboarded in the
+    // account).
+    EMAIL?: SendEmail;
+    EMAIL_FROM?: string;
   }
 }
 interface Env extends Cloudflare.Env {}

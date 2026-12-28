@@ -1,6 +1,6 @@
 # Integritetspolicy
 
-Gäller från: 3 december 2026.
+Gäller från: 29 december 2026.
 
 Policyn gäller ShotLedger-appen för Android och iOS, den valfria synktjänsten på
 `web.shotledger.app` och webbappen som körs därifrån. En kortare genomgång,
@@ -67,6 +67,10 @@ Om du skapar ett konto lagrar synktjänsten:
   se och logga ut dina enheter.
 - **Skydd mot missbruk:** IP-adressen vid inloggningsförsök, i högst 15
   minuter, för att begränsa lösenordsgissning.
+- **Bekräftelse av e-post:** ett mejl med en länk för att bekräfta din adress,
+  som skickas när du skapar kontot och igen om du loggar in innan du har
+  bekräftat den. Det skickas via Cloudflares e-posttjänst. Ett konto vars adress
+  inte bekräftas inom ett dygn tas bort.
 
 Webbappen visar och ändrar samma uppgifter. Den håller din inloggning bara i
 webbläsarfliken, använder inga kakor och laddar ingenting från tredje part.

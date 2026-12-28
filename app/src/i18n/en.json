@@ -1317,6 +1317,7 @@
     "signedInAs": "Signed In As",
     "emailPlaceholder": "Email",
     "passwordPlaceholder": "Password",
+    "verifyEmailSent": "Check your email. We sent a link to {{email}}. Open it, then sign in here.",
     "syncTitle": "Sync",
     "syncNow": "Sync Now",
     "neverSynced": "never",
@@ -1374,6 +1375,9 @@
       "invalidCredentials": "Wrong email or password.",
       "emailInUse": "That email is already registered, or the password is too weak.",
       "weakPassword": "Choose a longer password.",
+      "emailNotVerified": "Confirm your email first. We've sent you a new link.",
+      "signUpPending": "A sign-up for this email is waiting to be confirmed. Open the link we sent, or sign in to get a new one.",
+      "signUpClosed": "This server isn't open for new accounts.",
       "network": "No connection to the server.",
       "unknown": "Something went wrong. Try again."
     },

@@ -266,7 +266,7 @@ beforeEach(async () => {
     'Test Shooter',
   );
   // Both devices share one account, which is the whole point of sync.
-  deviceA.setToken(session.token);
+  deviceA.setToken(session!.token);
   const second = await accountApi(() => null).signIn(accountEmail, 'correct horse battery staple');
   deviceB.setToken(second.token);
 });
@@ -380,7 +380,7 @@ describe('I6 accounts are isolated', () => {
       'correct horse battery staple',
       'Stranger',
     );
-    stranger.setToken(strangerSession.token);
+    stranger.setToken(strangerSession!.token);
 
     const result = await stranger.sync();
     expect(result.pulled).toBe(0);
