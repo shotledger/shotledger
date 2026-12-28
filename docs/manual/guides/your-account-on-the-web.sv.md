@@ -19,6 +19,14 @@ fliken, utan någon kaka. Servern avslutar den 12 timmar efter att du loggade
 in, eller direkt när du använder **Logga ut**; en flik som fortfarande är öppen
 då ber dig logga in igen.
 
+Kontot skapar du i appen, under **Inställningar → Konto & synk →
+Skapa konto**. Servern mejlar dig sedan en länk: öppna den för att bekräfta
+adressen och logga sedan in. Tills du har gjort det säger inloggningen, i
+appen eller här, att du först ska bekräfta din e-post, och skickar en ny länk.
+Länken fungerar i en timme. En ny registrering för samma adress nekas medan en
+tidigare väntar på sin länk, och ett konto vars e-post inte bekräftas inom ett
+dygn tas bort, så att adressen kan användas igen.
+
 ## Pass
 
 **Pass** i menyn listar alla synkade pass, det senaste först, med datum, gren

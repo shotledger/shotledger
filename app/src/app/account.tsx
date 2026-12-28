@@ -39,8 +39,12 @@ export default function AccountScreen() {
   const [password, setPassword] = useState('');
 
   function onSubmit() {
-    if (mode === 'signUp') void account.signUp(email, password);
-    else void account.signIn(email, password);
+    if (mode === 'signUp') {
+      // The account exists but signs in only once its email is confirmed.
+      void account.signUp(email, password).then((next) => {
+        if (next === 'verifyEmail') setMode('signIn');
+      });
+    } else void account.signIn(email, password);
   }
 
   function onPasskeySignIn() {
@@ -223,6 +227,11 @@ export default function AccountScreen() {
             disabled={account.loading}
             testID="account-submit"
           />
+          {account.verifyEmailSentTo && !account.error && (
+            <ThemedText type="small" themeColor="textSecondary" testID="account-verify-email">
+              {t('account.verifyEmailSent', { email: account.verifyEmailSentTo })}
+            </ThemedText>
+          )}
           {account.error && (
             <ThemedText type="small" themeColor="textSecondary" testID="account-error">
               {t(`account.error.${account.error}`)}

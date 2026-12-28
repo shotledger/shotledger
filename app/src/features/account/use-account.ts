@@ -2,13 +2,13 @@
 // password, or a passkey (#681): the backend's better-auth config enables
 // emailAndPassword, passkey and the bearer plugin and configures no social
 // provider, so there is no Google/Apple button to render that could work.
-import { AuthError } from '@shotledger/shared';
 import { useCallback, useEffect, useState } from 'react';
 
 import { db } from '@/db/client';
 import { resetSyncState } from '@/db/queries/sync-store';
 import { getPasskey } from '@/platform/passkey';
 import { clearSessionToken, setSessionToken } from '@/platform/secure-store';
+import { errorKeyFor, type AccountErrorKey } from '@/features/account/account-error';
 import { passkeyErrorKey, type PasskeyErrorKey } from '@/features/account/passkey-error';
 import { getAccountApi, loadSessionTokenCache, setSessionTokenCache } from '@/features/sync/client';
 import {
@@ -17,15 +17,17 @@ import {
   resetSyncController,
 } from '@/features/sync/sync-controller';
 
-export type AccountErrorKey =
-  'invalidCredentials' | 'emailInUse' | 'weakPassword' | 'network' | 'unknown';
+export type { AccountErrorKey };
 
 export interface AccountState {
   loading: boolean;
   signedIn: boolean;
   email: string | null;
   error: AccountErrorKey | null;
-  signUp: (email: string, password: string) => Promise<void>;
+  /** Set after a sign-up the server wants confirmed: the address its link went to. */
+  verifyEmailSentTo: string | null;
+  /** Resolves to `verifyEmail` when the account must confirm its email before signing in. */
+  signUp: (email: string, password: string) => Promise<'verifyEmail' | null>;
   signIn: (email: string, password: string) => Promise<void>;
   /** Resolves to why it failed, or null once signed in. A dismissed prompt is `cancelled`. */
   signInWithPasskey: () => Promise<PasskeyErrorKey | null>;
@@ -33,27 +35,12 @@ export interface AccountState {
   deleteAccount: () => Promise<boolean>;
 }
 
-/** better-auth answers 401/422 with a JSON body; the status is the reliable part. */
-function errorKeyFor(error: unknown, intent: 'signIn' | 'signUp'): AccountErrorKey {
-  if (error instanceof AuthError) {
-    if (error.status === 401 || error.status === 403) return 'invalidCredentials';
-    if (error.status === 422 || error.status === 400) {
-      return intent === 'signUp' ? 'emailInUse' : 'invalidCredentials';
-    }
-    if (error.status >= 500) return 'network';
-    return 'unknown';
-  }
-  // No AuthError means no HTTP status came back at all — the request never
-  // reached the server. See classifySyncError for why `instanceof TypeError`
-  // is not a reliable test for that on React Native.
-  return 'network';
-}
-
 export function useAccount(): AccountState {
   const [loading, setLoading] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const [error, setError] = useState<AccountErrorKey | null>(null);
+  const [verifyEmailSentTo, setVerifyEmailSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     let canceled = false;
@@ -93,14 +80,21 @@ export function useAccount(): AccountState {
   }, []);
 
   const signUp = useCallback(
-    async (address: string, password: string) => {
+    async (address: string, password: string): Promise<'verifyEmail' | null> => {
       setLoading(true);
       setError(null);
+      setVerifyEmailSentTo(null);
       try {
         const session = await getAccountApi().signUp(address.trim(), password, address.trim());
+        if (session === null) {
+          setVerifyEmailSentTo(address.trim());
+          return 'verifyEmail';
+        }
         await finishSignIn(session.token, session.email);
+        return null;
       } catch (err) {
         setError(errorKeyFor(err, 'signUp'));
+        return null;
       } finally {
         setLoading(false);
       }
@@ -112,6 +106,7 @@ export function useAccount(): AccountState {
     async (address: string, password: string) => {
       setLoading(true);
       setError(null);
+      setVerifyEmailSentTo(null);
       try {
         const session = await getAccountApi().signIn(address.trim(), password);
         await finishSignIn(session.token, session.email);
@@ -184,6 +179,7 @@ export function useAccount(): AccountState {
     signedIn,
     email,
     error,
+    verifyEmailSentTo,
     signUp,
     signIn,
     signInWithPasskey,

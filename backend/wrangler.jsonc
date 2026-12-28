@@ -72,6 +72,7 @@
         "ENVIRONMENT": "staging",
         "BETTER_AUTH_URL": "https://web-staging.shotledger.app",
         "BETTER_AUTH_TRUSTED_ORIGINS": "shotledger://",
+        "EMAIL_FROM": "no-reply@shotledger.app",
         // Passkeys bind to BETTER_AUTH_URL's host, by decision (#887): leave
         // this unset. It would bind them to a parent domain instead, which
         // must then serve the app's .well-known files.
@@ -84,8 +85,13 @@
         // "ANDROID_SIGNING_CERT_SHA256": "<AA:BB:…>,<CC:DD:…>",
         // "APPLE_TEAM_ID": "<10-character Team ID>",
       },
+      // Cloudflare Email Sending, for the verification email a new account
+      // must open before it can sign in. Its sender domain (EMAIL_FROM's) is
+      // onboarded under Email Service in the dashboard; on the free Workers
+      // plan it delivers only to addresses verified in the account.
+      "send_email": [{ "name": "EMAIL" }],
       "secrets": {
-        "required": ["BETTER_AUTH_SECRET"],
+        "required": ["BETTER_AUTH_SECRET", "SIGNUP_ALLOWED_EMAILS"],
       },
     },
     "production": {
@@ -114,6 +120,7 @@
         "ENVIRONMENT": "production",
         "BETTER_AUTH_URL": "https://web.shotledger.app",
         "BETTER_AUTH_TRUSTED_ORIGINS": "shotledger://",
+        "EMAIL_FROM": "no-reply@shotledger.app",
         // Passkeys bind to BETTER_AUTH_URL's host, by decision (#887): leave
         // this unset. It would bind them to a parent domain instead, which
         // must then serve the app's .well-known files.
@@ -126,8 +133,13 @@
         // "ANDROID_SIGNING_CERT_SHA256": "<AA:BB:…>,<CC:DD:…>",
         // "APPLE_TEAM_ID": "<10-character Team ID>",
       },
+      // Cloudflare Email Sending, for the verification email a new account
+      // must open before it can sign in. Its sender domain (EMAIL_FROM's) is
+      // onboarded under Email Service in the dashboard; on the free Workers
+      // plan it delivers only to addresses verified in the account.
+      "send_email": [{ "name": "EMAIL" }],
       "secrets": {
-        "required": ["BETTER_AUTH_SECRET"],
+        "required": ["BETTER_AUTH_SECRET", "SIGNUP_ALLOWED_EMAILS"],
       },
     },
   },

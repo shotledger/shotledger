@@ -19,12 +19,17 @@ jest.mock('@/features/sync/use-sync', () => ({
 jest.mock('@/features/sync/use-refused-changes', () => ({
   useRefusedChanges: () => ({ rows: [], failed: [], busy: null, discard: jest.fn() }),
 }));
+const mockAccount: { signedIn: boolean; verifyEmailSentTo: string | null } = {
+  signedIn: true,
+  verifyEmailSentTo: null,
+};
 jest.mock('@/features/account/use-account', () => ({
   useAccount: () => ({
     loading: false,
-    signedIn: true,
-    email: 'shooter@example.invalid',
+    signedIn: mockAccount.signedIn,
+    email: mockAccount.signedIn ? 'shooter@example.invalid' : null,
     error: null,
+    verifyEmailSentTo: mockAccount.verifyEmailSentTo,
     signUp: jest.fn(),
     signIn: jest.fn(),
     signInWithPasskey: jest.fn(),
@@ -119,5 +124,27 @@ describe('the held-changes line', () => {
     expect(screen.getByTestId('sync-held')).toHaveTextContent(
       '1 change(s) waiting on a refused change',
     );
+  });
+});
+
+describe('after a sign-up the server wants confirmed', () => {
+  afterEach(() => {
+    mockAccount.signedIn = true;
+    mockAccount.verifyEmailSentTo = null;
+  });
+
+  it('says where the link went', async () => {
+    mockAccount.signedIn = false;
+    mockAccount.verifyEmailSentTo = 'new@example.invalid';
+    await renderAccount();
+    expect(screen.getByTestId('account-verify-email').props.children).toBe(
+      'Check your email. We sent a link to new@example.invalid. Open it, then sign in here.',
+    );
+  });
+
+  it('says nothing before one', async () => {
+    mockAccount.signedIn = false;
+    await renderAccount();
+    expect(screen.queryByTestId('account-verify-email')).toBeNull();
   });
 });

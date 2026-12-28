@@ -386,7 +386,7 @@ beforeEach(async () => {
   // Synthetic address on a reserved TLD — never a real inbox.
   const email = `contract-${accountSeq}@example.invalid`;
   const session = await accountApi(() => null).signUp(email, 'correct horse battery staple', 'T');
-  deviceA.token = session.token;
+  deviceA.token = session!.token;
   const second = await accountApi(() => null).signIn(email, 'correct horse battery staple');
   deviceB.token = second.token;
 });
@@ -583,13 +583,11 @@ describe('I11 photos end to end through the photo queue', () => {
     await photosA.drain();
 
     const stranger = new Device();
-    stranger.token = (
-      await accountApi(() => null).signUp(
-        `stranger-${accountSeq}@example.invalid`,
-        'correct horse battery staple',
-        'S',
-      )
-    ).token;
+    stranger.token = (await accountApi(() => null).signUp(
+      `stranger-${accountSeq}@example.invalid`,
+      'correct horse battery staple',
+      'S',
+    ))!.token;
     await expect(stranger.photoApi().download('own-ser')).rejects.toMatchObject({ status: 404 });
     expect(await stranger.photoApi().usage()).toMatchObject({ usedBytes: 0 });
   });

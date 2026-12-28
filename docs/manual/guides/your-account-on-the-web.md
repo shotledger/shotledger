@@ -17,6 +17,14 @@ browser and leaves nothing behind: the sign-in lives only in that tab, with no
 cookie. The server ends it 12 hours after you signed in, or at once when you
 use **Sign Out**; a tab still open by then asks you to sign in again.
 
+You create the account in the app, under **Settings → Account & Sync →
+Create Account**. The server then emails you a link: open it to confirm the
+address, then sign in. Until you do, signing in, in the app or here, says to
+confirm your email first and sends a new link. The link works for an hour. A
+sign-up for the same address is refused while an earlier one waits on its
+link, and an account whose email is not confirmed within a day is deleted, so
+the address can be used again.
+
 ## Sessions
 
 **Sessions** in the menu lists every synced session, newest first, with its

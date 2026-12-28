@@ -57,7 +57,9 @@ Worker uses a built-in dev placeholder and then answers only `localhost`,
 deployed env refuses to start (every auth request answers `500`, logged as
 `AuthConfigError`) when `BETTER_AUTH_SECRET` is missing, shorter than 32
 characters or the dev placeholder, or when `BETTER_AUTH_URL` is not an
-`https://` origin or is still the `REPLACE_ME.invalid` placeholder. Try every
+`https://` origin or is still the `REPLACE_ME.invalid` placeholder, when
+`SIGNUP_ALLOWED_EMAILS` is unset, or when the `EMAIL` binding or an
+`EMAIL_FROM` address is missing. Try every
 step on `staging` first; for production, repeat it with `production`.
 
 What the deployed config already does:
@@ -71,6 +73,19 @@ What the deployed config already does:
   better-auth's defaults; paths that are
   not endpoints are not counted. A cron trigger every 15 minutes deletes
   rows whose window has passed.
+- Sign-up is limited to the `SIGNUP_ALLOWED_EMAILS` secret: comma-separated
+  email addresses, compared case-insensitively, or `*` for anyone. Any other
+  address gets `403` and no account is created, whichever route creates it.
+  It is a secret rather than a var so the addresses stay out of the public
+  repo; change it with `wrangler secret put` again, no deploy needed.
+- A new account must confirm its email before it can sign in. Sign-up sends
+  a link from `EMAIL_FROM` (`no-reply@shotledger.app`) through the `EMAIL`
+  `send_email` binding (Cloudflare Email Sending); a sign-in before that is
+  refused with `403 EMAIL_NOT_VERIFIED` and sends a new link. A second
+  sign-up for an address still waiting on its link is refused with `409`, and
+  the cron deletes accounts left unconfirmed for a day. On the free Workers
+  plan Email Sending delivers only to addresses verified in the Cloudflare
+  account; any other recipient needs Workers Paid.
 - `workers_dev` and `preview_urls` are off, so only the custom domain
   serves the env.
 - The web app's responses carry a Content Security Policy and the other
@@ -111,15 +126,27 @@ What the deployed config already does:
       characters (`openssl rand -base64 32`). Each env declares the
       secret in `secrets.required`, so a deploy without it stops. A secret
       put deploys at once, and creates the Worker if it does not exist yet.
+- [ ] **Email Sending, once per account:** in the Cloudflare dashboard,
+      Email Service → onboard `shotledger.app` as a sending domain (it adds
+      the DNS records), and verify each address that will sign up as a
+      destination address (Email Routing → Destination addresses) while on
+      the free Workers plan.
+- [ ] `wrangler secret put SIGNUP_ALLOWED_EMAILS --env staging`, typing
+      the email address(es) allowed to create an account (comma-separated),
+      or `*` to let anyone sign up. It is declared in `secrets.required` too,
+      so a deploy without it stops.
 - [ ] `cd backend && pnpm deploy:staging`. The script builds `web/dist`
       (`pnpm --filter @shotledger/web build`) and then runs
       `wrangler deploy --env staging`, so a stale web build cannot ship. There is
       deliberately no plain `deploy` script: the top level is not
       deployable.
 - [ ] Smoke-test the env: the web app loads at `/` with no CSP errors in
-      the browser console, sign-in works from the web and from a dev build
-      of the app pointed at the env, and the sixth sign-in attempt within
-      60 seconds from one address is refused with `429`.
+      the browser console, a sign-up from the app emails a link and signs
+      in once the link is opened, sign-in works from the web and from a dev build
+      of the app pointed at the env, the sixth sign-in attempt within
+      60 seconds from one address is refused with `429`, and, when
+      `SIGNUP_ALLOWED_EMAILS` lists addresses, a sign-up with any other
+      address is refused with `403` (with `*`, a new address signs up).
 - [ ] Point the app at production: set `expo.extra.apiBaseUrl` in
       `app/app.json` (or `EXPO_PUBLIC_API_BASE_URL` for a one-off build) to
       the production origin. The default is already

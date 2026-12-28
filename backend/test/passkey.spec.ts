@@ -20,9 +20,11 @@ import { ALL_MIGRATIONS } from '../src/db/migrations';
 import { PASSKEY_CHALLENGE_HEADER } from '../src/lib/cookies';
 import worker from '../src/index';
 import { createAccountApi } from '@shotledger/shared';
+import { createOutbox } from './outbox';
 import { softAuthenticator, type SoftAuthenticator } from './soft-authenticator';
 
 const ORIGIN = 'https://localhost';
+const outbox = createOutbox();
 const RP_ID = 'localhost';
 // Synthetic signing certificate (bytes 0x00..0x1f) and the origin Android's
 // Credential Manager writes for an app signed with it.
@@ -37,6 +39,9 @@ const deployedEnv: Env = {
   BETTER_AUTH_SECRET: 'test-only-secret-0123456789abcdefghijklmnopqrstuvwxyz',
   BETTER_AUTH_URL: ORIGIN,
   BETTER_AUTH_TRUSTED_ORIGINS: 'shotledger://',
+  SIGNUP_ALLOWED_EMAILS: '*',
+  EMAIL: outbox.binding,
+  EMAIL_FROM: 'no-reply@example.com',
   ANDROID_SIGNING_CERT_SHA256: SIGNING_FP,
   APPLE_TEAM_ID: 'ABCDE12345',
 };
@@ -72,7 +77,19 @@ async function signUp(email: string): Promise<string> {
   });
   expect(response.status).toBe(200);
   await response.text();
-  return response.headers.get('set-auth-token')!;
+  // A deployed env signs the account in only once its email is confirmed.
+  expect(response.headers.get('set-auth-token')).toBeNull();
+  const verified = await fetchApp(outbox.linkFor(email)!, { ip: freshIp(), redirect: 'manual' });
+  await verified.text();
+  const signedIn = await fetchApp('/api/auth/sign-in/email', {
+    ip: freshIp(),
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password: 'correct horse battery staple' }),
+  });
+  expect(signedIn.status).toBe(200);
+  await signedIn.text();
+  return signedIn.headers.get('set-auth-token')!;
 }
 
 interface Ceremony {

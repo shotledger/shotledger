@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective: 3 December 2026.
+Effective: 29 December 2026.
 
 This policy covers the ShotLedger app for Android and iOS, the optional sync
 service at `web.shotledger.app` and the web app served from it. A shorter,
@@ -67,6 +67,10 @@ If you create an account, the sync service stores:
   devices.
 - **Abuse protection:** the IP address of sign-in attempts, for up to 15
   minutes, to limit password guessing.
+- **Email confirmation:** one email with a link to confirm your address, sent
+  when you create the account and again if you sign in before confirming it.
+  It goes out through Cloudflare's email service. An account whose address is
+  not confirmed within a day is deleted.
 
 The web app shows and edits the same data. It keeps your sign-in in the browser
 tab only, uses no cookies, and loads nothing from third parties.

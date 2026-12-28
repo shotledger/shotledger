@@ -40,7 +40,7 @@ function device() {
       token = (await account.signIn(email, PASSWORD)).token;
     },
     async signUp(email: string) {
-      token = (await account.signUp(email, PASSWORD, 'Test User')).token;
+      token = (await account.signUp(email, PASSWORD, 'Test User'))!.token;
     },
     pull: () =>
       transport.pull({
