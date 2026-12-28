@@ -129,8 +129,9 @@ What the deployed config already does:
 - [ ] Smoke-test the env: the web app loads at `/` with no CSP errors in
       the browser console, sign-in works from the web and from a dev build
       of the app pointed at the env, the sixth sign-in attempt within
-      60 seconds from one address is refused with `429`, and a sign-up with
-      an address not in `SIGNUP_ALLOWED_EMAILS` is refused with `403`.
+      60 seconds from one address is refused with `429`, and, when
+      `SIGNUP_ALLOWED_EMAILS` lists addresses, a sign-up with any other
+      address is refused with `403` (with `*`, a new address signs up).
 - [ ] Point the app at production: set `expo.extra.apiBaseUrl` in
       `app/app.json` (or `EXPO_PUBLIC_API_BASE_URL` for a one-off build) to
       the production origin. The default is already
