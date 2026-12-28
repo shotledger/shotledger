@@ -46,6 +46,10 @@ Sync is opt-in and the app is fully functional without it, so these steps
 are only needed before a build that should offer accounts. `wrangler
 deploy` is forbidden to agents; every command below is the maintainer's.
 
+Run them from the repo root after `pnpm i` (CONTRIBUTING.md, "Getting
+started"; on Node 25 and later, `npm i -g corepack && corepack enable` first,
+because Node no longer bundles Corepack) and `npx wrangler login`.
+
 One Worker serves both the sync API and the web app (ARCHITECTURE.md § Web app):
 `wrangler deploy` uploads `web/dist` as its static assets. There are two
 deployed environments in `backend/wrangler.jsonc`, `staging` and `production`,
