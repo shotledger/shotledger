@@ -21,6 +21,7 @@ const deployedEnv: Env = {
   BETTER_AUTH_SECRET: 'test-only-secret-0123456789abcdefghijklmnopqrstuvwxyz',
   BETTER_AUTH_URL: ORIGIN,
   BETTER_AUTH_TRUSTED_ORIGINS: 'shotledger://',
+  SIGNUP_ALLOWED_EMAILS: '*',
 };
 
 async function fetchApp(target: Env, path: string, init: RequestInit) {
@@ -39,10 +40,10 @@ function signIn(target: Env, ip: string, origin = ORIGIN) {
   });
 }
 
-function signUp(target: Env, email: string, origin: string) {
+function signUp(target: Env, email: string, origin: string, ip = '192.0.2.50') {
   return fetchApp(target, '/api/auth/sign-up/email', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', origin, 'cf-connecting-ip': '192.0.2.50' },
+    headers: { 'content-type': 'application/json', origin, 'cf-connecting-ip': ip },
     body: JSON.stringify({ email, name: 'Test User', password: 'correct horse battery staple' }),
   });
 }
@@ -138,6 +139,49 @@ describe('better-auth origins', () => {
   });
 });
 
+describe('sign-up allowlist', () => {
+  const closedEnv: Env = {
+    ...deployedEnv,
+    SIGNUP_ALLOWED_EMAILS: ' Owner@Example.com , second@example.com ',
+  };
+
+  async function userCount(email: string): Promise<number> {
+    const row = await env.DB.prepare('SELECT count(*) AS n FROM "user" WHERE email = ?')
+      .bind(email)
+      .first<{ n: number }>();
+    return row?.n ?? 0;
+  }
+
+  it('lets a listed address sign up, whatever its case', async () => {
+    expect((await signUp(closedEnv, 'OWNER@example.com', ORIGIN, '192.0.2.61')).status).toBe(200);
+    expect((await signUp(closedEnv, 'second@example.com', ORIGIN, '192.0.2.62')).status).toBe(200);
+  });
+
+  it('refuses any other address and creates no user', async () => {
+    const response = await signUp(closedEnv, 'stranger@example.com', ORIGIN, '192.0.2.63');
+    expect(response.status).toBe(403);
+    expect(await userCount('stranger@example.com')).toBe(0);
+  });
+
+  it('refuses a listed address with extra text around it', async () => {
+    expect((await signUp(closedEnv, 'xowner@example.com', ORIGIN, '192.0.2.64')).status).toBe(403);
+    expect((await signUp(closedEnv, 'owner@example.com.evil', ORIGIN, '192.0.2.65')).status).toBe(
+      403,
+    );
+  });
+
+  it('* lets anyone sign up', async () => {
+    expect((await signUp(deployedEnv, 'anyone@example.com', ORIGIN, '192.0.2.66')).status).toBe(
+      200,
+    );
+  });
+
+  it('local development leaves sign-up open when unset', async () => {
+    expect(env.SIGNUP_ALLOWED_EMAILS).toBeUndefined();
+    expect((await signUp(env, 'local@example.com', ORIGIN, '192.0.2.67')).status).toBe(200);
+  });
+});
+
 describe('a deployed env without its own config', () => {
   it.each([
     ['the dev placeholder secret', { BETTER_AUTH_SECRET: DEV_SECRET }, /dev placeholder/],
@@ -152,6 +196,13 @@ describe('a deployed env without its own config', () => {
       /BETTER_AUTH_URL/,
     ],
     ['a BETTER_AUTH_URL that is not a URL', { BETTER_AUTH_URL: 'localhost' }, /BETTER_AUTH_URL/],
+    ['no SIGNUP_ALLOWED_EMAILS', { SIGNUP_ALLOWED_EMAILS: undefined }, /SIGNUP_ALLOWED_EMAILS/],
+    ['an empty SIGNUP_ALLOWED_EMAILS', { SIGNUP_ALLOWED_EMAILS: ' , ' }, /SIGNUP_ALLOWED_EMAILS/],
+    [
+      'SIGNUP_ALLOWED_EMAILS mixing * with an address',
+      { SIGNUP_ALLOWED_EMAILS: '*,me@example.com' },
+      /SIGNUP_ALLOWED_EMAILS/,
+    ],
   ])('refuses to start with %s', (_label, override, message) => {
     expect(() => createAuth({ ...deployedEnv, ...override })).toThrow(AuthConfigError);
     expect(() => createAuth({ ...deployedEnv, ...override })).toThrow(message);

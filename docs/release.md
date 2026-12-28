@@ -57,7 +57,8 @@ Worker uses a built-in dev placeholder and then answers only `localhost`,
 deployed env refuses to start (every auth request answers `500`, logged as
 `AuthConfigError`) when `BETTER_AUTH_SECRET` is missing, shorter than 32
 characters or the dev placeholder, or when `BETTER_AUTH_URL` is not an
-`https://` origin or is still the `REPLACE_ME.invalid` placeholder. Try every
+`https://` origin or is still the `REPLACE_ME.invalid` placeholder, or when
+`SIGNUP_ALLOWED_EMAILS` is unset. Try every
 step on `staging` first; for production, repeat it with `production`.
 
 What the deployed config already does:
@@ -71,6 +72,11 @@ What the deployed config already does:
   better-auth's defaults; paths that are
   not endpoints are not counted. A cron trigger every 15 minutes deletes
   rows whose window has passed.
+- Sign-up is limited to the `SIGNUP_ALLOWED_EMAILS` secret: comma-separated
+  email addresses, compared case-insensitively, or `*` for anyone. Any other
+  address gets `403` and no account is created, whichever route creates it.
+  It is a secret rather than a var so the addresses stay out of the public
+  repo; change it with `wrangler secret put` again, no deploy needed.
 - `workers_dev` and `preview_urls` are off, so only the custom domain
   serves the env.
 - The web app's responses carry a Content Security Policy and the other
@@ -111,6 +117,10 @@ What the deployed config already does:
       characters (`openssl rand -base64 32`). Each env declares the
       secret in `secrets.required`, so a deploy without it stops. A secret
       put deploys at once, and creates the Worker if it does not exist yet.
+- [ ] `wrangler secret put SIGNUP_ALLOWED_EMAILS --env staging`, typing
+      the email address(es) allowed to create an account (comma-separated),
+      or `*` to let anyone sign up. It is declared in `secrets.required` too,
+      so a deploy without it stops.
 - [ ] `cd backend && pnpm deploy:staging`. The script builds `web/dist`
       (`pnpm --filter @shotledger/web build`) and then runs
       `wrangler deploy --env staging`, so a stale web build cannot ship. There is
@@ -118,8 +128,9 @@ What the deployed config already does:
       deployable.
 - [ ] Smoke-test the env: the web app loads at `/` with no CSP errors in
       the browser console, sign-in works from the web and from a dev build
-      of the app pointed at the env, and the sixth sign-in attempt within
-      60 seconds from one address is refused with `429`.
+      of the app pointed at the env, the sixth sign-in attempt within
+      60 seconds from one address is refused with `429`, and a sign-up with
+      an address not in `SIGNUP_ALLOWED_EMAILS` is refused with `403`.
 - [ ] Point the app at production: set `expo.extra.apiBaseUrl` in
       `app/app.json` (or `EXPO_PUBLIC_API_BASE_URL` for a one-off build) to
       the production origin. The default is already

@@ -20,6 +20,10 @@ declare namespace Cloudflare {
     // Apple Team ID, for passkeys in the phone app (src/lib/app-association.ts).
     ANDROID_SIGNING_CERT_SHA256?: string;
     APPLE_TEAM_ID?: string;
+    // Who may create an account: comma-separated email addresses, or `*` for
+    // anyone. Required in a deployed env (a `wrangler secret`, so the
+    // addresses stay out of the repo); unset locally means anyone.
+    SIGNUP_ALLOWED_EMAILS?: string;
   }
 }
 interface Env extends Cloudflare.Env {}

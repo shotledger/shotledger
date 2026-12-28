@@ -352,6 +352,14 @@ frame-processor preview).
   (behind `app/src/platform/passkey.ts`). Rejected: better-auth's
   `passkeyClient` on the web (pulls in a second HTTP client); a hand-rolled
   WebAuthn verifier; a hand-written Expo module.
+- **Who may sign up** is the `SIGNUP_ALLOWED_EMAILS` Worker secret: listed
+  email addresses, or `*` for anyone. A better-auth `user.create` hook checks
+  it, so it covers every way an account can be created. A deployed env
+  refuses to start without it, so a missed step closes sign-up. Rejected:
+  `emailAndPassword.disableSignUp` (the owner could not create their own
+  account, and later routes would not be covered); Cloudflare Access in front
+  of the Worker (it blocks the phone's sync calls, and a bypass for them
+  reopens the API).
 - **Tests** use `@testing-library/react-native` 14 on `test-renderer`. Rejected:
   `react-test-renderer` (deprecated under React 19).
 - **E2E** runs Maestro on an emulator in CI on pushes to `main` that touch the

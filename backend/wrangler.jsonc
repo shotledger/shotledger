@@ -85,7 +85,7 @@
         // "APPLE_TEAM_ID": "<10-character Team ID>",
       },
       "secrets": {
-        "required": ["BETTER_AUTH_SECRET"],
+        "required": ["BETTER_AUTH_SECRET", "SIGNUP_ALLOWED_EMAILS"],
       },
     },
     "production": {
@@ -127,7 +127,7 @@
         // "APPLE_TEAM_ID": "<10-character Team ID>",
       },
       "secrets": {
-        "required": ["BETTER_AUTH_SECRET"],
+        "required": ["BETTER_AUTH_SECRET", "SIGNUP_ALLOWED_EMAILS"],
       },
     },
   },

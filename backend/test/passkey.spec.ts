@@ -37,6 +37,7 @@ const deployedEnv: Env = {
   BETTER_AUTH_SECRET: 'test-only-secret-0123456789abcdefghijklmnopqrstuvwxyz',
   BETTER_AUTH_URL: ORIGIN,
   BETTER_AUTH_TRUSTED_ORIGINS: 'shotledger://',
+  SIGNUP_ALLOWED_EMAILS: '*',
   ANDROID_SIGNING_CERT_SHA256: SIGNING_FP,
   APPLE_TEAM_ID: 'ABCDE12345',
 };

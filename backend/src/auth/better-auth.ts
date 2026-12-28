@@ -1,6 +1,7 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
+import { APIError } from 'better-auth/api';
 import { bearer } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 
@@ -58,6 +59,39 @@ export function passkeyRpId(configured: string | undefined, host: string): strin
     throw new AuthConfigError(`PASSKEY_RP_ID ${rpID} is not ${host} or a parent domain of it`);
   }
   return rpID;
+}
+
+/** `SIGNUP_ALLOWED_EMAILS` value that lets anyone sign up. */
+export const SIGNUP_OPEN = '*';
+
+/**
+ * Who may create an account: `null` is anyone, otherwise the listed email
+ * addresses, compared case-insensitively. A deployed env must say which,
+ * so a forgotten setting closes sign-up rather than opening it; locally an
+ * unset value leaves it open for development and tests.
+ */
+export function signupAllowlist(
+  configured: string | undefined,
+  deployed: boolean,
+): Set<string> | null {
+  const entries = list(configured).map((entry) => entry.toLowerCase());
+  if (entries.length === 0) {
+    if (deployed) throw new AuthConfigError('SIGNUP_ALLOWED_EMAILS is not set');
+    return null;
+  }
+  if (entries.includes(SIGNUP_OPEN)) {
+    if (entries.length > 1) {
+      throw new AuthConfigError(`SIGNUP_ALLOWED_EMAILS mixes ${SIGNUP_OPEN} with addresses`);
+    }
+    return null;
+  }
+  return new Set(entries);
+}
+
+/** Refuses to create a user whose email is not on the list, whatever route creates it. */
+export function checkSignupAllowed(allowed: Set<string> | null, email: string): void {
+  if (allowed === null || allowed.has(email.trim().toLowerCase())) return;
+  throw new APIError('FORBIDDEN', { message: 'Sign-up is closed', code: 'SIGNUP_CLOSED' });
 }
 
 const AUTH_BASE_PATH = '/api/auth';
@@ -188,6 +222,7 @@ export function createAuth(env: Env): Auth {
         baseURL: env.BETTER_AUTH_URL || undefined,
         rpID: undefined,
       };
+  const allowedSignups = signupAllowlist(env.SIGNUP_ALLOWED_EMAILS, deployed);
   // The web origin, and the Android app signed with each listed key (#681).
   const passkeyOrigins =
     deployed && baseURL
@@ -235,6 +270,14 @@ export function createAuth(env: Env): Auth {
     onAPIError: { throw: true },
     plugins: [bearer(), passkey({ rpName: 'ShotLedger', rpID, origin: passkeyOrigins })],
     databaseHooks: {
+      user: {
+        create: {
+          before: (user) => {
+            checkSignupAllowed(allowedSignups, user.email);
+            return Promise.resolve(undefined);
+          },
+        },
+      },
       session: {
         create: { before: (session, ctx) => Promise.resolve(webSessionExpiry(session, ctx)) },
         // get-session renews a session by moving its expiry; a web one keeps it.
