@@ -264,6 +264,11 @@ module and screen needs a web stub. Do not add a browser outbox to the web app;
 if offline web writes are ever wanted, that is the case for the Expo-web route
 and a new decision.
 
+Also rejected: Cloudflare Pages (with Functions) for the web app. It would be
+a second deploy beside the Worker, or the same Worker code under another
+product, and Cloudflare is folding Pages into Workers; what it adds (branch
+preview URLs, custom domains outside a Cloudflare zone) is not wanted here.
+
 ### Web preview (development only)
 
 The Expo app still runs in a browser for the agentic preview loop, with the real
