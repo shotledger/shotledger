@@ -160,6 +160,10 @@ Namnet måste fyllas i. Antal är valfritt och öppnar en sifferknappsats; det
 tar ett heltal skott. Allt annat, till exempel `12,5` eller `-5`, markeras i
 rött och partiet sparas inte förrän du rättar eller tömmer fältet.
 
+Mätvärdena under **Detaljer** (vikt, hastighet, laddning, längd och crimp)
+tar både decimalkomma och decimalpunkt. Text som inte är ett tal markeras på
+samma sätt.
+
 För en handladdning kan du anteckna kulans fabrikat, modell och vikt, krut och
 laddning, tändhatt, hylsa, patronens totallängd och crimp. Det finns där för
 att en laddning som sköt bra ska gå att göra om, och en som inte gjorde det ska

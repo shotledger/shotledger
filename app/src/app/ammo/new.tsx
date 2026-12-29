@@ -19,7 +19,13 @@ import { Toggle } from '@/components/toggle';
 import { DetailsDisclosure } from '@/features/session-entry/details-disclosure';
 import { db } from '@/db/client';
 import { createAmmoLot } from '@/db/queries/ammo-lots';
-import { isQuantityText, parseMeasure, parseQuantity } from '@/features/ammo/quantity';
+import { MeasureField } from '@/features/ammo/measure-field';
+import {
+  isMeasureText,
+  isQuantityText,
+  parseMeasure,
+  parseQuantity,
+} from '@/features/ammo/quantity';
 import { readTrackedInputs } from '@/features/settings/tracked-inputs';
 import { Spacing } from '@/theme/tokens';
 
@@ -56,7 +62,13 @@ export default function NewAmmoLotScreen() {
   const [attempted, setAttempted] = useState(false);
   const quantityOk = isQuantityText(quantity);
   const labelMissing = attempted && label.trim().length === 0;
-  const canCreate = label.trim().length > 0 && quantityOk;
+  // Recipe values count only while the lot is a handload: factory lots drop them.
+  const measuresOk = [
+    bulletWeightGr,
+    velocityMps,
+    ...(isHandload ? [powderChargeGr, colMm, crimpMm] : []),
+  ].every(isMeasureText);
+  const canCreate = label.trim().length > 0 && quantityOk && measuresOk;
   const derivedPowerFactor = powerFactor(parseMeasure(bulletWeightGr), parseMeasure(velocityMps));
   const derivedEnergy = muzzleEnergyJoules(parseMeasure(bulletWeightGr), parseMeasure(velocityMps));
 
@@ -187,20 +199,16 @@ export default function NewAmmoLotScreen() {
             maxLength={TEXT_LIMITS.ammo_lots.bullet_model}
           />
           <ThemedText type="smallBold">{t('ammo.bulletWeightGr')}</ThemedText>
-          <TextField
-            placeholder={t('formsA.optional')}
+          <MeasureField
             accessibilityLabel={t('ammo.bulletWeightGr')}
             value={bulletWeightGr}
             onChangeText={setBulletWeightGr}
-            keyboardType="decimal-pad"
           />
           <ThemedText type="smallBold">{t('ammo.velocityMps')}</ThemedText>
-          <TextField
-            placeholder={t('formsA.optional')}
+          <MeasureField
             accessibilityLabel={t('ammo.velocityMps')}
             value={velocityMps}
             onChangeText={setVelocityMps}
-            keyboardType="decimal-pad"
             testID="ammo-velocity"
           />
           <ThemedText type="small" themeColor="textSecondary">
@@ -238,12 +246,10 @@ export default function NewAmmoLotScreen() {
                 testID="ammo-powder"
               />
               <ThemedText type="small">{t('ammo.powderChargeGr')}</ThemedText>
-              <TextField
-                placeholder={t('formsA.optional')}
+              <MeasureField
                 accessibilityLabel={t('ammo.powderChargeGr')}
                 value={powderChargeGr}
                 onChangeText={setPowderChargeGr}
-                keyboardType="decimal-pad"
               />
               <ThemedText type="small">{t('ammo.primer')}</ThemedText>
               <TextField
@@ -262,20 +268,16 @@ export default function NewAmmoLotScreen() {
                 maxLength={TEXT_LIMITS.ammo_lots.brass}
               />
               <ThemedText type="small">{t('ammo.colMm')}</ThemedText>
-              <TextField
-                placeholder={t('formsA.optional')}
+              <MeasureField
                 accessibilityLabel={t('ammo.colMm')}
                 value={colMm}
                 onChangeText={setColMm}
-                keyboardType="decimal-pad"
               />
               <ThemedText type="small">{t('ammo.crimpMm')}</ThemedText>
-              <TextField
-                placeholder={t('formsA.optional')}
+              <MeasureField
                 accessibilityLabel={t('ammo.crimpMm')}
                 value={crimpMm}
                 onChangeText={setCrimpMm}
-                keyboardType="decimal-pad"
               />
             </View>
           )}

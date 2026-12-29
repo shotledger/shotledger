@@ -137,7 +137,7 @@ describe('New ammo lot', () => {
     expect(mockRouter.back).toHaveBeenCalledTimes(1);
   });
 
-  it('stores nothing for a blank quantity or a measure holding text', async () => {
+  it('stores a blank quantity as none, and refuses a measure holding text (#1004)', async () => {
     await renderWithProviders(<NewAmmoLotScreen />);
     await openDetails();
 
@@ -145,7 +145,10 @@ describe('New ammo lot', () => {
     await type('Quantity', '  ');
     await type('Bullet Weight (gr)', 'heavy');
     await fireEvent.press(create());
+    expect(listAmmoLots(db)).toHaveLength(0);
 
+    await type('Bullet Weight (gr)', '');
+    await fireEvent.press(create());
     expect(listAmmoLots(db)[0]).toMatchObject({ quantity: null, bulletWeightGr: null });
   });
 
@@ -208,6 +211,64 @@ describe('New ammo lot', () => {
         colMm: 29.5,
         crimpMm: 9.6,
       });
+    });
+
+    it('stores numbers typed with a decimal comma (#1004)', async () => {
+      await renderWithProviders(<NewAmmoLotScreen />);
+      await openDetails();
+
+      await type('Label', 'Load 2');
+      await fireEvent(screen.getByTestId('handload-toggle'), 'valueChange', true);
+      await type('Bullet Weight (gr)', '124,5');
+      await type('Velocity (m/s)', '300,5');
+      await type('Powder Charge (gr)', '4,2');
+      await type('Cartridge Overall Length (mm)', '29,5');
+      await type('Crimp (mm)', '9,6');
+      await fireEvent.press(create());
+
+      expect(listAmmoLots(db)[0]).toMatchObject({
+        bulletWeightGr: 124.5,
+        velocityMps: 300.5,
+        powderChargeGr: 4.2,
+        colMm: 29.5,
+        crimpMm: 9.6,
+      });
+    });
+
+    it.each([
+      'Bullet Weight (gr)',
+      'Velocity (m/s)',
+      'Powder Charge (gr)',
+      'Cartridge Overall Length (mm)',
+      'Crimp (mm)',
+    ])('refuses an unreadable %s rather than dropping it (#1004)', async (field) => {
+      await renderWithProviders(<NewAmmoLotScreen />);
+      await openDetails();
+
+      await type('Label', 'Load 3');
+      await fireEvent(screen.getByTestId('handload-toggle'), 'valueChange', true);
+      await type(field, '4,5,6');
+      expect(screen.getByText('Enter a number, or leave it empty.')).toBeOnTheScreen();
+      await fireEvent.press(create());
+      expect(listAmmoLots(db)).toHaveLength(0);
+
+      await type(field, '4,5');
+      expect(screen.queryByText('Enter a number, or leave it empty.')).toBeNull();
+      await fireEvent.press(create());
+      expect(listAmmoLots(db)).toHaveLength(1);
+    });
+
+    it('does not block on an unreadable recipe value once switched back to factory', async () => {
+      await renderWithProviders(<NewAmmoLotScreen />);
+      await openDetails();
+
+      await type('Label', 'Practice box');
+      await fireEvent(screen.getByTestId('handload-toggle'), 'valueChange', true);
+      await type('Powder Charge (gr)', 'x');
+      await fireEvent(screen.getByTestId('handload-toggle'), 'valueChange', false);
+      await fireEvent.press(create());
+
+      expect(listAmmoLots(db)).toHaveLength(1);
     });
 
     it('drops the recipe typed before switching back to factory', async () => {

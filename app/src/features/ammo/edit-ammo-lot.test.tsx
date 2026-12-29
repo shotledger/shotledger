@@ -77,4 +77,26 @@ describe('Edit ammo lot', () => {
     await fireEvent.press(save());
     expect(getAmmoLot(db, lot.id)).toMatchObject({ quantity: null });
   });
+
+  it('saves a decimal typed with a comma (#1004)', async () => {
+    const lot = await open();
+    await fireEvent.press(screen.getByRole('button', { name: /Details/ }));
+
+    await type('Bullet Weight (gr)', '124,5');
+    await fireEvent.press(save());
+
+    expect(getAmmoLot(db, lot.id)).toMatchObject({ bulletWeightGr: 124.5 });
+  });
+
+  it('keeps the page open on an unreadable value (#1004)', async () => {
+    const lot = await open();
+    await fireEvent.press(screen.getByRole('button', { name: /Details/ }));
+
+    await type('Velocity (m/s)', '30o');
+    expect(screen.getByText('Enter a number, or leave it empty.')).toBeOnTheScreen();
+    await fireEvent.press(save());
+
+    expect(mockRouter.back).not.toHaveBeenCalled();
+    expect(getAmmoLot(db, lot.id)).toMatchObject({ velocityMps: null });
+  });
 });
