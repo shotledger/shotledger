@@ -1668,6 +1668,11 @@ a.button.secondary {
   background: var(--background-element);
 }
 
+/* A card is filled with the track's own colour (#1021). */
+.card .segmented {
+  background: var(--background);
+}
+
 .choice-chips {
   flex-wrap: wrap;
   gap: 8px;
