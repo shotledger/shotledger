@@ -12,6 +12,7 @@ import { SessionEdit, type Done } from './edit/edit';
 import { Entry } from './entry/entry';
 import { Firearms } from './firearms/firearms';
 import { LicenseCheck } from './license-check';
+import { LotComparison } from './lot-comparison';
 import { type PulledAccount } from './pull';
 import { afterReauth, type LoadedAccount, type ReauthOutcome } from './reauth';
 import { replacementHash, routeFromHash, type Route } from './shell/route';
@@ -196,7 +197,10 @@ export function App() {
       {state.kind === 'ready' && page === 'statistics' && route.check && (
         <LicenseCheck key={generation} tables={state.tables} view={route.check} />
       )}
-      {state.kind === 'ready' && page === 'statistics' && !route.check && (
+      {state.kind === 'ready' && page === 'statistics' && route.lotCompare && (
+        <LotComparison key={generation} tables={state.tables} />
+      )}
+      {state.kind === 'ready' && page === 'statistics' && !route.check && !route.lotCompare && (
         <Statistics
           key={generation}
           tables={state.tables}

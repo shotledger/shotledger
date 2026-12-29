@@ -155,3 +155,8 @@ web has no **Export JSON**; use the phone for that. A custom range whose **From*
 matches nothing, and the page says so. Its dates are typed as on
 [Enter Series](entering-series-on-the-web.md), or picked with the calendar
 button.
+
+**Compare Lots**, at the bottom of the page, opens the same ammunition
+comparison as the phone's: a card per lot, ranked, the head-to-head and what
+it cannot tell you. Like the phone's, it covers every session, whatever the
+filters say. It is hidden when **Ammunition** is switched off.

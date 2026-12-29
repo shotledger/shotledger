@@ -2170,3 +2170,47 @@ button.info-button {
   font-size: 12px;
   margin: 0;
 }
+
+/* Compare Lots (lot-comparison.tsx): one card per lot, a line per figure. */
+.lot-compare {
+  display: grid;
+  gap: var(--space-three);
+  max-width: 720px;
+}
+
+.lot-compare > p {
+  margin: 0;
+}
+
+.lot-compare > a.back {
+  justify-self: start;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.lot-compare > a.back:hover {
+  text-decoration: underline;
+}
+
+.lot-compare h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-two);
+}
+
+.lot-compare dl {
+  margin: 0;
+}
+
+.lot-compare dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-three);
+  padding: var(--space-one) 0;
+}
+
+.lot-compare dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

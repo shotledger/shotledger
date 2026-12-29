@@ -4,8 +4,9 @@
 // "inconclusive" out loud when the gap is inside the noise.
 //
 // Thin screen by construction: every number comes from
-// @shotledger/shared's lot-comparison.ts through useAmmoLotComparison.
-import { MIN_COMPARABLE_SHOTS, tenthsToScore } from '@shotledger/shared';
+// @shotledger/shared's lot-comparison.ts through useAmmoLotComparison, and the
+// card lines from lot-comparison-view.ts, which the web renders too.
+import { MIN_COMPARABLE_SHOTS } from '@shotledger/shared';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -16,23 +17,12 @@ import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import {
-  useAmmoLotComparison,
+  headToHeadText,
+  lotMetrics,
   type AmmoLotComparisonRow,
-  type NamedHeadToHead,
-} from '@/features/ammo/use-lot-comparison';
+} from '@/features/ammo/lot-comparison-view';
+import { useAmmoLotComparison } from '@/features/ammo/use-lot-comparison';
 import { Spacing } from '@/theme/tokens';
-
-const DASH = '–';
-
-function score(tenths: number | null): string {
-  return tenths === null ? DASH : tenthsToScore(tenths).toFixed(2);
-}
-
-/** A signed figure, so a difference never reads as an absolute score. */
-function signedScore(tenths: number): string {
-  const points = tenthsToScore(tenths);
-  return `${points >= 0 ? '+' : ''}${points.toFixed(2)}`;
-}
 
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
@@ -49,25 +39,6 @@ export default function AmmoCompareScreen() {
   const { t } = useTranslation();
   const data = useAmmoLotComparison();
 
-  const headToHeadText = (head: NamedHeadToHead): string => {
-    const names = { leader: head.leaderLabel, runnerUp: head.runnerUpLabel };
-    if (head.verdict === 'insufficient-data') {
-      return t('ammo.compareHeadInsufficient', { ...names, count: MIN_COMPARABLE_SHOTS });
-    }
-    const bounds = {
-      ...names,
-      delta: signedScore(head.deltaTenths),
-      low: signedScore(head.ci95LowTenths as number),
-      high: signedScore(head.ci95HighTenths as number),
-    };
-    return head.verdict === 'difference'
-      ? t('ammo.compareHeadDifference', bounds)
-      : t('ammo.compareHeadInconclusive', bounds);
-  };
-
-  const millimeters = (value: number | null): string =>
-    value === null ? DASH : t('photoScoring.millimeters', { value: value.toFixed(1) });
-
   const lotCard = (row: AmmoLotComparisonRow, rank: number) => (
     <Card key={row.ammoLotId} testID={`ammo-compare-${row.ammoLotId}`}>
       <View style={styles.headerRow}>
@@ -75,44 +46,9 @@ export default function AmmoCompareScreen() {
         {row.sampleBand !== 'usable' && <Chip label={t('ammo.compareThinChip')} />}
       </View>
 
-      <MetricRow
-        label={t('ammo.compareAvgShot')}
-        value={
-          row.meanShotCi95Tenths === null
-            ? score(row.meanShotTenths)
-            : `${score(row.meanShotTenths)} ±${tenthsToScore(row.meanShotCi95Tenths).toFixed(2)}`
-        }
-      />
-      <MetricRow label={t('ammo.compareAvgSeries')} value={score(row.meanSeriesTenths)} />
-      <MetricRow
-        label={t('ammo.compareInnerTenRate')}
-        value={
-          row.innerTenRate === null
-            ? DASH
-            : `${(row.innerTenRate * 100).toFixed(1)} % (${row.innerTenCount})`
-        }
-      />
-      <MetricRow
-        label={t('ammo.compareGroup')}
-        value={
-          row.meanExtremeSpreadMm === null
-            ? t('ammo.compareGroupNone')
-            : t('ammo.compareGroupValue', {
-                spread: row.meanExtremeSpreadMm.toFixed(1),
-                count: row.groupSampleCount,
-              })
-        }
-      />
-      <MetricRow label={t('ammo.compareCep50')} value={millimeters(row.cep50Mm)} />
-      <MetricRow label={t('ammo.compareR95')} value={millimeters(row.r95Mm)} />
-      <MetricRow
-        label={t('ammo.compareSample')}
-        value={t('ammo.compareSampleValue', {
-          shots: row.scoredShotCount,
-          series: row.scoredSeriesCount,
-          sessions: row.sessionCount,
-        })}
-      />
+      {lotMetrics(t, row).map((metric) => (
+        <MetricRow key={metric.label} label={metric.label} value={metric.value} />
+      ))}
       {row.sampleBand !== 'usable' && (
         <ThemedText type="small" themeColor="textSecondary">
           {t('ammo.compareThinHint', { count: MIN_COMPARABLE_SHOTS })}
@@ -141,7 +77,7 @@ export default function AmmoCompareScreen() {
         <Card>
           <ThemedText type="smallBold">{t('ammo.compareHeadTitle')}</ThemedText>
           <ThemedText type="small" testID="ammo-compare-head-to-head">
-            {headToHeadText(data.headToHead)}
+            {headToHeadText(t, data.headToHead)}
           </ThemedText>
         </Card>
       )}
