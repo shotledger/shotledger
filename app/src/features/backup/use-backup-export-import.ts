@@ -117,7 +117,8 @@ export function useBackupExportImport() {
             : { kind: 'export-success' },
         );
       }
-    } catch {
+    } catch (error) {
+      console.warn('Backup export failed', error);
       setStatus({ kind: 'export-failed' });
     } finally {
       setBusy(false);
@@ -208,7 +209,8 @@ export function useBackupExportImport() {
 
       setStatus({ kind: 'restore-success' });
       return { kind: 'ok' };
-    } catch {
+    } catch (error) {
+      console.warn('Backup restore failed', error);
       setStatus({ kind: 'restore-failed' });
       return { kind: 'failed' };
     } finally {

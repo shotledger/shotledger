@@ -283,12 +283,12 @@ function lacksParent(db: Database, change: ChangeRow): boolean {
   for (const key of foreignKeysOf(db, tableSqlName)) {
     const value = payload[key.from];
     if (value === null || value === undefined) continue;
-    const found = db.get(
+    const found = db.all(
       sql`SELECT 1 AS found FROM ${sql.raw(quoteIdentifier(key.table))} WHERE ${sql.raw(
         quoteIdentifier(key.to),
       )} = ${value} LIMIT 1`,
     );
-    if (found === undefined) return true;
+    if (found.length === 0) return true;
   }
   return false;
 }
@@ -344,7 +344,7 @@ export function sweepOrphanRows(db: Database): number {
         const tableName = syncedBySqlName.get(table);
         if (tableName === undefined) continue;
         const tableSql = sql.raw(quoteIdentifier(table));
-        const row = inner.get<Record<string, unknown> | undefined>(
+        const [row] = inner.all<Record<string, unknown>>(
           sql`SELECT * FROM ${tableSql} WHERE rowid = ${rowid}`,
         );
         // Moved earlier in this pass (a row with two dangling keys is reported twice).
@@ -381,9 +381,7 @@ export function sweepOrphanRows(db: Database): number {
 
 function rowExists(db: Database, tableName: SyncTableName, rowId: string): boolean {
   const tableSql = quoteIdentifier(getTableName(SYNC_TABLES[tableName]));
-  return (
-    db.get(sql`SELECT 1 AS found FROM ${sql.raw(tableSql)} WHERE "id" = ${rowId}`) !== undefined
-  );
+  return db.all(sql`SELECT 1 AS found FROM ${sql.raw(tableSql)} WHERE "id" = ${rowId}`).length > 0;
 }
 
 function hasQueuedEdit(db: Database, tableName: SyncTableName, rowId: string): boolean {

@@ -13,7 +13,7 @@ const OFF_ERROR =
 /** The part of a Drizzle database the pragma needs. */
 export interface PragmaConnection {
   run(query: SQL): unknown;
-  get<T>(query: SQL): T;
+  all<T>(query: SQL): T[];
 }
 
 /**
@@ -35,7 +35,8 @@ export function checkForeignKeysOn(row: unknown): void {
 /** Turns foreign keys on and reads the setting back. Outside any transaction. */
 export function enableForeignKeys(db: PragmaConnection): void {
   db.run(sql`PRAGMA foreign_keys = ON`);
-  checkForeignKeysOn(db.get<unknown>(sql`PRAGMA foreign_keys`));
+  // `.all()`: a raw `.get()` leaves the statement open and blocks backup (#1001).
+  checkForeignKeysOn(db.all<unknown>(sql`PRAGMA foreign_keys`)[0]);
 }
 
 /**

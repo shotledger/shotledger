@@ -19,6 +19,7 @@ const TESTS = [
   'app/src/db/queries/sync-pending.test.ts',
   'app/src/db/queries/sync-pending.property.test.ts',
   'app/src/db/queries/sync-store.test.ts',
+  'app/src/db/expo-statements.test.ts',
 ];
 
 /** Each mutant is a plausible bug, not a syntactic tweak. */
@@ -38,8 +39,43 @@ const MUTANTS = [
   {
     name: 'FK3 the read-back is not checked',
     file: FK,
-    find: '  checkForeignKeysOn(db.get<unknown>(sql`PRAGMA foreign_keys`));',
-    replace: '  db.get<unknown>(sql`PRAGMA foreign_keys`);',
+    find: '  checkForeignKeysOn(db.all<unknown>(sql`PRAGMA foreign_keys`)[0]);',
+    replace: '  db.all<unknown>(sql`PRAGMA foreign_keys`);',
+  },
+  {
+    name: '#1001 a raw .get() at open blocks backup',
+    file: FK,
+    find: 'db.all<unknown>(sql`PRAGMA foreign_keys`)[0]',
+    replace: '(db as unknown as { get(q: SQL): unknown }).get(sql`PRAGMA foreign_keys`)',
+  },
+  {
+    name: '#1001 a raw .get() in the parent check blocks backup',
+    file: STORE,
+    find: `    const found = db.all(
+      sql\`SELECT 1 AS found FROM \${sql.raw(quoteIdentifier(key.table))} WHERE \${sql.raw(
+        quoteIdentifier(key.to),
+      )} = \${value} LIMIT 1\`,
+    );
+    if (found.length === 0) return true;`,
+    replace: `    const found = db.get(
+      sql\`SELECT 1 AS found FROM \${sql.raw(quoteIdentifier(key.table))} WHERE \${sql.raw(
+        quoteIdentifier(key.to),
+      )} = \${value} LIMIT 1\`,
+    );
+    if (found === undefined) return true;`,
+  },
+  {
+    name: '#1001 a raw .get() in the sweep blocks backup',
+    file: STORE,
+    find: 'const [row] = inner.all<Record<string, unknown>>(',
+    replace: 'const row = inner.get<Record<string, unknown> | undefined>(',
+  },
+  {
+    name: '#1001 a raw .get() in the row check blocks backup',
+    file: STORE,
+    find: 'db.all(sql`SELECT 1 AS found FROM ${sql.raw(tableSql)} WHERE "id" = ${rowId}`).length > 0',
+    replace:
+      'db.get(sql`SELECT 1 AS found FROM ${sql.raw(tableSql)} WHERE "id" = ${rowId}`) !== undefined',
   },
   {
     name: 'FK3 the sweep is skipped at open',
@@ -56,8 +92,8 @@ const MUTANTS = [
   {
     name: 'AP2 a missing parent is ignored (orphans written, commit fails)',
     file: STORE,
-    find: '    if (found === undefined) return true;',
-    replace: '    if (found === undefined) return false;',
+    find: '    if (found.length === 0) return true;',
+    replace: '    if (found.length === 0) return false;',
   },
   {
     name: 'AP2 a newer pending version does not replace the older',
