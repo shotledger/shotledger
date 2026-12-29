@@ -32,6 +32,7 @@ import {
 } from '../../../app/src/features/firearms/sight-turns-text';
 import { showDate, showDay } from '../dates';
 import { ChoiceGroup } from '../fields/choice';
+import { InfoButton } from '../fields/info-button';
 import type { PulledTables } from '../pull';
 import { PageTitle } from '../shell/shell';
 import { firearmHash } from '../shell/route';
@@ -503,8 +504,10 @@ function Detail({ detail, shown }: { detail: FirearmDetail; shown: Shown }) {
       )}
 
       <section className="card firearm-card">
-        <h2>{t('firearms.calibersTitle')}</h2>
-        <p className="muted">{t('firearms.calibersHint')}</p>
+        <div className="firearm-card-head">
+          <h2>{t('firearms.calibersTitle')}</h2>
+          <InfoButton title={t('firearms.calibersTitle')} body={t('firearms.calibersHint')} />
+        </div>
         <ul className="firearm-items">
           <Item
             title={firearm.caliber ?? t('firearms.noChambering')}
@@ -517,8 +520,10 @@ function Detail({ detail, shown }: { detail: FirearmDetail; shown: Shown }) {
       </section>
 
       <section className="card firearm-card">
-        <h2>{t('firearms.groupsTitle')}</h2>
-        <p className="muted">{t('firearms.groupsHint')}</p>
+        <div className="firearm-card-head">
+          <h2>{t('firearms.groupsTitle')}</h2>
+          <InfoButton title={t('firearms.groupsTitle')} body={t('firearms.groupsHint')} />
+        </div>
         {detail.groups.length === 0 ? (
           <p className="muted">{t('firearms.noGroups')}</p>
         ) : (
@@ -540,8 +545,13 @@ function Detail({ detail, shown }: { detail: FirearmDetail; shown: Shown }) {
 
       {shown.sightSettings && (
         <section className="card firearm-card">
-          <h2>{t('firearms.sightSettingsTitle')}</h2>
-          <p className="muted">{t('firearms.sightSettingsHint')}</p>
+          <div className="firearm-card-head">
+            <h2>{t('firearms.sightSettingsTitle')}</h2>
+            <InfoButton
+              title={t('firearms.sightSettingsTitle')}
+              body={t('firearms.sightSettingsHint')}
+            />
+          </div>
           {detail.sightSettings.length === 0 ? (
             <p className="muted">{t('firearms.noSightSettings')}</p>
           ) : (

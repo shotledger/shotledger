@@ -46,6 +46,17 @@ export function Wordmark() {
   );
 }
 
+/** The phone's InfoIcon (app/src/components/icons.tsx). */
+export function InfoIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.6h.01" />
+      <path d="M12 11v6" />
+    </svg>
+  );
+}
+
 export function ChartIcon() {
   return (
     <svg {...base}>

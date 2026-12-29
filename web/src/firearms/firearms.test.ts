@@ -226,6 +226,17 @@ describe('a firearm on the web', () => {
     expect(html).toContain('href="#firearms"');
   });
 
+  it("keeps each section's explanation behind its info button, as the phone does (#1020)", () => {
+    const html = render(tables(), 'f1');
+    for (const subject of ['Calibers', 'Weapon Groups', 'Sight Settings']) {
+      expect(html).toContain(`aria-label="More information about ${subject}"`);
+    }
+    const [shown, ...popovers] = html.split(/(?=<div[^>]* popover="auto")/);
+    expect(popovers).toHaveLength(3);
+    expect(shown).not.toContain('Clicks are relative');
+    expect(popovers[2]).toContain('Clicks are relative');
+  });
+
   it('hides what Settings → Features hides, and license activity without a profile', () => {
     const html = render(
       tables({
