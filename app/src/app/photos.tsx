@@ -57,8 +57,10 @@ export default function PhotosScreen() {
           type: photo.sessionType,
           startedAt: photo.startedAt,
         }),
+        disciplineName: photo.disciplineId ? disciplineLabel(t, photo.disciplineId) : undefined,
+        weaponGroupName: photo.weaponGroup ? weaponGroupName(t, photo.weaponGroup) : undefined,
       })),
-    [sessionName],
+    [sessionName, t],
   );
   // Firearm ids are what the rows carry; the chips have to say make + model.
   const firearmNames = useMemo(() => {
