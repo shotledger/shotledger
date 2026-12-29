@@ -204,6 +204,7 @@ const scenarioArb = fc.record({
   requiredActivities: fc.integer({ min: 1, max: 6 }),
 });
 
+// The timeout: about 4.5 s under coverage, too close to the 5 s default (#970).
 it('Q1-Q3: the shortfall agrees with computeFirearmCriterion', () => {
   fc.assert(
     fc.property(scenarioArb, (s) => {
@@ -263,7 +264,7 @@ it('Q1-Q3: the shortfall agrees with computeFirearmCriterion', () => {
     }),
     { numRuns: 300 },
   );
-});
+}, 30_000);
 
 /**
  * Top-level, so reqstool can match this testcase back to its annotation — see
