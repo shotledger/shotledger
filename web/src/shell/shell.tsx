@@ -60,7 +60,13 @@ export function Shell({
     },
     { id: 'entry', label: t('web.entry.title'), icon: <KeyboardIcon />, groupStart: false },
     { id: 'bulk', label: t('web.bulk.title'), icon: <ListChecksIcon />, groupStart: false },
-    { id: 'settings', label: t('settings.title'), icon: <SlidersIcon />, groupStart: true },
+    {
+      id: 'settings',
+      // With a soft hyphen: the narrow tab bar is too tight for the word (#1012).
+      label: t('web.shell.settingsTab'),
+      icon: <SlidersIcon />,
+      groupStart: true,
+    },
     { id: 'account', label: t('web.account.title'), icon: <UserIcon />, groupStart: false },
   ] as const;
 

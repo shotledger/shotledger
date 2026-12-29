@@ -1588,6 +1588,7 @@
     "shell": {
       "menu": "Huvudmeny",
       "sidebar": "Sidofält",
+      "settingsTab": "Inställ\u00adningar",
       "skipToContent": "Hoppa till innehållet",
       "version": "Version",
       "sourceCode": "Källkod"
