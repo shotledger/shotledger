@@ -1786,8 +1786,8 @@
     "group": "Weapon group {{group}}",
     "class": "Class {{class}}",
     "groupAndClass": "Weapon group {{group}}, class {{class}}",
-    "airgun": "Air gun",
-    "airgunAndClass": "Air gun, class {{class}}"
+    "airgun": "Airgun",
+    "airgunAndClass": "Airgun, class {{class}}"
   },
   "formsA": {
     "details": "Details",
