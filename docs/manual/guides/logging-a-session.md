@@ -221,7 +221,8 @@ way. Sighters and empty series do not count.
 - **Personal Record** is the best total among all of them, with its date. Two
   equal totals keep the earlier date.
 
-Each line ends with this session's difference, such as _This session +3.6_.
+Each line ends with this session's difference, such as _This session +3.6_; a
+tie reads _±0_.
 Only earlier sessions count, so an old session shows the comparison it had on
 the day. With no comparable session before it, the card is not shown. Field
 shooting has no card: its result is hits and figures, not a total.

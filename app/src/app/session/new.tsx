@@ -73,6 +73,7 @@ import { DetailsDisclosure } from '@/features/session-entry/details-disclosure';
 import {
   COMPETITION_LEVELS,
   disciplineLabel,
+  weaponGroupName,
   matchFormatHint,
   matchFormatLabel,
   type CompetitionLevel,
@@ -527,7 +528,7 @@ export default function NewSessionScreen() {
             <OptionPicker
               label={t('session.weaponGroup')}
               options={toOptions(
-                groups.map((g) => ({ value: g.id, label: g.label })),
+                groups.map((g) => ({ value: g.id, label: weaponGroupName(t, g.id) })),
                 'group',
               )}
               value={weaponGroup}

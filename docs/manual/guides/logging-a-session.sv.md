@@ -220,7 +220,7 @@ räknas inte.
   totaler gäller det tidigare datumet.
 
 Varje rad slutar med skillnaden för det här passet, till exempel _Det här
-passet +3.6_. Bara tidigare pass räknas, så ett gammalt pass visar jämförelsen
+passet +3.6_; lika resultat visas som _±0_. Bara tidigare pass räknas, så ett gammalt pass visar jämförelsen
 som den var den dagen. Finns inget jämförbart pass före det visas inte kortet.
 Fältskjutning har inget kort: resultatet är träffar och figurer, inte en total.
 

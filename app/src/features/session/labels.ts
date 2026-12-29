@@ -2,13 +2,24 @@
 // themselves live in shared/ data files; their display names are i18n keys so
 // every string on screen goes through i18n (§0 rule 5).
 import type { TFunction } from 'i18next';
-import { getDiscipline, getProgram, programSighterCount, type Program } from '@shotledger/shared';
+import {
+  getDiscipline,
+  getProgram,
+  programSighterCount,
+  weaponGroupLabel,
+  type Program,
+} from '@shotledger/shared';
 
 export const COMPETITION_LEVELS = ['forening', 'krets', 'landsdel', 'national', 'riks'] as const;
 export type CompetitionLevel = (typeof COMPETITION_LEVELS)[number];
 
 export function disciplineLabel(t: TFunction, id: string): string {
   return t(`discipline.${id}`, { defaultValue: getDiscipline(id)?.name.en ?? id });
+}
+
+/** A weapon group on screen: its code, or the air gun's name in words (#1006). */
+export function weaponGroupName(t: TFunction, id: string): string {
+  return id === 'generic:airgun' ? t('homeA.airgun') : weaponGroupLabel(id);
 }
 
 /**

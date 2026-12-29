@@ -7,7 +7,7 @@
 // existing filter model. Reachable from Settings (§A) and, if wired later,
 // a "Records" entry on the Stats tab itself (not done here — kept as a
 // standalone route per the task's "your call, note it").
-import { getDiscipline, tenthsToScore, weaponGroupLabel } from '@shotledger/shared';
+import { getDiscipline, tenthsToScore } from '@shotledger/shared';
 import {
   parseStatsGroupKey,
   type PbCoverage,
@@ -22,7 +22,7 @@ import { DrillDownRow } from '@/components/drill-down-row';
 import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
-import { disciplineLabel } from '@/features/session/labels';
+import { disciplineLabel, weaponGroupName } from '@/features/session/labels';
 import { formatFaltResult } from '@/features/session/format-falt-result';
 import { formatTotalScore } from '@/features/stats/format-total-score';
 import { useWebshooterRecords, type FaltPbRow } from '@/features/webshooter/use-webshooter-records';
@@ -73,7 +73,7 @@ export default function WebshooterRecordsScreen() {
     // No vapengrupp recorded is its own bucket, and says so — the alternative
     // is a record card labelled with the discipline alone, indistinguishable
     // from one where the group happens to be unknown (#318).
-    const group = weaponGroupId ? weaponGroupLabel(weaponGroupId) : t('webshooter.ungrouped');
+    const group = weaponGroupId ? weaponGroupName(t, weaponGroupId) : t('webshooter.ungrouped');
     return group ? `${federation}${name} · ${group}` : `${federation}${name}`;
   }
 
@@ -98,7 +98,7 @@ export default function WebshooterRecordsScreen() {
   function faltGroupLabel(row: FaltPbRow): string {
     return [
       disciplineLabel(t, row.disciplineId),
-      row.weaponGroupId ? weaponGroupLabel(row.weaponGroupId) : t('webshooter.ungrouped'),
+      row.weaponGroupId ? weaponGroupName(t, row.weaponGroupId) : t('webshooter.ungrouped'),
       t('webshooter.faltStationCount', { count: row.stationCount }),
       row.mode === 'poangfalt' ? t('session.faltResultModePoangfalt') : null,
     ]

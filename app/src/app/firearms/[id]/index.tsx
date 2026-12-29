@@ -15,7 +15,6 @@ import {
   resolveActiveSightSetting,
   selectableWeaponGroups,
   sightTurnsBetween,
-  weaponGroupLabel,
   type ParsedLicenseCard,
   type WeaponGroup,
   TEXT_LIMITS,
@@ -35,6 +34,7 @@ import { TextButton } from '@/components/text-button';
 import { Screen } from '@/components/screen';
 import { Slider } from '@/components/slider';
 import { StatusLine } from '@/components/status-line';
+import { weaponGroupName } from '@/features/session/labels';
 import { licenseActivityKey } from '@/features/compliance/activity-key';
 import { nextSessionDeadline } from '@/features/compliance/next-session';
 import { missingFirearmFields, requiresLicense } from '@/features/firearms/completeness';
@@ -198,7 +198,9 @@ export default function FirearmDetailScreen() {
 
   const usedGroupIds = new Set(detail.groups.map((g) => g.groupId));
   const availableGroups = ALL_GROUPS.filter((g) => !usedGroupIds.has(g.id));
-  const newGroupLabel = availableGroups.find((g) => g.id === newGroupId)?.label ?? null;
+  const newGroupLabel = availableGroups.some((g) => g.id === newGroupId)
+    ? weaponGroupName(t, newGroupId as string)
+    : null;
   const intervalValue = intervalInput ?? String(firearm.maintenanceIntervalRounds ?? '');
   const monthsValue = monthsInput ?? String(firearm.maintenanceIntervalMonths ?? '');
   const adjustErrors = roundAdjustmentErrors(adjustDelta, adjustReason);
@@ -840,13 +842,13 @@ export default function FirearmDetailScreen() {
           detail.groups.map((group) => (
             <ListRow
               key={group.id}
-              title={weaponGroupLabel(group.groupId)}
+              title={weaponGroupName(t, group.groupId)}
               // Scoped on purpose: a firearm can be the default for several
               // groups, so two rows each reading a bare "Default" looked like
               // a bug (maintainer, third review).
               subtitle={
                 group.isDefaultForGroup
-                  ? t('firearms.defaultForGroup', { group: weaponGroupLabel(group.groupId) })
+                  ? t('firearms.defaultForGroup', { group: weaponGroupName(t, group.groupId) })
                   : undefined
               }
               onPress={group.isDefaultForGroup ? undefined : () => onSetDefaultGroup(group.id)}
@@ -865,7 +867,7 @@ export default function FirearmDetailScreen() {
               label={t('firearms.group')}
               options={availableGroups.map((g) => ({
                 value: g.id,
-                label: g.label,
+                label: weaponGroupName(t, g.id),
                 testID: `pick-group-${g.id}`,
               }))}
               value={newGroupId}
