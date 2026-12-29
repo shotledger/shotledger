@@ -4,7 +4,7 @@
 // invariants after every push. backend/test/sync-family-refusal.property.spec.ts
 // replays seeded sequences of the same cast through the real Worker and D1,
 // with its own oracle over the stored state.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { familyKind, ownerOf, type RowRef } from './family';

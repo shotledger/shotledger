@@ -1,7 +1,7 @@
 // Round-trip properties of the backup container over arbitrary entries
 // (#806): whatever is packed unpacks to the same names, bytes and order, and
 // no truncation of a valid container is read as a valid one.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { InvalidContainerError, packContainer, unpackContainer } from './container';

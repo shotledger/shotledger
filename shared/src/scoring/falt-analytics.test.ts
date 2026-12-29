@@ -1,5 +1,5 @@
 // docs/specs/falt-consumers-spec.md, Layer B: R1–R5 and PB1–PB4.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { ANY_ANALYTICS_FILTER, type AnalyticsFilter } from './analytics';

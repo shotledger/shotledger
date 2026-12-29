@@ -1,6 +1,6 @@
 // Spec: docs/specs/sighter-vs-result-spec.md. Each `SRn` tag in a test name is
 // the scenario it asserts.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { AnalyticsSeries } from './analytics';

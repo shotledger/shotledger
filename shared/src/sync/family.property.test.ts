@@ -1,7 +1,7 @@
 // docs/specs/sync-family-refusal-spec.md §7, property-based: over random
 // session and firearm trees with random invalid sets, the refused set is
 // exactly the expected family and never another family's row.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { familyRefusals } from './judge';

@@ -3,7 +3,7 @@
 // every row ends in its table.
 import type { ChangeRow, SyncTableName } from '@shotledger/shared';
 import { sql } from 'drizzle-orm';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { series, sessions, shots, syncPendingRows } from '../schema';

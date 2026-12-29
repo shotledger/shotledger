@@ -1,6 +1,6 @@
 import { getTableColumns, getTableName } from 'drizzle-orm';
 import { integer, real, sqliteTable, text, type SQLiteColumn } from 'drizzle-orm/sqlite-core';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { SYNC_TABLES } from './tables';

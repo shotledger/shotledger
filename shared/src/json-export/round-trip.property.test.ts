@@ -4,7 +4,7 @@
 // fields. A per-field assertion can only catch a field someone remembered to
 // assert, which is exactly the blind spot a container change creates — a
 // dropped field looks fine to every test that never mentions it.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { exportSessionsToJson } from './export';

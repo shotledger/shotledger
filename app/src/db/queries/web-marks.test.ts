@@ -3,7 +3,7 @@
 // same group functions. docs/specs/sync-shot-marks-spec.md S13, S14.
 // Synthetic data only.
 import { APPLY_ORDER } from '@shotledger/shared';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { marksBySession, marksForSession } from '../../../../web/src/sessions/marks';

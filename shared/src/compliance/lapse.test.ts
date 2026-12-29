@@ -1,6 +1,6 @@
 // Behaviors L1-L8, C1-C4, O1-O2 and properties P1-P4 of
 // docs/specs/compliance-next-session-spec.md.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { computeFirearmCriterion } from './firearm-criteria';

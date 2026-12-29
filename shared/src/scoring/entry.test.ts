@@ -3,7 +3,7 @@
 // `1`–`9`, `0`, `10` (ordinary ten) and `X` (inner ten / centrumtia), the same
 // list in both scoring modes.
 // Scenario ids (B-I1, B-D4, E5, C2, P1 …) map 1:1 to the spec tables.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
