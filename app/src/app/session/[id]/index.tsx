@@ -612,37 +612,41 @@ export default function SessionDetailScreen() {
             <ThemedText type="smallBold" style={styles.stageLabel}>
               {t('session.stageStatsTitle')}
             </ThemedText>
-            {[t('session.stageSeriesCount'), t('session.total'), t('session.seriesAverage')].map(
-              (heading) => (
-                <ThemedText
-                  key={heading}
-                  type="small"
-                  themeColor="textSecondary"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.8}
-                  style={[styles.stageFigure, styles.metricLabel]}
-                >
-                  {heading}
-                </ThemedText>
-              ),
-            )}
+            {(
+              [
+                [t('session.stageSeriesCount'), styles.stageCount],
+                [t('session.total'), styles.stageTotal],
+                [t('session.seriesAverage'), styles.stageFigure],
+              ] as const
+            ).map(([heading, column]) => (
+              <ThemedText
+                key={heading}
+                type="small"
+                themeColor="textSecondary"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+                style={[column, styles.metricLabel]}
+              >
+                {heading}
+              </ThemedText>
+            ))}
           </View>
           {detail.stageStats.map((stage) => (
             <View key={stage.stage} style={styles.stageRow}>
-              <ThemedText type="small" style={styles.stageLabel} numberOfLines={1}>
+              <ThemedText type="small" style={styles.stageLabel} numberOfLines={2}>
                 {t(`stage.${session.programId}.${stage.stage}`)}
               </ThemedText>
               <ThemedText
                 type="small"
-                style={styles.stageFigure}
+                style={styles.stageCount}
                 testID={`result-stage-${stage.stage}-series`}
               >
                 {String(stage.seriesCount)}
               </ThemedText>
               <ThemedText
                 type="smallBold"
-                style={styles.stageFigure}
+                style={styles.stageTotal}
                 testID={`result-stage-${stage.stage}`}
               >
                 {String(tenthsToScore(stage.totalTenths))}
@@ -1078,6 +1082,15 @@ const styles = StyleSheet.create({
   stageLabel: {
     flex: 1,
     minWidth: 0,
+  },
+  // Only as wide as their figures, so the stage name keeps the rest (#1008).
+  stageCount: {
+    width: 44,
+    textAlign: 'right',
+  },
+  stageTotal: {
+    width: 52,
+    textAlign: 'right',
   },
   stageFigure: {
     width: 64,

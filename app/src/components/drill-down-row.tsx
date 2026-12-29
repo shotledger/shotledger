@@ -71,7 +71,7 @@ export function DrillDownRow({
         ) : null}
       </View>
       {value ? (
-        <ThemedText type="small" themeColor="primary" numberOfLines={1} style={styles.value}>
+        <ThemedText type="small" themeColor="primary" numberOfLines={2} style={styles.value}>
           {value}
         </ThemedText>
       ) : null}
@@ -94,8 +94,11 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: Spacing.half,
   },
+  // At most half: a long value wraps rather than squeezing the title until
+  // its words break (#1007).
   value: {
     flexShrink: 1,
+    maxWidth: '50%',
     textAlign: 'right',
   },
 });
