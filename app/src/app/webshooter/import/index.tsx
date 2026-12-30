@@ -43,7 +43,13 @@ export default function WebshooterImportBrowseScreen() {
   // never offers a future one, nor a year that holds only future ones
   // (maintainer, 2026-09-11). Today counts as past: results are often posted
   // the same afternoon.
-  const past = useMemo(() => competitions.filter((c) => isPastCompetition(c.date)), [competitions]);
+  // Keyed on the day too: the screen can stay open past midnight.
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const past = useMemo(
+    () => competitions.filter((c) => isPastCompetition(c.date, new Date(today))),
+    [competitions, today],
+  );
 
   const years = useMemo(() => {
     const set = new Set(past.map((c) => c.date.slice(0, 4)));

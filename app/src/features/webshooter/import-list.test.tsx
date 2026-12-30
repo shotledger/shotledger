@@ -1,6 +1,6 @@
 // The import list offers past competitions only, so its year filter must too:
 // a signup for a later year would otherwise open the screen on an empty year.
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
 
 import WebshooterImportScreen from '@/app/webshooter/import';
 import { renderWithProviders } from '@/test-utils/render';
@@ -56,5 +56,14 @@ describe('Webshooter import list', () => {
     expect(screen.getByText('Shot this year')).toBeOnTheScreen();
     expect(screen.queryByText('2027')).not.toBeOnTheScreen();
     expect(screen.queryByText('Next year')).not.toBeOnTheScreen();
+  });
+
+  it('counts a competition as past once its day arrives with the screen open', async () => {
+    await renderWithProviders(<WebshooterImportScreen />);
+
+    jest.setSystemTime(new Date('2027-01-09T10:00:00.000Z'));
+    await fireEvent.press(screen.getByText('All Years'));
+
+    expect(screen.getByText('Next year')).toBeOnTheScreen();
   });
 });
