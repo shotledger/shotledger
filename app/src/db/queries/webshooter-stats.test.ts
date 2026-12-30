@@ -83,6 +83,20 @@ describe('listCompetitionResultsForStats', () => {
     expect(personalBests(results).size).toBe(0);
   });
 
+  it('gives no result for a competition nothing was shot in', () => {
+    const session = createSession(db, {
+      name: 'KM',
+      type: 'competition',
+      disciplineId: 'spsf-precision',
+      weaponGroup: 'spsf:C',
+      startedAt: '2026-05-10T09:00:00.000Z',
+    });
+    addSeries(db, { sessionId: session.id, position: 1 });
+
+    // As a result it would be a 0 in the year's average.
+    expect(listCompetitionResultsForStats(db)).toEqual([]);
+  });
+
   it('excludes training sessions and non-precision/milsnabb disciplines', () => {
     createSession(db, {
       name: 'Training',

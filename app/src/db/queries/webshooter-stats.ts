@@ -74,6 +74,7 @@ export function listCompetitionResultsForStats(db: Database): CompetitionResultF
     const shotSeries = forResults.filter(
       (s) => !s.isSighter && (s.totalOverride !== null || s.shots.length > 0),
     );
+    if (shotSeries.length === 0) continue;
     const beforeFinalSeriesCount = shotSeries.filter((s) => !s.isFinal).length;
     const totalSeriesCount = shotSeries.length;
     const innerTens = sessionInnerTenCount(
