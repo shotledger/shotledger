@@ -1,12 +1,16 @@
 // Photo-scoring marks from the pulled rows, in the shapes the phone's queries
 // return (app/src/db/queries/shot-marks.ts): `marksBySession` mirrors
-// `listMarksBySession`, `marksForSession` mirrors `listMarksForSession`.
+// `listMarksBySession`, `marksForSession` mirrors `listMarksForSession`,
+// `groupSamplesByAmmoLot` mirrors `listGroupSamplesByAmmoLot`.
 // docs/specs/sync-shot-marks-spec.md §3.5.
 //
 // A mark counts when it, its shot, its series and its session are all live
 // (the pull keeps live rows only; the deleted_at check holds for any other
 // source). A sighter series is left out, as on the phone, because sighters are
 // volume, never score.
+import type { AmmoLotGroupSample } from '@shotledger/shared/src/ammo/lot-comparison';
+import type { GroupPoint } from '@shotledger/shared/src/scoring/group';
+
 import type { CrossSessionMarks } from '../../../app/src/features/stats/cross-session-group';
 import type { GroupMark } from '../../../app/src/features/photo-scoring/session-group';
 import type { PulledTables } from '../pull';
@@ -87,4 +91,17 @@ export function marksBySession(tables: PulledTables): CrossSessionMarks[] {
     entry.marks.push(stored(mark));
   }
   return [...bySession.values()];
+}
+
+/** Each scored series' marks with its session's ammo lot (`listGroupSamplesByAmmoLot`). */
+export function groupSamplesByAmmoLot(tables: PulledTables): AmmoLotGroupSample[] {
+  const bySeries = new Map<string, { ammoLotId: string; points: GroupPoint[] }>();
+  for (const mark of joinedMarks(tables).sort(byPosition)) {
+    const ammoLotId = mark.session.ammo_lot_id as string | null | undefined;
+    if (ammoLotId == null) continue;
+    const sample = bySeries.get(mark.seriesId) ?? { ammoLotId, points: [] };
+    sample.points.push({ xMm: mark.xMm, yMm: mark.yMm });
+    bySeries.set(mark.seriesId, sample);
+  }
+  return [...bySeries].map(([seriesId, sample]) => ({ seriesId, ...sample }));
 }

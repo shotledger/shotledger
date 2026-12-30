@@ -156,3 +156,8 @@ foto. Webben har ingen **Exportera JSON**; använd telefonen för den. Ett eget 
 efter **Till** matchar ingenting, och sidan säger det. Dess datum skrivs som i
 [Mata in serier](entering-series-on-the-web.md) eller väljs med
 kalenderknappen.
+
+**Jämför partier**, längst ner på sidan, öppnar samma ammunitionsjämförelse
+som i telefonen: ett kort per parti, rangordnade, **Parti mot parti** och det
+jämförelsen inte kan säga. Precis som i telefonen omfattar den alla pass,
+oavsett filtren. Den är dold när **Ammunition** är avstängd.

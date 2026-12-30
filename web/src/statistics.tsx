@@ -18,6 +18,7 @@ import type {
   SessionTypeSide,
 } from '@shotledger/shared/src/scoring/session-type-comparison';
 import { tenthsToScore } from '@shotledger/shared/src/scoring/totals';
+import { readAccountSettings } from '@shotledger/shared/src/sync-client/account-settings';
 import type { TFunction } from 'i18next';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -113,6 +114,7 @@ export function Statistics({
   onFilterChange: (next: AnalyticsFilterState) => void;
 }) {
   const { t } = useTranslation();
+  const showAmmoLots = useMemo(() => readAccountSettings(tables.settings).showAmmoLots, [tables]);
   // Records print the date beside the name, so the name leaves it out.
   const inputs = useMemo(
     () => statsInputs(tables, (session) => sessionRowName(session, t)),
@@ -180,6 +182,13 @@ export function Statistics({
       )}
       {/* Last, as on the phone, and also under the empty state. */}
       <CrossSessionCard tables={tables} filter={filter} />
+      {/* Ammunition lots hidden (#801): no comparison to open. */}
+      {showAmmoLots && (
+        <a className="license-activity" href="#lot-compare">
+          <span>{t('ammo.compareOpen')}</span>
+          <span className="muted">{t('ammo.compareOpenSubtitle')}</span>
+        </a>
+      )}
     </div>
   );
 }

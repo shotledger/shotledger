@@ -2,7 +2,8 @@
 // `#sessions`, `#sessions/<id>`, `#sessions/<id>/edit`, `#compare` (the
 // picked photos, under Sessions) and `#license-check`,
 // `#license-check/new-firearm`, `#license-check/firearm/<id>` (under
-// Statistics, which links to it as the phone's Home does), `#firearms` and
+// Statistics, which links to it as the phone's Home does), `#lot-compare`
+// (ammo lots, under Statistics as on the phone), `#firearms` and
 // `#firearms/<id>` (#796).
 export type Page =
   'sessions' | 'statistics' | 'firearms' | 'entry' | 'bulk' | 'settings' | 'account';
@@ -12,6 +13,8 @@ export interface Route {
   /** The session the detail view shows; null on the list and every other page. */
   sessionId: string | null;
   compare?: true;
+  /** Compare Lots (#969), opened from Statistics. */
+  lotCompare?: true;
   /** The session's edit form (docs/specs/web-session-edit-spec.md §3.2). */
   edit?: true;
   /** License Check (#796): its overview, New Firearm, or one firearm. */
@@ -57,6 +60,7 @@ export function routeFromHash(hash: string): Route {
   if (hash === '#settings') return { page: 'settings', sessionId: null };
   if (hash === '#sessions') return { page: 'sessions', sessionId: null };
   if (hash === '#compare') return { page: 'sessions', sessionId: null, compare: true };
+  if (hash === '#lot-compare') return { page: 'statistics', sessionId: null, lotCompare: true };
   if (hash === '#license-check' || hash.startsWith('#license-check/')) {
     const check = licenseCheckView(hash.slice('#license-check/'.length));
     return { page: 'statistics', sessionId: null, check };
@@ -92,7 +96,7 @@ export function routeFromHash(hash: string): Route {
  */
 export function replacementHash(hash: string): string | null {
   const route = routeFromHash(hash);
-  return route.page === 'statistics' && !route.check && hash !== '#statistics'
+  return route.page === 'statistics' && !route.check && !route.lotCompare && hash !== '#statistics'
     ? '#statistics'
     : null;
 }
