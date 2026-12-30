@@ -162,10 +162,10 @@ appId: app.shotledger
     timeout: 20000
 - tapOn:
     id: 'save-series'
-# The saved series leaves the screen scrolled to Add Series, below the total.
+# Back on the session screen; how far it is scrolled varies by device.
 - extendedWaitUntil:
-    visible:
-      id: 'add-series'
+    notVisible:
+      id: 'save-series'
     timeout: 15000
 - scrollUntilVisible:
     element:
