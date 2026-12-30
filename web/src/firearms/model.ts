@@ -28,6 +28,7 @@ import {
 
 import { isFirearmIncomplete } from '../../../app/src/features/firearms/completeness';
 import { complianceSessions, licenseProfile } from '../license-activity';
+import { byMakeAndModel } from './active';
 import type { PulledTables } from '../pull';
 import { liveRows } from '../stats-inputs';
 
@@ -126,11 +127,9 @@ function toFirearm(row: Record<string, unknown>): Firearm {
   };
 }
 
-/** `listFirearms`: the live firearms, archived ones included, ordered by make. */
+/** `listFirearms`: the live firearms, archived ones included. */
 export function listFirearms(tables: Pick<PulledTables, 'firearms'>): Firearm[] {
-  return liveRows<Record<string, unknown>>(tables.firearms)
-    .map(toFirearm)
-    .sort(byText((f) => f.make));
+  return liveRows<Record<string, unknown>>(tables.firearms).map(toFirearm).sort(byMakeAndModel);
 }
 
 /** The live rows of one firearm in a child table. */

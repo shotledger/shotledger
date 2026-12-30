@@ -58,7 +58,7 @@ glöms när du loggar ut, laddar om eller stänger fliken.
 ## Vapen
 
 **Vapen** i menyn listar dina vapen som telefonens vapenflik gör, sorterade
-efter tillverkare: vart och ett med sin vapentyp och samma statusrader för
+efter tillverkare och modell: vart och ett med sin vapentyp och samma statusrader för
 licens, underhåll, saknade uppgifter och licensaktivitet. Vapen du har
 arkiverat finns under **Visa arkiverade**.
 
