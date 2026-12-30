@@ -39,10 +39,16 @@ export default function WebshooterImportBrowseScreen() {
     }, [load]),
   );
 
+  // Results only exist for competitions that have been shot, so this screen
+  // never offers a future one, nor a year that holds only future ones
+  // (maintainer, 2026-09-11). Today counts as past: results are often posted
+  // the same afternoon.
+  const past = useMemo(() => competitions.filter((c) => isPastCompetition(c.date)), [competitions]);
+
   const years = useMemo(() => {
-    const set = new Set(competitions.map((c) => c.date.slice(0, 4)));
+    const set = new Set(past.map((c) => c.date.slice(0, 4)));
     return [ALL_YEARS, ...[...set].sort((a, b) => b.localeCompare(a))];
-  }, [competitions]);
+  }, [past]);
 
   // Land on the most recent year rather than "all": the scan below costs a
   // request per competition, and "all" would mean the whole history.
@@ -53,15 +59,8 @@ export default function WebshooterImportBrowseScreen() {
   }
 
   const candidates = useMemo(
-    () =>
-      // Results only exist for competitions that have been shot, so this
-      // screen never offers a future one (maintainer, 2026-09-11). Today
-      // counts as past: results are often posted the same afternoon.
-      (year === ALL_YEARS
-        ? competitions
-        : competitions.filter((c) => c.date.startsWith(year))
-      ).filter((c) => isPastCompetition(c.date)),
-    [competitions, year],
+    () => (year === ALL_YEARS ? past : past.filter((c) => c.date.startsWith(year))),
+    [past, year],
   );
 
   // Signing up is not shooting: a no-show or a DNF leaves a signup and no
