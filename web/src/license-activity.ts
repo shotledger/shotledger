@@ -20,7 +20,7 @@ import {
   type LicenseCheck,
   type LicenseCheckFirearm,
 } from '../../app/src/features/compliance/license-check';
-import { pickableFirearms } from './firearms/active';
+import { byMakeAndModel, pickableFirearms } from './firearms/active';
 import type { PulledTables } from './pull';
 import { ownershipFacts } from './settings/model';
 import { liveRows } from './stats-inputs';
@@ -108,11 +108,16 @@ function latestLicenseRow(
   return latest;
 }
 
-/** `listActiveFirearms`, ordered by make, as the License Check's firearms. */
+/** `listActiveFirearms`, in its order, as the License Check's firearms. */
 function checkFirearms(tables: Pick<PulledTables, 'firearms' | 'licenses'>): LicenseCheckFirearm[] {
   const text = (value: unknown) => (typeof value === 'string' ? value : '');
   return [...pickableFirearms(tables.firearms).values()]
-    .sort((a, b) => (text(a.make) < text(b.make) ? -1 : text(a.make) > text(b.make) ? 1 : 0))
+    .sort((a, b) =>
+      byMakeAndModel(
+        { make: text(a.make), model: text(a.model) },
+        { make: text(b.make), model: text(b.model) },
+      ),
+    )
     .map((row) => {
       const id = String(row.id);
       return {

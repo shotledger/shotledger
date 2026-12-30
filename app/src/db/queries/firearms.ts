@@ -62,7 +62,12 @@ export function getFirearm(db: Database, id: string) {
  * Firearms list's main section read `listActiveFirearms`.
  */
 export function listFirearms(db: Database) {
-  return db.select().from(firearms).where(isNull(firearms.deletedAt)).orderBy(firearms.make).all();
+  return db
+    .select()
+    .from(firearms)
+    .where(isNull(firearms.deletedAt))
+    .orderBy(firearms.make, firearms.model)
+    .all();
 }
 
 /** The firearms the shooter still has: live and not archived (#799). */
@@ -71,7 +76,7 @@ export function listActiveFirearms(db: Database) {
     .select()
     .from(firearms)
     .where(and(isNull(firearms.deletedAt), isNull(firearms.archivedAt)))
-    .orderBy(firearms.make)
+    .orderBy(firearms.make, firearms.model)
     .all();
 }
 

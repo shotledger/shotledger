@@ -12,6 +12,15 @@ export function isArchivedFirearm(row: Record<string, unknown>): boolean {
   return row.archived_at !== null && row.archived_at !== undefined;
 }
 
+/** The order of the phone's firearm queries: by make, then model, compared as SQLite does. */
+export function byMakeAndModel(
+  a: { make: string; model: string },
+  b: { make: string; model: string },
+): number {
+  const compare = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+  return compare(a.make, b.make) || compare(a.model, b.model);
+}
+
 /** The live, unarchived firearms, plus `keepId` when it names an archived one. */
 export function pickableFirearms(
   rows: Rows,

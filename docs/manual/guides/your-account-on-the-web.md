@@ -57,7 +57,7 @@ selection is forgotten when you sign out, reload or close the tab.
 ## Firearms
 
 **Firearms** in the menu lists your firearms as the phone's Firearms tab does,
-ordered by make: each with its weapon type and the same status lines for its
+ordered by make and model: each with its weapon type and the same status lines for its
 license, maintenance, missing details and license activity. Firearms you have
 archived are under **Show Archived**.
 

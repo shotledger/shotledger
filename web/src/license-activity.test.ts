@@ -202,6 +202,15 @@ describe('the License Check on the web (#796)', () => {
     // Only the time-limited permit has a renewal box.
     expect(check!.renewal.map((r) => r.firearmId)).toEqual(['f2']);
   });
+
+  it('lists one make by model, as the phone does', () => {
+    const rows = tables({
+      settings,
+      firearms: [firearm('f1', 'CZ', 'Shadow 2'), firearm('f2', 'CZ', 'P-09')],
+    });
+
+    expect(licenseCheck(rows, NOW)!.firearms.map((f) => f.id)).toEqual(['f2', 'f1']);
+  });
 });
 
 describe("the shooter's weapon groups on the web", () => {

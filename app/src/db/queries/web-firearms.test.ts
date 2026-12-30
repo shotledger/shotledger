@@ -17,7 +17,7 @@ import type { Database } from '../types';
 import { listComplianceSessions } from './compliance';
 import { addFirearmCaliber, listFirearmCalibers } from './firearm-calibers';
 import { addFirearmGroup, listFirearmGroups } from './firearm-groups';
-import { archiveFirearm, createFirearm, listFirearms } from './firearms';
+import { archiveFirearm, createFirearm, listActiveFirearms, listFirearms } from './firearms';
 import { addLicense, latestLicense, listLicenses } from './licenses';
 import { getRoundsSinceMaintenance } from './maintenance-counter';
 import {
@@ -153,6 +153,21 @@ describe('the web firearm pages read what the phone queries return', () => {
     expect(rows.map((row) => row.isArchived)).toEqual(
       listFirearms(db).map((f) => f.archivedAt != null),
     );
+  });
+
+  it('orders one make by model, on the phone and on the web', () => {
+    // Added against model order, so insertion order cannot pass.
+    createFirearm(db, { make: 'CZ', model: 'Shadow 2', weaponType: 'pistol' });
+    createFirearm(db, { make: 'CZ', model: 'P-09', weaponType: 'pistol' });
+    const models = (rows: { make: string; model: string }[]) =>
+      rows.filter((row) => row.make === 'CZ').map((row) => row.model);
+
+    expect(models(listFirearms(db))).toEqual(['P-09', 'Shadow 2']);
+    expect(models(listActiveFirearms(db))).toEqual(['P-09', 'Shadow 2']);
+    expect(firearmsList(pulled(db)).map((row) => row.id)).toEqual(
+      listFirearms(db).map((f) => f.id),
+    );
+    expect(models(firearmsList(pulled(db)))).toEqual(['P-09', 'Shadow 2']);
   });
 
   it('takes the license status from the latest live license (latestLicense)', () => {
