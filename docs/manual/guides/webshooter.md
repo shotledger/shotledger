@@ -88,9 +88,9 @@ answers some requests with errors already.
 
 ## Records
 
-**Settings → Records** shows your personal bests, computed entirely from the
-sessions on this device — imported and hand-logged alike. Nothing is fetched to
-build it.
+**Records**, beside the **Statistics** title, shows your personal bests,
+computed entirely from the sessions on this device — imported and hand-logged
+alike. Nothing is fetched to build it.
 
 There are two sets, because they answer different questions:
 
