@@ -2061,6 +2061,38 @@ a.license-activity:hover > span:first-child {
   margin: 0;
 }
 
+/* The 48px touch target, without making the section header that tall. */
+button.info-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: -12px -12px -12px 0;
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--text-secondary);
+}
+
+.info-popover {
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 16px;
+  color: var(--text);
+  background: var(--background-element);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.info-popover::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.info-popover h2,
+.info-popover p {
+  margin: 0 0 var(--space-two);
+}
+
 .firearm-criterion {
   display: grid;
   justify-items: start;
