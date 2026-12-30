@@ -65,6 +65,24 @@ describe('listCompetitionResultsForStats', () => {
     expect(results[0]!.beforeFinalSeriesCount).toBe(7);
   });
 
+  it('does not count the series a partly logged Full Match left unshot', () => {
+    const session = createSession(db, {
+      name: 'KM',
+      type: 'competition',
+      disciplineId: 'spsf-precision',
+      weaponGroup: 'spsf:C',
+      startedAt: '2026-05-10T09:00:00.000Z',
+    });
+    for (let i = 1; i <= 7; i += 1) {
+      const s = addSeries(db, { sessionId: session.id, position: i });
+      if (i <= 2) addShot(db, { seriesId: s.id, position: 1, valueTenths: 90 });
+    }
+    const results = listCompetitionResultsForStats(db);
+    expect(results[0]!.beforeFinalSeriesCount).toBe(2);
+    expect(results[0]!.totalSeriesCount).toBe(2);
+    expect(personalBests(results).size).toBe(0);
+  });
+
   it('excludes training sessions and non-precision/milsnabb disciplines', () => {
     createSession(db, {
       name: 'Training',
@@ -104,6 +122,25 @@ describe('listFreeformSessionsForPb', () => {
     expect(rows[0]!.seriesTenths).toEqual([190]);
   });
 
+  it('leaves out series nothing was shot in, and a session with none shot', () => {
+    const base = {
+      name: 'Training',
+      type: 'training',
+      disciplineId: 'spsf-precision',
+      weaponGroup: 'spsf:C',
+      startedAt: '2026-05-10T09:00:00.000Z',
+    } as const;
+    const partly = createSession(db, base);
+    const shot = addSeries(db, { sessionId: partly.id, position: 1 });
+    addShot(db, { seriesId: shot.id, position: 1, valueTenths: 0 });
+    addSeries(db, { sessionId: partly.id, position: 2 });
+    const unshot = createSession(db, base);
+    addSeries(db, { sessionId: unshot.id, position: 1 });
+
+    const rows = listFreeformSessionsForPb(db);
+    expect(rows.map((row) => [row.sessionId, row.seriesTenths])).toEqual([[partly.id, [0]]]);
+  });
+
   it('includes any series count (not just 7), unlike the official PB path', () => {
     const session = createSession(db, {
       name: 'Training',
@@ -113,8 +150,10 @@ describe('listFreeformSessionsForPb', () => {
       shooterClass: '2',
       startedAt: '2026-05-10T09:00:00.000Z',
     });
-    addSeries(db, { sessionId: session.id, position: 1 });
-    addSeries(db, { sessionId: session.id, position: 2 });
+    for (const position of [1, 2]) {
+      const s = addSeries(db, { sessionId: session.id, position });
+      addShot(db, { seriesId: s.id, position: 1, valueTenths: 90 });
+    }
     const rows = listFreeformSessionsForPb(db);
     expect(rows[0]!.seriesTenths).toHaveLength(2);
   });

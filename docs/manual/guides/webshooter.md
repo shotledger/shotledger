@@ -99,7 +99,8 @@ There are two sets, because they answer different questions:
   twelve. A training session, or a competition you logged partly, is not an
   official best however good the score.
 - **Your own bests** ignore all of that and look at every session you logged —
-  best five series, best ten, best whole session.
+  best five series, best ten, best whole session. A series you have not shot
+  yet, such as one **Full Match** laid out, is not counted in either set.
 - **Fältskjutning bests** are kept per weapon group and **number of stations
   that counted**, because hits out of eight stations and out of ten are not
   the same scale. A ten-station championship with two stations scratched is an

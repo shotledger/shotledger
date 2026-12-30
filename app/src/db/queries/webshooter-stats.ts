@@ -70,8 +70,12 @@ export function listCompetitionResultsForStats(db: Database): CompetitionResultF
     });
 
     const scored = sessionResults(forResults);
-    const beforeFinalSeriesCount = seriesRows.filter((r) => !r.isFinal && r.isSighter === 0).length;
-    const totalSeriesCount = seriesRows.filter((r) => r.isSighter === 0).length;
+    // A Full Match lays out every series up front; an unshot one is not a result.
+    const shotSeries = forResults.filter(
+      (s) => !s.isSighter && (s.totalOverride !== null || s.shots.length > 0),
+    );
+    const beforeFinalSeriesCount = shotSeries.filter((s) => !s.isFinal).length;
+    const totalSeriesCount = shotSeries.length;
     const innerTens = sessionInnerTenCount(
       seriesRows.map((row) => ({
         isSighter: row.isSighter === 1,
@@ -109,7 +113,7 @@ export interface FreeformSessionRow {
 }
 
 /**
- * Freeform local PB input (§B.5): every non-sighter, non-final series total
+ * Freeform local PB input (§B.5): every shot non-sighter, non-final series total
  * from EVERY session (training or competition, any series count) —
  * deliberately broader than `listCompetitionResultsForStats`, since §B.5
  * exists precisely to not hide training data from PB tracking.
@@ -131,18 +135,19 @@ export function listFreeformSessionsForPb(db: Database): FreeformSessionRow[] {
         ),
       )
       .all();
-    if (seriesRows.length === 0) continue;
 
-    const seriesTenths = seriesRows.map((row) => {
+    const shotSeries = seriesRows.flatMap((row) => {
       if (row.isTotalOverride === 1 && row.totalOverrideTenths !== null)
-        return row.totalOverrideTenths;
+        return [{ row, tenths: row.totalOverrideTenths }];
       const seriesShots = db
         .select()
         .from(shots)
         .where(and(eq(shots.seriesId, row.id), isNull(shots.deletedAt)))
         .all();
-      return sumValueTenths(seriesShots.map((s) => ({ valueTenths: s.valueTenths })));
+      return seriesShots.length > 0 ? [{ row, tenths: sumValueTenths(seriesShots) }] : [];
     });
+    if (shotSeries.length === 0) continue;
+    const seriesTenths = shotSeries.map((s) => s.tenths);
     results.push({
       sessionId: session.id,
       disciplineId: session.disciplineId,
@@ -152,10 +157,10 @@ export function listFreeformSessionsForPb(db: Database): FreeformSessionRow[] {
       seriesTenths,
       tieBreakTenths: tieBreakTenths(
         session.disciplineId,
-        seriesRows.map((row, index) => ({
+        shotSeries.map(({ row, tenths }) => ({
           stage: seriesStage(session.programId, row.position),
           isSighter: false,
-          totalTenths: seriesTenths[index]!,
+          totalTenths: tenths,
         })),
       ),
     });
