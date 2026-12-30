@@ -161,6 +161,39 @@ function RootStack() {
         name="stats/records"
         options={{ presentation: 'modal', headerShown: true, title: t('webshooter.recordsTitle') }}
       />
+      <Stack.Screen
+        name="regulations"
+        options={{ presentation: 'modal', headerShown: true, title: t('regulations.title') }}
+      />
+      <Stack.Screen
+        name="photos"
+        options={{ presentation: 'modal', headerShown: true, title: t('photos.title') }}
+      />
+      <Stack.Screen
+        name="about/index"
+        options={{ presentation: 'modal', headerShown: true, title: t('about.title') }}
+      />
+      <Stack.Screen name="external/[id]" options={{ presentation: 'modal', headerShown: true }} />
+      <Stack.Screen
+        name="session/[id]/share"
+        options={{ presentation: 'modal', headerShown: true, title: t('share.title') }}
+      />
+      <Stack.Screen
+        name="webshooter/starts"
+        options={{ presentation: 'modal', headerShown: true, title: t('webshooter.startsTitle') }}
+      />
+      <Stack.Screen
+        name="webshooter/import/index"
+        options={{
+          presentation: 'modal',
+          headerShown: true,
+          title: t('webshooter.importBrowseTitle'),
+        }}
+      />
+      <Stack.Screen
+        name="webshooter/import/[competitionId]"
+        options={{ presentation: 'modal', headerShown: true, title: t('webshooter.reviewTitle') }}
+      />
       <Stack.Screen name="dev" />
     </Stack>
   );
