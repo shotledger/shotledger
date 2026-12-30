@@ -19,7 +19,7 @@ import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { uuidv7 } from 'uuidv7';
 
-import { COMPETITION_LEVELS } from '../../../app/src/features/session/labels';
+import { COMPETITION_LEVELS, weaponGroupName } from '../../../app/src/features/session/labels';
 import { currentUserId, loadTables, pushRows } from '../api';
 import { faltSendsTheSame, type FaltForm } from '../entry/falt-model';
 import { FaltStations } from '../entry/falt-stations';
@@ -426,7 +426,7 @@ export function SessionEdit({
                   label={t('session.weaponGroup')}
                   options={[
                     { value: NONE, label: t('session.none') },
-                    ...groups.map((g) => ({ value: g.id, label: g.label })),
+                    ...groups.map((g) => ({ value: g.id, label: weaponGroupName(t, g.id) })),
                   ]}
                   value={form.weaponGroup ?? NONE}
                   onChange={(v) => set('weaponGroup', v || null)}

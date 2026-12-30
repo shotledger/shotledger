@@ -17,7 +17,6 @@ import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
-import { weaponGroupLabel } from '@shotledger/shared';
 
 import { db } from '@/db/client';
 import { listSeriesPhotos } from '@/db/queries/photos';
@@ -31,7 +30,7 @@ import {
   type PhotoFacet,
   type PhotoFacetSelection,
 } from '@/features/photos/filter';
-import { disciplineLabel } from '@/features/session/labels';
+import { disciplineLabel, weaponGroupName } from '@/features/session/labels';
 import { seriesLabel } from '@/features/session/series-label';
 import { shareExistingFile } from '@/platform/share-file';
 import { resolveSeriesPhotoUri, seriesPhotoGone } from '@/platform/sync-photos';
@@ -58,8 +57,10 @@ export default function PhotosScreen() {
           type: photo.sessionType,
           startedAt: photo.startedAt,
         }),
+        disciplineName: photo.disciplineId ? disciplineLabel(t, photo.disciplineId) : undefined,
+        weaponGroupName: photo.weaponGroup ? weaponGroupName(t, photo.weaponGroup) : undefined,
       })),
-    [sessionName],
+    [sessionName, t],
   );
   // Firearm ids are what the rows carry; the chips have to say make + model.
   const firearmNames = useMemo(() => {
@@ -143,7 +144,7 @@ export default function PhotosScreen() {
       {facetRow('location', (value) => value)}
       {facetRow('disciplineId', (value) => disciplineLabel(t, value))}
       {facetRow('firearmId', (value) => firearmNames[value] ?? value)}
-      {facetRow('weaponGroup', (value) => weaponGroupLabel(value))}
+      {facetRow('weaponGroup', (value) => weaponGroupName(t, value))}
 
       <ThemedText type="small" themeColor="textSecondary" testID="photos-count">
         {t('photos.count', { shown, total: all.length })}

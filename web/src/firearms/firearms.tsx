@@ -8,12 +8,12 @@
 // web"). The phone's Ammunition segment is here as a read-only list (#959,
 // ammo.ts); the lot's page on the phone is its edit form, so the web has none.
 import { resolveActiveSightSetting, sightTurnsBetween } from '@shotledger/shared/src/firearms';
-import { weaponGroupLabel } from '@shotledger/shared/src/disciplines';
 import { localDayStartIso } from '@shotledger/shared/src/dates';
 import { readAccountSettings } from '@shotledger/shared/src/sync-client/account-settings';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { weaponGroupName } from '../../../app/src/features/session/labels';
 import { licenseActivityKey } from '../../../app/src/features/compliance/activity-key';
 import { nextSessionDeadline } from '../../../app/src/features/compliance/next-session';
 import {
@@ -526,10 +526,10 @@ function Detail({ detail, shown }: { detail: FirearmDetail; shown: Shown }) {
             {detail.groups.map((group) => (
               <Item
                 key={group.id}
-                title={weaponGroupLabel(group.groupId)}
+                title={weaponGroupName(t, group.groupId)}
                 lines={
                   group.isDefaultForGroup
-                    ? [t('firearms.defaultForGroup', { group: weaponGroupLabel(group.groupId) })]
+                    ? [t('firearms.defaultForGroup', { group: weaponGroupName(t, group.groupId) })]
                     : []
                 }
               />

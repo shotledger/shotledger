@@ -29,6 +29,7 @@ import { uuidv7 } from 'uuidv7';
 import {
   COMPETITION_LEVELS,
   disciplineLabel,
+  weaponGroupName,
   matchFormatLabel,
   type CompetitionLevel,
 } from '../../../app/src/features/session/labels';
@@ -615,7 +616,7 @@ export function Entry({
                   <option value="">{t('session.none')}</option>
                   {groups.map((g) => (
                     <option key={g.id} value={g.id}>
-                      {g.label}
+                      {weaponGroupName(t, g.id)}
                     </option>
                   ))}
                 </select>

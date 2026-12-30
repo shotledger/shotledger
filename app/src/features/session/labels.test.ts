@@ -6,7 +6,7 @@ import { getProgram, type Program } from '@shotledger/shared';
 import en from '@/i18n/en.json';
 import sv from '@/i18n/sv.json';
 
-import { matchFormatHint, matchFormatLabel } from './labels';
+import { matchFormatHint, matchFormatLabel, weaponGroupName } from './labels';
 
 // Renders the key plus its interpolated values, so a test can assert on both
 // which string was chosen and what was put into it.
@@ -20,6 +20,15 @@ const t = ((key: string, options?: Record<string, unknown>) =>
   options && 'series' in options
     ? `${key}(${options.series},${options.times})`
     : key) as unknown as TFunction;
+
+describe('weaponGroupName', () => {
+  it('translates the air gun and leaves the letter groups alone (#1006)', () => {
+    expect(weaponGroupName(t, 'generic:airgun')).toBe('homeA.airgun');
+    expect(weaponGroupName(t, 'spsf:C')).toBe('C');
+    expect(weaponGroupName(t, 'spsf:A-opt')).toBe('A Opt');
+    expect(weaponGroupName(t, 'nope')).toBe('');
+  });
+});
 
 describe('matchFormatLabel', () => {
   it('names the chips for the format, not for the program', () => {

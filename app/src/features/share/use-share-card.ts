@@ -18,6 +18,7 @@ import { formatShotValue } from '@/components/shot-chips';
 import { formatDate } from '@/features/dates/format';
 import { formatTotalScore } from '@/features/stats/format-total-score';
 import { disciplineLabel } from '@/features/session/labels';
+import { formatGroupAndClassWords } from '@/features/sessions/session-row-format';
 import { type SessionDetail, type SeriesRow } from '@/features/session/use-session-detail';
 import { seriesLabel } from '@/features/session/series-label';
 
@@ -42,7 +43,10 @@ export function buildSessionShareCardModel(
     appName: APP_NAME,
     dateLabel: formatDate(session.startedAt, locale),
     disciplineLabel: disciplineLabel(t, session.disciplineId),
-    weaponLabel: formatGroupAndClass(session.weaponGroup, session.shooterClass) || null,
+    weaponLabel:
+      session.weaponGroup === 'generic:airgun'
+        ? formatGroupAndClassWords(t, session.weaponGroup, session.shooterClass)
+        : formatGroupAndClass(session.weaponGroup, session.shooterClass) || null,
     firearmLabel: firearm ? `${firearm.make} ${firearm.model}` : null,
     totalLabel: formatTotalScore(detail.results.totalTenths, { mode: detail.scoringMode }),
     averageLabel:

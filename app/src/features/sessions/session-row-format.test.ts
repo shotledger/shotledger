@@ -104,7 +104,7 @@ describe('formatGroupAndClassWords', () => {
     expect(formatGroupAndClassWords(t, 'spsf:C', '2')).toBe('Weapon group C, class 2');
     expect(formatGroupAndClassWords(t, 'spsf:A-opt', null)).toBe('Weapon group A Opt');
     expect(formatGroupAndClassWords(t, null, 'Dam1')).toBe('Class Dam 1');
-    expect(formatGroupAndClassWords(t, 'generic:airgun', null)).toBe('Air gun');
+    expect(formatGroupAndClassWords(t, 'generic:airgun', null)).toBe('Airgun');
     expect(formatGroupAndClassWords(t, null, null)).toBeNull();
   });
 

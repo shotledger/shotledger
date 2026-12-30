@@ -19,6 +19,9 @@ export interface GalleryPhoto {
   firearmMake: string | null;
   firearmModel: string | null;
   weaponGroup: string | null;
+  /** As the gallery prints them, so the search matches what is on screen. */
+  disciplineName?: string;
+  weaponGroupName?: string;
 }
 
 /** The facets the gallery can narrow by, beyond free text and date. */
@@ -56,6 +59,8 @@ export function searchPhotos(photos: readonly GalleryPhoto[], query: string): Ga
         photo.firearmMake ?? '',
         photo.firearmModel ?? '',
         photo.weaponGroup ?? '',
+        photo.disciplineName ?? '',
+        photo.weaponGroupName ?? '',
       ].join(' '),
     );
     return terms.every((term) => haystack.includes(term));

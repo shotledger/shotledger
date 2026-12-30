@@ -42,6 +42,12 @@ describe('recapText', () => {
     expect(text.basis).toMatch(/same discipline/);
   });
 
+  it('marks a tie in an integer session with ± rather than a bare 0 (#1009)', () => {
+    const tie = { sessionId: 'r', startedAt: '2026-09-14', totalTenths: 2840 };
+    const text = recapText(t, recap({ record: tie }), (iso) => iso);
+    expect(text.record.difference).toBe('This session ±0');
+  });
+
   it('keeps a decimal session in decimals, and says one session in the singular', () => {
     const text = recapText(
       t,
@@ -54,8 +60,8 @@ describe('recapText', () => {
       (iso) => iso,
     );
     expect(text.recent.detail).toBe('Last session');
-    expect(text.recent.difference).toBe('This session 0.0');
+    expect(text.recent.difference).toBe('This session ±0.0');
     expect(text.record.value).toBe('290.5');
-    expect(text.record.difference).toBe('This session 0.0');
+    expect(text.record.difference).toBe('This session ±0.0');
   });
 });

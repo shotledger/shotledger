@@ -31,6 +31,12 @@ describe('searchPhotos', () => {
     photo({ seriesId: 'c', sessionName: 'Fält', location: null, disciplineId: 'spsf-falt' }),
   ];
 
+  it('finds a photo by the names the gallery shows, not only the stored ids', () => {
+    const shown = [photo({ disciplineName: 'Fältskjutning', weaponGroupName: 'Luftvapen' })];
+    expect(searchPhotos(shown, 'fältskjutning')).toHaveLength(1);
+    expect(searchPhotos(shown, 'luftvapen')).toHaveLength(1);
+  });
+
   it('returns everything for an empty or blank query', () => {
     expect(searchPhotos(photos, '')).toHaveLength(3);
     expect(searchPhotos(photos, '   ')).toHaveLength(3);

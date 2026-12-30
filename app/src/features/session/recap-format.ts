@@ -27,6 +27,12 @@ export interface RecapText {
   basis: string;
 }
 
+/** A tie says "±0": a bare 0 reads as this session's score (#1009). */
+function delta(value: number, digits: number): string {
+  const text = signed(value, digits);
+  return Number(text) === 0 ? `±${text}` : text;
+}
+
 export function recapText(
   t: TFunction,
   recap: SessionRecap,
@@ -42,13 +48,13 @@ export function recapText(
       label: t('recap.recentAverage'),
       detail: t('recap.recentCount', { count: recap.recent.sessionCount }),
       value: tenthsToScore(recap.recent.meanTenths).toFixed(1),
-      difference: t('recap.difference', { delta: signed(recentDifference, 1) }),
+      difference: t('recap.difference', { delta: delta(recentDifference, 1) }),
     },
     record: {
       label: t('recap.record'),
       detail: formatDate(recap.record.startedAt),
       value: formatTotalScore(recap.record.totalTenths, { mode }),
-      difference: t('recap.difference', { delta: signed(recordDifference, totalDigits) }),
+      difference: t('recap.difference', { delta: delta(recordDifference, totalDigits) }),
     },
     basis: t('recap.basis'),
   };
