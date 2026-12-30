@@ -146,6 +146,27 @@ export default tseslint.config(
     },
   },
   {
+    // Drizzle's expo-sqlite driver leaves a raw `.get()` statement open, which
+    // blocks VACUUM INTO, so backup and restore fail (#1001).
+    files: ['app/src/**/*.{ts,tsx}'],
+    ignores: ['app/src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name='get'] > TaggedTemplateExpression.arguments[tag.name='sql']",
+          message: 'Use .all(sql`…`)[0]: a raw .get() leaves the statement open (#1001).',
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='get'] > CallExpression.arguments[callee.object.name='sql']",
+          message: 'Use .all(sql…)[0]: a raw .get() leaves the statement open (#1001).',
+        },
+      ],
+    },
+  },
+  {
     // web: the browser app (ARCHITECTURE.md § Web app), React DOM.
     files: ['web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },

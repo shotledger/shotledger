@@ -48,7 +48,7 @@ describe('FK3 enableForeignKeys', () => {
 
   it('throws when the read-back still says off', () => {
     const db = createTestDb({ foreignKeys: false });
-    const ignoring: PragmaConnection = { run: () => undefined, get: (q) => db.get(q) };
+    const ignoring: PragmaConnection = { run: () => undefined, all: (q) => db.all(q) };
     expect(() => enableForeignKeys(ignoring)).toThrow(new Error(OFF_ERROR));
   });
 });
