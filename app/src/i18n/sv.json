@@ -683,7 +683,7 @@
     "criterionNextSessionBy": "Nästa pass med det här vapnet senast {{date}} för att det ska förbli uppfyllt.",
     "check": {
       "title": "Licenskontroll",
-      "off": "Skjutaktivitet är avstängt. Slå på det under Efterlevnad för att se var du står.",
+      "off": "Licensaktivitet är avstängd. Slå på den under Efterlevnad för att se var du står.",
       "purchaseTitle": "Nyförvärv",
       "purchaseHint": "Det din förening intygar när du ansöker om att få förvärva ett enhandsvapen.",
       "renewalTitle": "Förnyelse",
