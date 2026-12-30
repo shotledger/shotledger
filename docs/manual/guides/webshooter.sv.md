@@ -93,9 +93,9 @@ svarar redan på vissa förfrågningar med fel.
 
 ## Rekord
 
-**Inställningar → Rekord** visar dina personbästa, beräknade helt från passen
-på den här enheten — importerade såväl som handloggade. Ingenting hämtas för
-att bygga listan.
+**Rekord**, bredvid rubriken **Statistik**, visar dina personbästa, beräknade
+helt från passen på den här enheten — importerade såväl som handloggade.
+Ingenting hämtas för att bygga listan.
 
 Det finns två uppsättningar, eftersom de svarar på olika frågor:
 
