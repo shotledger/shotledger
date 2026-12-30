@@ -104,7 +104,9 @@ Det finns två uppsättningar, eftersom de svarar på olika frågor:
   alla tolv. Ett träningspass, eller en tävling du loggat delvis, är inte ett
   officiellt bästa hur bra resultatet än är.
 - **Dina egna bästa** bortser från allt det och tittar på varje pass du loggat
-  — bästa fem serier, bästa tio, bästa hela pass.
+  — bästa fem serier, bästa tio, bästa hela pass. En serie du inte skjutit än,
+  till exempel en som **Hela matchen** lagt upp, räknas inte i någon av
+  uppsättningarna.
 - **Personbästa i fältskjutning** hålls per vapengrupp och **antal stationer
   som räknades**, eftersom träffar av åtta stationer och av tio inte är samma
   skala. Ett mästerskap på tio stationer där två ströks är ett resultat på åtta
