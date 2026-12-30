@@ -1588,6 +1588,7 @@
     "shell": {
       "menu": "Main",
       "sidebar": "Sidebar",
+      "settingsTab": "Settings",
       "skipToContent": "Skip to Content",
       "version": "Version",
       "sourceCode": "Source Code"
