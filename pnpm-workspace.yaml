@@ -67,5 +67,5 @@ overrides:
   uuid: 14.0.3
   esbuild: 0.28.2
   # Parents still ask for older majors, so Renovate cannot reach the fixed versions.
-  'minimatch@>=7.0.0 <11.0.8': 11.0.20
+  'minimatch@>=7.0.0 <11.0.8': 11.0.25
   'glob@>=9.0.0 <14.0.6': 15.0.9
