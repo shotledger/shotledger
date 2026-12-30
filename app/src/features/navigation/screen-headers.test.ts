@@ -2,7 +2,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const routes = join(__dirname, '../../app');
-const layout = readFileSync(join(routes, '_layout.tsx'), 'utf8');
+// Comments are dropped, so a commented-out registration does not count.
+const layout = readFileSync(join(routes, '_layout.tsx'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm,
+  '',
+);
 
 /** Screens that draw their own way back, so need no header bar. */
 const OWN_WAY_BACK = ['session/[id]/photo'];
