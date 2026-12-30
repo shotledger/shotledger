@@ -3,6 +3,7 @@
 // not-importable) with a per-row confirm — no write happens before this
 // screen's confirm button, and there is deliberately no "import everything"
 // action (§A.1's own "Done when" criterion).
+import { weaponGroupLabel } from '@shotledger/shared/src/disciplines';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -98,7 +99,7 @@ export default function WebshooterImportReviewScreen() {
             <Card key={item.row.id}>
               <ThemedText type="smallBold">{item.candidate.competitionName}</ThemedText>
               <ThemedText type="small" themeColor="textSecondary">
-                {[item.candidate.weaponGroup, item.candidate.shooterClass]
+                {[weaponGroupLabel(item.candidate.weaponGroup), item.candidate.shooterClass]
                   .filter(Boolean)
                   .join(' ')}
                 {' · '}
