@@ -66,6 +66,8 @@ overrides:
   decode-uri-component: 0.5.1
   uuid: 14.0.3
   esbuild: 0.28.2
+  # wrangler pins its own copy; a second one installs drizzle-orm twice and breaks type checking.
+  '@cloudflare/workers-types': 5.20261217.1
   # Parents still ask for older majors, so Renovate cannot reach the fixed versions.
   'minimatch@>=7.0.0 <11.0.8': 11.0.25
   'glob@>=9.0.0 <14.0.6': 15.0.14
