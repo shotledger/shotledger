@@ -181,6 +181,7 @@ export default function AmmoLotDetailScreen() {
         title={t('formsA.details')}
         summary={t(isHandload ? 'formsA.ammoDetailsSummaryHandload' : 'formsA.ammoDetailsSummary')}
         testID="ammo-details"
+        reveal={attempted && !measuresOk}
       >
         <View style={styles.fields}>
           <ThemedText type="smallBold">{t('ammo.purchasedOn')}</ThemedText>

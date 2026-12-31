@@ -99,4 +99,17 @@ describe('Edit ammo lot', () => {
     expect(mockRouter.back).not.toHaveBeenCalled();
     expect(getAmmoLot(db, lot.id)).toMatchObject({ velocityMps: null });
   });
+
+  it('opens Details when Save is refused for a value folded away (#1004)', async () => {
+    await open();
+    const details = screen.getByRole('button', { name: /Details/ });
+    await fireEvent.press(details);
+    await type('Velocity (m/s)', '30o');
+    await fireEvent.press(details);
+    expect(details).toHaveProp('accessibilityState', { expanded: false });
+
+    await fireEvent.press(save());
+
+    expect(details).toHaveProp('accessibilityState', { expanded: true });
+  });
 });

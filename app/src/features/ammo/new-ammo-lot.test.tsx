@@ -152,6 +152,20 @@ describe('New ammo lot', () => {
     expect(listAmmoLots(db)[0]).toMatchObject({ quantity: null, bulletWeightGr: null });
   });
 
+  it('opens Details when Create is refused for a value folded away (#1004)', async () => {
+    await renderWithProviders(<NewAmmoLotScreen />);
+    await openDetails();
+    await type('Label', 'Practice box');
+    await type('Bullet Weight (gr)', 'heavy');
+    await openDetails(); // closes it again
+    const details = screen.getByTestId('ammo-details');
+    expect(details).toHaveProp('accessibilityState', { expanded: false });
+
+    await fireEvent.press(create());
+
+    expect(details).toHaveProp('accessibilityState', { expanded: true });
+  });
+
   it('shows power factor and muzzle energy once weight and velocity are both in', async () => {
     await renderWithProviders(<NewAmmoLotScreen />);
     await openDetails();
