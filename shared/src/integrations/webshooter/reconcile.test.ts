@@ -198,14 +198,14 @@ describe('findHeuristicCandidates — the local day of startedAt', () => {
     expect(findHeuristicCandidates(existing, timed).map((s) => s.id)).toEqual(['a']);
   });
 
-  it('matches exactly what the old caller-converts path matched', () => {
+  it('matches exactly what the old caller-converts path matched', async () => {
     // Before: listHeuristicMatchCandidates converted startedAt with the local-day
     // helper and the matcher sliced that day. Now the matcher converts the instant.
     const viaOldPath = (startedAt: string, day: string) =>
       localDayOf(startedAt).slice(0, 10) === day;
     const minMs = new Date(2024, 0, 1).getTime();
     const maxMs = new Date(2030, 11, 31).getTime();
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.integer({ min: minMs, max: maxMs }),
         fc.integer({ min: -36, max: 36 }),

@@ -45,8 +45,8 @@ describe('buildClientChange', () => {
     expect(change?.deletedAt).toBe('d1');
   });
 
-  it('property: the result always parses as a ClientChange', () => {
-    fc.assert(
+  it('property: the result always parses as a ClientChange', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...SYNC_TABLE_NAMES),
         fc.string({ minLength: 1, maxLength: 8 }),

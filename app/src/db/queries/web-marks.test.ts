@@ -148,8 +148,8 @@ function seed(db: Database, sessions: SessionSpec[]): string[] {
 
 describe('web marks against the phone', () => {
   // The timeout: about 3.6 s under coverage, too close to the 5 s default (#970).
-  it('S13 the same marks by session, so the same cross-session group, for any data', () => {
-    fc.assert(
+  it('S13 the same marks by session, so the same cross-session group, for any data', async () => {
+    await fc.assert(
       fc.property(fc.array(sessionSpec, { minLength: 1, maxLength: 4 }), (sessions) => {
         const db = createTestDb();
         seed(db, sessions);
@@ -166,8 +166,8 @@ describe('web marks against the phone', () => {
     );
   }, 30_000);
 
-  it('S13 the same marks per session, so the same Group view', () => {
-    fc.assert(
+  it('S13 the same marks per session, so the same Group view', async () => {
+    await fc.assert(
       fc.property(fc.array(sessionSpec, { minLength: 1, maxLength: 3 }), (sessions) => {
         const db = createTestDb();
         const ids = seed(db, sessions);

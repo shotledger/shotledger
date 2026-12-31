@@ -66,8 +66,8 @@ const sessionSpec = fc.record({
 });
 
 describe('web lot comparison against the phone', () => {
-  it('is the same comparison for any sessions, lots and marks', () => {
-    fc.assert(
+  it('is the same comparison for any sessions, lots and marks', async () => {
+    await fc.assert(
       fc.property(
         fc.array(sessionSpec, { minLength: 1, maxLength: 5 }),
         fc.boolean(),

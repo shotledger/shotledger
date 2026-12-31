@@ -116,8 +116,8 @@ function expected(nodes: readonly Node[], invalid: ReadonlySet<number>): number[
 }
 
 describe('familyRefusals over generated trees', () => {
-  it('refuses exactly the expected family', () => {
-    fc.assert(
+  it('refuses exactly the expected family', async () => {
+    await fc.assert(
       fc.property(withInvalid, ({ nodes, invalid }) => {
         const invalidSet = new Set(invalid);
         const result = familyRefusals(
@@ -129,8 +129,8 @@ describe('familyRefusals over generated trees', () => {
     );
   });
 
-  it('a push with no invalid row is unaffected', () => {
-    fc.assert(
+  it('a push with no invalid row is unaffected', async () => {
+    await fc.assert(
       fc.property(forest, (nodes) => {
         expect(
           familyRefusals(
@@ -142,8 +142,8 @@ describe('familyRefusals over generated trees', () => {
     );
   });
 
-  it('tombstones are never refused, whichever rows are invalid', () => {
-    fc.assert(
+  it('tombstones are never refused, whichever rows are invalid', async () => {
+    await fc.assert(
       fc.property(
         withInvalid,
         fc.array(fc.boolean(), { maxLength: 40 }),

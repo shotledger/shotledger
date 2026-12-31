@@ -21,8 +21,8 @@ describe('windowStart', () => {
     expect(windowStart(1_000_000_123, 60_000)).toBe(999_960_000);
   });
 
-  it('property: result never exceeds nowMs', () => {
-    fc.assert(
+  it('property: result never exceeds nowMs', async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: 10_000_000_000 }),
         fc.integer({ min: 1, max: 10_000_000 }),
@@ -33,8 +33,8 @@ describe('windowStart', () => {
     );
   });
 
-  it('property: result is a window boundary less than one window before nowMs', () => {
-    fc.assert(
+  it('property: result is a window boundary less than one window before nowMs', async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: 10_000_000_000 }),
         fc.integer({ min: 1, max: 10_000_000 }),
@@ -47,8 +47,8 @@ describe('windowStart', () => {
     );
   });
 
-  it('property: result is idempotent under re-application to its own output', () => {
-    fc.assert(
+  it('property: result is idempotent under re-application to its own output', async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: 10_000_000_000 }),
         fc.integer({ min: 1, max: 10_000_000 }),

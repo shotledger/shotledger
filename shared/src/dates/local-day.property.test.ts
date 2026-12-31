@@ -34,8 +34,8 @@ function format(day: { year: number; month: number; day: number }): string {
 }
 
 describe('local-day properties', () => {
-  it('every instant lies within the bounds of its own local day', () => {
-    fc.assert(
+  it('every instant lies within the bounds of its own local day', async () => {
+    await fc.assert(
       fc.property(instant, (now) => {
         const day = localDayOf(now.toISOString());
         expect(localDayStartIso(day) <= now.toISOString()).toBe(true);
@@ -44,8 +44,8 @@ describe('local-day properties', () => {
     );
   });
 
-  it('a day round-trips through its start and its end', () => {
-    fc.assert(
+  it('a day round-trips through its start and its end', async () => {
+    await fc.assert(
       fc.property(calendarDay, (parts) => {
         const day = format(parts);
         expect(localDayOf(localDayStartIso(day))).toBe(day);
@@ -54,8 +54,8 @@ describe('local-day properties', () => {
     );
   });
 
-  it('consecutive days tile time with no gap or overlap', () => {
-    fc.assert(
+  it('consecutive days tile time with no gap or overlap', async () => {
+    await fc.assert(
       fc.property(calendarDay, (parts) => {
         const day = format(parts);
         const end = Date.parse(localDayEndIso(day));
@@ -65,16 +65,16 @@ describe('local-day properties', () => {
     );
   });
 
-  it('parseLocalDay reads back every real day it is given', () => {
-    fc.assert(
+  it('parseLocalDay reads back every real day it is given', async () => {
+    await fc.assert(
       fc.property(calendarDay, (parts) => {
         expect(parseLocalDay(format(parts))).toEqual(parts);
       }),
     );
   });
 
-  it('parseLocalDay refuses a day of the month past the end of that month', () => {
-    fc.assert(
+  it('parseLocalDay refuses a day of the month past the end of that month', async () => {
+    await fc.assert(
       fc.property(calendarDay, fc.integer({ min: 1, max: 9 }), (parts, extra) => {
         const daysInMonth = new Date(Date.UTC(parts.year, parts.month, 0)).getUTCDate();
         const day = daysInMonth + extra;
@@ -84,8 +84,8 @@ describe('local-day properties', () => {
     );
   });
 
-  it('calendarDaysUntil is zero at every instant of that local day', () => {
-    fc.assert(
+  it('calendarDaysUntil is zero at every instant of that local day', async () => {
+    await fc.assert(
       fc.property(instant, (now) => {
         const day = parseLocalDay(localToday(now));
         expect(day).not.toBeNull();
@@ -94,8 +94,8 @@ describe('local-day properties', () => {
     );
   });
 
-  it('calendarDaysUntil is a whole number that grows by one per day ahead', () => {
-    fc.assert(
+  it('calendarDaysUntil is a whole number that grows by one per day ahead', async () => {
+    await fc.assert(
       fc.property(instant, calendarDay, (now, parts) => {
         const days = calendarDaysUntil(parts, now);
         expect(Number.isInteger(days)).toBe(true);

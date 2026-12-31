@@ -286,7 +286,7 @@ describe('building the push', () => {
     ]);
   });
 
-  it('B7 property: exactly the differing keys are pushed, each value round-trips', () => {
+  it('B7 property: exactly the differing keys are pushed, each value round-trips', async () => {
     const variants = PROFILE_SELECTIONS.flatMap(
       (selection) => getProfileDefinition(selection)?.variants.map((v) => v.id) ?? [],
     );
@@ -313,7 +313,7 @@ describe('building the push', () => {
           const ids = offers(s.complianceProfile);
           return ids.length === 0 || ids.includes(s.complianceProfileVariant);
         });
-    fc.assert(
+    await fc.assert(
       fc.property(
         settings([...PROFILE_SELECTIONS, null]),
         settings([...PROFILE_SELECTIONS]),

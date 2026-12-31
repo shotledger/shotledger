@@ -164,8 +164,8 @@ describe('faltPbGroupKey / parseFaltPbGroupKey', () => {
     expect(parseFaltPbGroupKey(faltPbGroupKey(ungrouped))).toEqual(ungrouped);
   });
 
-  it('round-trips any group (property)', () => {
-    fc.assert(
+  it('round-trips any group (property)', async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           disciplineId: fc.stringMatching(/^[a-z][a-z-]{0,15}$/),

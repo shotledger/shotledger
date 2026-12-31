@@ -103,12 +103,12 @@ describe('formatSeriesText', () => {
     expect(formatSeriesText([], 'integer')).toBe('');
   });
 
-  it('T6 property: format then parse is the identity', () => {
+  it('T6 property: format then parse is the identity', async () => {
     for (const [mode, arbitrary] of [
       ['integer', integerShot],
       ['decimal', decimalShot],
     ] as const) {
-      fc.assert(
+      await fc.assert(
         fc.property(fc.array(arbitrary, { maxLength: 12 }), (shots) => {
           expect(parseSeriesText(formatSeriesText(shots, mode), mode)).toEqual({
             ok: true,
@@ -150,9 +150,9 @@ const nearToken = fc.oneof(
 );
 
 describe('parse agrees with the keypad', () => {
-  it('T7 property: parse succeeds iff every token spells one keypad shot, with equal shots', () => {
+  it('T7 property: parse succeeds iff every token spells one keypad shot, with equal shots', async () => {
     for (const mode of ['integer', 'decimal'] as const) {
-      fc.assert(
+      await fc.assert(
         fc.property(fc.array(nearToken, { minLength: 1, maxLength: 8 }), (tokens) => {
           const result = parseSeriesText(tokens.join(' '), mode);
           const allValid = tokens.every((token) => ORACLE[mode].test(token));

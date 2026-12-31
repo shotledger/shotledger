@@ -228,8 +228,8 @@ const mutatedExportArb = fc
   });
 
 describe('JSON export properties', () => {
-  it('P21: import(export(x)) deep-equals x, for any sessions', () => {
-    fc.assert(
+  it('P21: import(export(x)) deep-equals x, for any sessions', async () => {
+    await fc.assert(
       fc.property(fc.array(sessionArb, { maxLength: 5 }), (sessions) => {
         const result = importSessionsFromJson(exportSessionsToJson(sessions, OPTIONS));
         expect(result).not.toHaveProperty('code');
@@ -241,8 +241,8 @@ describe('JSON export properties', () => {
     );
   });
 
-  it('P21: a firearm and its license survive the round trip whole (#314)', () => {
-    fc.assert(
+  it('P21: a firearm and its license survive the round trip whole (#314)', async () => {
+    await fc.assert(
       fc.property(
         fc.array(firearmArb, { maxLength: 4 }),
         fc.array(licenseArb, { maxLength: 4 }),
@@ -260,8 +260,8 @@ describe('JSON export properties', () => {
     );
   });
 
-  it('P21: maintenance events survive the round trip whole (#727 M6)', () => {
-    fc.assert(
+  it('P21: maintenance events survive the round trip whole (#727 M6)', async () => {
+    await fc.assert(
       fc.property(fc.array(maintenanceEventArb, { maxLength: 4 }), (maintenanceEvents) => {
         const imported = importSessionsFromJson(
           exportSessionsToJson([], { ...OPTIONS, maintenanceEvents }),
@@ -273,8 +273,8 @@ describe('JSON export properties', () => {
     );
   });
 
-  it('P22: import never throws, for any string at all', () => {
-    fc.assert(
+  it('P22: import never throws, for any string at all', async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         expect(() => importSessionsFromJson(text)).not.toThrow();
       }),
@@ -282,10 +282,10 @@ describe('JSON export properties', () => {
     );
   });
 
-  it('P22: import never throws on JSON-shaped nonsense either', () => {
+  it('P22: import never throws on JSON-shaped nonsense either', async () => {
     // Random strings are almost never valid JSON, so they exercise only the
     // malformed path. This drives the envelope check past it.
-    fc.assert(
+    await fc.assert(
       fc.property(fc.json(), (text) => {
         expect(() => importSessionsFromJson(text)).not.toThrow();
       }),
@@ -293,12 +293,12 @@ describe('JSON export properties', () => {
     );
   });
 
-  it('P22: a valid file with one field mutated is refused whole or entry by entry, never thrown', () => {
+  it('P22: a valid file with one field mutated is refused whole or entry by entry, never thrown', async () => {
     // Random JSON almost never passes the envelope, so the per-entry parsers
     // behind it only run on a real export with one value replaced or removed.
     let accepted = 0;
     let entryErrors = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(mutatedExportArb, (file) => {
         const result = importSessionsFromJson(JSON.stringify(file));
         if ('code' in result) {

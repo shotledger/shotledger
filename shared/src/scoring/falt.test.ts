@@ -202,7 +202,7 @@ describe('sorting and algebra (spec F16-F17)', () => {
     expect([middle, bottom, top].sort(byFalt('poangfalt'))).toEqual([top, middle, bottom]);
   });
 
-  it('F17: the comparator is reflexive and antisymmetric', () => {
+  it('F17: the comparator is reflexive and antisymmetric', async () => {
     const arbStation = fc.integer({ min: 0, max: 6 }).chain((hits) =>
       fc.record({
         hits: fc.constant(hits),
@@ -213,7 +213,7 @@ describe('sorting and algebra (spec F16-F17)', () => {
     const arbRound = fc.array(arbStation, { maxLength: 10 });
     const arbMode = fc.constantFrom('falt' as const, 'poangfalt' as const);
 
-    fc.assert(
+    await fc.assert(
       fc.property(arbRound, arbRound, arbMode, (a, b, mode) => {
         // Summed rather than negated: `Object.is(-0, 0)` is false, so
         // `sign(x) === -sign(y)` fails on a genuine tie for a reason that is
@@ -345,7 +345,7 @@ describe('scoringStations (spec S1-S7)', () => {
     });
   });
 
-  it('S8: order and membership hold for any combination of flags', () => {
+  it('S8: order and membership hold for any combination of flags', async () => {
     const arbitraryEntry = fc.record({
       hits: fc.integer({ min: 0, max: 6 }),
       figuresHit: fc.integer({ min: 0, max: 6 }),
@@ -353,7 +353,7 @@ describe('scoringStations (spec S1-S7)', () => {
       isScratched: fc.boolean(),
       isShootOff: fc.boolean(),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(arbitraryEntry, { maxLength: 12 }), (entered) => {
         const kept = scoringStations(entered);
         const expected = entered.filter((s) => !s.isScratched && !s.isShootOff);

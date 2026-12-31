@@ -89,7 +89,7 @@ describe('tag name lookup', () => {
     expect(findTag(tags, 'Km')).toEqual({ id: '1', name: 'KM' });
   });
 
-  it('TN6 property: findTag finds a live tag exactly when one is the same tag', () => {
+  it('TN6 property: findTag finds a live tag exactly when one is the same tag', async () => {
     const tagArb = fc.array(
       fc.record({
         id: fc.constantFrom('a', 'b', 'c', 'd'),
@@ -98,7 +98,7 @@ describe('tag name lookup', () => {
       }),
     );
     const typedArb = fc.constantFrom('KM', ' km', 'cup', 'Club night', 'Zone', '');
-    fc.assert(
+    await fc.assert(
       fc.property(tagArb, typedArb, (tags, typed) => {
         const found = findTag(tags, typed);
         const live = canonicalTags(tags);
@@ -139,7 +139,7 @@ describe('liveSessionTags', () => {
     expect(liveSessionTags(tags, [link('s1', '01b')])).toEqual([{ sessionId: 's1', tagId: '01b' }]);
   });
 
-  it('every result is a live, canonical, distinct pair (property)', () => {
+  it('every result is a live, canonical, distinct pair (property)', async () => {
     const ids = ['a', 'b', 'c', 'd', 'e'];
     const tagArb = fc
       .uniqueArray(
@@ -158,7 +158,7 @@ describe('liveSessionTags', () => {
         deletedAt: fc.constantFrom(null, GONE),
       }),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(tagArb, linkArb, (tags, links: SessionTagRecord[]) => {
         const canonical = new Map(canonicalTags(tags).map((t) => [t.id, t.name]));
         const result = liveSessionTags(tags, links);

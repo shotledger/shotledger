@@ -359,8 +359,8 @@ function cmp(a: [number, number, number], b: [number, number, number]): number {
 }
 
 describe('properties', () => {
-  it('P1: every instant of a local day gives the same status', () => {
-    fc.assert(
+  it('P1: every instant of a local day gives the same status', async () => {
+    await fc.assert(
       fc.property(
         sessionsArb,
         dayArb,
@@ -379,8 +379,8 @@ describe('properties', () => {
     );
   });
 
-  it('P2: a session counts exactly when its local day is in [today − N, today]', () => {
-    fc.assert(
+  it('P2: a session counts exactly when its local day is in [today − N, today]', async () => {
+    await fc.assert(
       fc.property(
         dayArb,
         minuteArb,
@@ -401,8 +401,8 @@ describe('properties', () => {
     );
   });
 
-  it('P3: criterion windows tile the span, each session in at most one', () => {
-    fc.assert(
+  it('P3: criterion windows tile the span, each session in at most one', async () => {
+    await fc.assert(
       fc.property(
         sessionsArb,
         dayArb,
@@ -432,8 +432,8 @@ describe('properties', () => {
     );
   });
 
-  it('P4: met through the day before the lapse, not met on its day', () => {
-    fc.assert(
+  it('P4: met through the day before the lapse, not met on its day', async () => {
+    await fc.assert(
       fc.property(
         sessionsArb,
         dayArb,
@@ -462,8 +462,8 @@ describe('properties', () => {
     );
   });
 
-  it('P4: the same for a per-firearm criterion', () => {
-    fc.assert(
+  it('P4: the same for a per-firearm criterion', async () => {
+    await fc.assert(
       fc.property(
         sessionsArb,
         dayArb,
@@ -488,8 +488,8 @@ describe('properties', () => {
     );
   });
 
-  it('P5: clamping never rolls into the next month, and back-and-forth never overshoots', () => {
-    fc.assert(
+  it('P5: clamping never rolls into the next month, and back-and-forth never overshoots', async () => {
+    await fc.assert(
       fc.property(dayArb, fc.integer({ min: -36, max: 36 }), (day, k) => {
         const start = addDays(BASE, day);
         const moved = addMonthsClamped(start, k);

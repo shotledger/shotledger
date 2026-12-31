@@ -25,16 +25,16 @@ describe('authorizeOwner', () => {
     expect(authorizeOwner(null, undefined as never)).toBe('not_found');
   });
 
-  it('property: same non-empty id on both sides is always ok', () => {
-    fc.assert(
+  it('property: same non-empty id on both sides is always ok', async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1 }), (id) => {
         expect(authorizeOwner(id, id)).toBe('ok');
       }),
     );
   });
 
-  it('property: any mismatched pair is always not_found, including empty/undefined/null owners', () => {
-    fc.assert(
+  it('property: any mismatched pair is always not_found, including empty/undefined/null owners', async () => {
+    await fc.assert(
       fc.property(
         fc.option(fc.string(), { nil: undefined }),
         fc.string({ minLength: 1 }),

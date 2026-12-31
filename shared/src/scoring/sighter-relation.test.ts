@@ -175,8 +175,8 @@ describe('pearsonCorrelation', () => {
       (list) => new Set(list.map(([x]) => x)).size > 1 && new Set(list.map(([, y]) => y)).size > 1,
     );
 
-  it('stays within [-1, 1]', () => {
-    fc.assert(
+  it('stays within [-1, 1]', async () => {
+    await fc.assert(
       fc.property(pairs, (list) => {
         const r = pearsonCorrelation(
           list.map(([x]) => x),
@@ -188,8 +188,8 @@ describe('pearsonCorrelation', () => {
     );
   });
 
-  it('is unchanged by a positive linear rescaling of either axis', () => {
-    fc.assert(
+  it('is unchanged by a positive linear rescaling of either axis', async () => {
+    await fc.assert(
       fc.property(
         pairs,
         fc.double({ min: 0.1, max: 10, noNaN: true }),
@@ -215,8 +215,8 @@ describe('pearsonCorrelation', () => {
     );
   });
 
-  it('is symmetric in its axes', () => {
-    fc.assert(
+  it('is symmetric in its axes', async () => {
+    await fc.assert(
       fc.property(pairs, (list) => {
         const xs = list.map(([x]) => x);
         const ys = list.map(([, y]) => y);

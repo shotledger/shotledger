@@ -376,8 +376,8 @@ function firstEmptyIndex(state: KeypadState): number {
 }
 
 describe('properties (spec §3.8)', () => {
-  it('P1: every entered shot stays an integer in 0..109', () => {
-    fc.assert(
+  it('P1: every entered shot stays an integer in 0..109', async () => {
+    await fc.assert(
       fc.property(anyMode, fc.integer({ min: 1, max: 8 }), fc.array(anyKey), (mode, len, keys) => {
         const state = press(createKeypadState({ mode, seriesLength: len }), ...keys);
         for (const s of enteredShots(state)) {
@@ -389,8 +389,8 @@ describe('properties (spec §3.8)', () => {
     );
   });
 
-  it('P2: the running total equals the sum of entered shots', () => {
-    fc.assert(
+  it('P2: the running total equals the sum of entered shots', async () => {
+    await fc.assert(
       fc.property(anyMode, fc.integer({ min: 1, max: 8 }), fc.array(anyKey), (mode, len, keys) => {
         const state = press(createKeypadState({ mode, seriesLength: len }), ...keys);
         const expected = enteredShots(state).reduce((sum, s) => sum + s.valueTenths, 0);
@@ -399,8 +399,8 @@ describe('properties (spec §3.8)', () => {
     );
   });
 
-  it('P3: the cursor is always the first empty chip (or the end)', () => {
-    fc.assert(
+  it('P3: the cursor is always the first empty chip (or the end)', async () => {
+    await fc.assert(
       fc.property(anyMode, fc.integer({ min: 1, max: 8 }), fc.array(anyKey), (mode, len, keys) => {
         let state = createKeypadState({ mode, seriesLength: len });
         for (const key of keys) {
@@ -415,12 +415,12 @@ describe('properties (spec §3.8)', () => {
     );
   });
 
-  it('P3b: with chip selection in the mix, the cursor is past the end only when the series is full', () => {
+  it('P3b: with chip selection in the mix, the cursor is past the end only when the series is full', async () => {
     const anyStep = fc.oneof(
       anyKey.map((key) => ({ key }) as const),
       fc.nat().map((n) => ({ select: n }) as const),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(
         anyMode,
         fc.integer({ min: 1, max: 8 }),
@@ -439,8 +439,8 @@ describe('properties (spec §3.8)', () => {
     );
   });
 
-  it('P4: typing digits equals seeding the same shots directly (integer mode)', () => {
-    fc.assert(
+  it('P4: typing digits equals seeding the same shots directly (integer mode)', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.integer({ min: 0, max: 9 }), { minLength: 1, maxLength: 5 }),
         (digits) => {
@@ -459,8 +459,8 @@ describe('properties (spec §3.8)', () => {
     );
   });
 
-  it('A-P6: isInnerTen is set only by X, and always on a ten', () => {
-    fc.assert(
+  it('A-P6: isInnerTen is set only by X, and always on a ten', async () => {
+    await fc.assert(
       fc.property(anyMode, fc.integer({ min: 1, max: 8 }), fc.array(anyKey), (mode, len, keys) => {
         const state = press(createKeypadState({ mode, seriesLength: len }), ...keys);
         const innerTenCount = enteredShots(state).filter((s) => s.isInnerTen).length;
@@ -473,8 +473,8 @@ describe('properties (spec §3.8)', () => {
     );
   });
 
-  it('P5: pressKey never mutates its input', () => {
-    fc.assert(
+  it('P5: pressKey never mutates its input', async () => {
+    await fc.assert(
       fc.property(anyMode, fc.array(anyKey), anyKey, (mode, keys, next) => {
         const state = press(createKeypadState({ mode, seriesLength: 5 }), ...keys);
         const snapshot = structuredClone(state);

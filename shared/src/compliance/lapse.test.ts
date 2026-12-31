@@ -451,8 +451,8 @@ function checkLapse(
 }
 
 describe('properties', () => {
-  it('P1-P3: a rule is met until its lapse and not at it', () => {
-    fc.assert(
+  it('P1-P3: a rule is met until its lapse and not at it', async () => {
+    await fc.assert(
       fc.property(scenarioArb, (s) => {
         const now = new Date(BASE_MS + s.nowOffsetMs);
         const sessions = scenarioSessions(s, now);
@@ -474,8 +474,8 @@ describe('properties', () => {
     );
   });
 
-  it('P4: a per-firearm criterion is met until its lapse and not at it', () => {
-    fc.assert(
+  it('P4: a per-firearm criterion is met until its lapse and not at it', async () => {
+    await fc.assert(
       fc.property(scenarioArb, (s) => {
         const now = new Date(BASE_MS + s.nowOffsetMs);
         const sessions = scenarioSessions(s, now);

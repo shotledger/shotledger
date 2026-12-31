@@ -197,8 +197,8 @@ describe('mergeChange — properties', () => {
     updatedAt: fc.string({ minLength: 1, maxLength: 30 }),
   });
 
-  it('PR1 a live edit is always rejected over any tombstoned existing row, for any seq', () => {
-    fc.assert(
+  it('PR1 a live edit is always rejected over any tombstoned existing row, for any seq', async () => {
+    await fc.assert(
       fc.property(
         arbTombstone,
         arbLiveChange,
@@ -215,8 +215,8 @@ describe('mergeChange — properties', () => {
     nil: undefined,
   });
 
-  it('PR2 mergeChange is a pure function: repeat calls with identical inputs never diverge', () => {
-    fc.assert(
+  it('PR2 mergeChange is a pure function: repeat calls with identical inputs never diverge', async () => {
+    await fc.assert(
       fc.property(
         arbExistingOrUndefined,
         arbLiveChange,
