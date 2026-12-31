@@ -204,8 +204,8 @@ function run(sequence: { id: string; action: Action }[][], check: (model: Model)
 }
 
 describe('judgePush over generated push sequences', () => {
-  it('I1: after every push, every waiting record is blocked by §11.4’s rule', () => {
-    fc.assert(
+  it('I1: after every push, every waiting record is blocked by §11.4’s rule', async () => {
+    await fc.assert(
       fc.property(pushes, (sequence) => {
         run(sequence, (model) => {
           for (const [key, record] of model.records) {
@@ -218,9 +218,9 @@ describe('judgePush over generated push sequences', () => {
     );
   });
 
-  it('I1 (V5-3): every waiting record’s stored blocker is its first blocking bad row', () => {
+  it('I1 (V5-3): every waiting record’s stored blocker is its first blocking bad row', async () => {
     // The batch rewrites only the blockers that change, so a stale one would stay.
-    fc.assert(
+    await fc.assert(
       fc.property(pushes, (sequence) => {
         run(sequence, (model) => {
           for (const [key, record] of model.records) {
@@ -233,8 +233,8 @@ describe('judgePush over generated push sequences', () => {
     );
   });
 
-  it('I2: no live stored member arrived at or after its family’s first non-inert bad row', () => {
-    fc.assert(
+  it('I2: no live stored member arrived at or after its family’s first non-inert bad row', async () => {
+    await fc.assert(
       fc.property(pushes, (sequence) => {
         run(sequence, (model) => {
           for (const [key, row] of model.stored) {
@@ -248,8 +248,8 @@ describe('judgePush over generated push sequences', () => {
     );
   });
 
-  it('a waiting row is stored with its first arrival once its family is free', () => {
-    fc.assert(
+  it('a waiting row is stored with its first arrival once its family is free', async () => {
+    await fc.assert(
       fc.property(pushes, (sequence) => {
         const model: Model = { stateRev: 0, stored: new Map(), records: new Map() };
         for (const ops of sequence) push(model, ops);

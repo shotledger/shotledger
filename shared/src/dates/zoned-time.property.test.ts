@@ -24,8 +24,8 @@ function wallClock(ms: number): string {
 }
 
 describe('localToUtcIso properties', () => {
-  it('maps every Stockholm wall clock back to an instant showing that wall clock', () => {
-    fc.assert(
+  it('maps every Stockholm wall clock back to an instant showing that wall clock', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: Date.UTC(1990, 0, 1), max: Date.UTC(2090, 0, 1) }), (ms) => {
         const local = wallClock(Math.floor(ms / 1000) * 1000);
         expect(wallClock(Date.parse(localToUtcIso(local)))).toBe(local);

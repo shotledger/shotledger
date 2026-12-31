@@ -18,16 +18,16 @@ const entries = fc
   .map((list) => list.map((e) => ({ name: e.name, data: e.data })));
 
 describe('container properties', () => {
-  it('unpack(pack(entries)) is entries', () => {
-    fc.assert(
+  it('unpack(pack(entries)) is entries', async () => {
+    await fc.assert(
       fc.property(entries, (list) => {
         expect(unpackContainer(packContainer(list))).toEqual(list);
       }),
     );
   });
 
-  it('reads a container at any offset inside a larger buffer', () => {
-    fc.assert(
+  it('reads a container at any offset inside a larger buffer', async () => {
+    await fc.assert(
       fc.property(entries, fc.uint8Array({ maxLength: 16 }), (list, prefix) => {
         const packed = packContainer(list);
         const buffer = new Uint8Array(prefix.length + packed.length);
@@ -38,8 +38,8 @@ describe('container properties', () => {
     );
   });
 
-  it('refuses every strict prefix of a container with at least one entry', () => {
-    fc.assert(
+  it('refuses every strict prefix of a container with at least one entry', async () => {
+    await fc.assert(
       fc.property(
         entries.filter((list) => list.length > 0),
         fc.nat(),

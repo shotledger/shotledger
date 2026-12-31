@@ -150,8 +150,8 @@ describe('applyPhotoTaskOutcome', () => {
     'unauthenticated',
   );
 
-  it('property: a give-up is never picked again', () => {
-    fc.assert(
+  it('property: a give-up is never picked again', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: MAX_PHOTO_ATTEMPTS - 1 }),
         failures,
@@ -164,8 +164,8 @@ describe('applyPhotoTaskOutcome', () => {
     );
   });
 
-  it('property: a retry stays under the cap and never lowers the count', () => {
-    fc.assert(
+  it('property: a retry stays under the cap and never lowers the count', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: MAX_PHOTO_ATTEMPTS + 5 }),
         failures,
@@ -179,8 +179,8 @@ describe('applyPhotoTaskOutcome', () => {
     );
   });
 
-  it('property: only a permanent failure lets the pass carry on', () => {
-    fc.assert(
+  it('property: only a permanent failure lets the pass carry on', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: MAX_PHOTO_ATTEMPTS - 1 }), failures, (a, failure) => {
         expect(applyPhotoTaskOutcome(entry({ attempts: a }), failed(failure)).endPass).toBe(
           failure !== 'permanent',
@@ -294,8 +294,8 @@ describe('scaledPhotoSize (docs/specs/web-entry-photo-spec.md)', () => {
     expect(scaledPhotoSize(1, 10000)).toEqual({ width: 1, height: 2048 });
   });
 
-  it('S2 property: the longer edge is min(edge, 2048), the aspect within a pixel', () => {
-    fc.assert(
+  it('S2 property: the longer edge is min(edge, 2048), the aspect within a pixel', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 20000 }),
         fc.integer({ min: 1, max: 20000 }),

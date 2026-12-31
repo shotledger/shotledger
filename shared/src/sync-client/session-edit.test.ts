@@ -1217,8 +1217,8 @@ describe('edit builder', () => {
 const floor = (n: number) => Math.max(0, n);
 
 describe('K10 one move per firearm equals the phone', () => {
-  it('K10 property: A→B with an edit equals two saves in either order; same firearm floors once', () => {
-    fc.assert(
+  it('K10 property: A→B with an edit equals two saves in either order; same firearm floors once', async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: 40 }),
         fc.nat({ max: 40 }),
@@ -1533,8 +1533,8 @@ const asText = (shots: number[]) => shots.map((v) => (v === 11 ? 'X' : String(v)
 const asTenths = (shots: number[]) => shots.map((v) => (v === 11 ? 100.5 : v * 10));
 
 describe('K18 the built edit applied yields what the draft shows', () => {
-  it('K18 property over random logbooks and drafts', () => {
-    fc.assert(
+  it('K18 property over random logbooks and drafts', async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           existing: fc.array(fc.record({ shots: rowArb, sighter: fc.boolean() }), {
@@ -2513,8 +2513,8 @@ const stationArb = fc.record({
 });
 
 describe('K38 the built station and rounds edit applied yields what the draft shows', () => {
-  it('K38 property over random fält and rounds sessions and drafts', () => {
-    fc.assert(
+  it('K38 property over random fält and rounds sessions and drafts', async () => {
+    await fc.assert(
       fc.property(
         fc.record({
           rounds: fc.boolean(),

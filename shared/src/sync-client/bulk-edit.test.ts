@@ -711,8 +711,8 @@ function roundsOf(context: BulkContext, sessionId: string): number {
 }
 
 describe('buildBulkEdit — property', () => {
-  it('K17 the edit applied puts every selected live session in the asked state and touches nothing else', () => {
-    fc.assert(
+  it('K17 the edit applied puts every selected live session in the asked state and touches nothing else', async () => {
+    await fc.assert(
       fc.property(worldArb, ({ context, selection, action }) => {
         const result = buildBulkEdit(action, selection, context, makeDeps());
         const live = [...new Set(selection)].filter((id) => isLive(context.sessions.get(id)));

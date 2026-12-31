@@ -382,10 +382,10 @@ describe('usualFormVerdict', () => {
 });
 
 describe('property', () => {
-  it('raising every session series never makes the verdict worse', () => {
+  it('raising every session series never makes the verdict worse', async () => {
     const value = fc.integer({ min: 0, max: 109 });
     const fiveShots = fc.array(value, { minLength: 5, maxLength: 5 });
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fiveShots, { minLength: 20, maxLength: 30 }),
         fc.array(fiveShots, { minLength: 1, maxLength: 8 }),

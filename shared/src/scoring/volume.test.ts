@@ -171,8 +171,8 @@ describe('sessionVolume properties (U5)', () => {
     seriesLength: fc.integer({ min: 1, max: 10 }),
   });
 
-  it('is the sum of its parts', () => {
-    fc.assert(
+  it('is the sum of its parts', async () => {
+    await fc.assert(
       fc.property(arbSession, (session) => {
         const parts =
           session.series.reduce(
@@ -186,8 +186,8 @@ describe('sessionVolume properties (U5)', () => {
     );
   });
 
-  it('rises by exactly what is added', () => {
-    fc.assert(
+  it('rises by exactly what is added', async () => {
+    await fc.assert(
       fc.property(arbSession, arbSeries, (session, added) => {
         const base = sessionVolume(session);
         expect(sessionVolume({ ...session, series: [...session.series, added] })).toBe(
@@ -203,8 +203,8 @@ describe('sessionVolume properties (U5)', () => {
     );
   });
 
-  it('a total-only series with no stored count adds exactly the series length', () => {
-    fc.assert(
+  it('a total-only series with no stored count adds exactly the series length', async () => {
+    await fc.assert(
       fc.property(arbSession, (session) => {
         expect(sessionVolume({ ...session, series: [...session.series, totalOnly(null)] })).toBe(
           sessionVolume(session) + session.seriesLength,

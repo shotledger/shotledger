@@ -26,8 +26,8 @@ describe('nextBackoffMs', () => {
     expect(nextBackoffMs(1, { baseMs: 10, maxMs: 100 })).toBe(20);
   });
 
-  it('property: never exceeds the cap and never decreases', () => {
-    fc.assert(
+  it('property: never exceeds the cap and never decreases', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 2000 }), (attempt) => {
         const value = nextBackoffMs(attempt);
         expect(value).toBeLessThanOrEqual(BACKOFF_MAX_MS);

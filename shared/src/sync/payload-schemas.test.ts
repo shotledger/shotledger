@@ -247,8 +247,8 @@ describe('isIsoInstant', () => {
     expect(isIsoInstant(value)).toBe(expected);
   });
 
-  it('every toISOString() output is an instant', () => {
-    fc.assert(
+  it('every toISOString() output is an instant', async () => {
+    await fc.assert(
       fc.property(
         fc.date({
           min: new Date('1900-01-01T00:00:00.000Z'),
@@ -482,8 +482,8 @@ describe('properties', () => {
       ),
     );
 
-  it('every row drawn from the column kinds passes', () => {
-    fc.assert(
+  it('every row drawn from the column kinds passes', async () => {
+    await fc.assert(
       fc.property(
         fc
           .constantFrom(...SYNC_TABLE_NAMES)
@@ -494,10 +494,10 @@ describe('properties', () => {
     );
   });
 
-  it('a row with one column corrupted fails', () => {
+  it('a row with one column corrupted fails', async () => {
     // Values that no column accepts: wrong JSON type for every kind.
     const corruption = fc.constantFrom<unknown>({ nested: 1 }, [1], undefined);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.constantFrom(...SYNC_TABLE_NAMES).chain((tableName) =>
           fc.record({

@@ -203,9 +203,9 @@ describe('withEntryTags (docs/specs/web-entry-tags-spec.md §3.2)', () => {
     });
   });
 
-  it('N10 property: each distinct name has one live link, to its canonical tag or one new tag', () => {
+  it('N10 property: each distinct name has one live link, to its canonical tag or one new tag', async () => {
     const name = fc.constantFrom('KM', 'km', ' KM', 'Club', 'club', 'Zone', '', ' ', 'Å', 'å');
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(name, { maxLength: 12 }), (names) => {
         const { result, sessionId } = tagged(names);
         const changes = changesOf(result);

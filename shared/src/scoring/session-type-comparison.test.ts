@@ -251,14 +251,14 @@ describe('compareSessionTypes', () => {
     expect(rows[0]!.gapSeriesTenths).toBe(0);
   });
 
-  it('swapping every session type swaps the sides and negates the gap', () => {
+  it('swapping every session type swaps the sides and negates the gap', async () => {
     const one = fc.record({
       sessionType: fc.constantFrom<AnalyticsSessionType>('training', 'competition'),
       sessionId: fc.constantFrom('a', 'b', 'c'),
       disciplineId: fc.constantFrom('spsf-precision', 'spsf-milsnabb'),
       values: fc.array(fc.integer({ min: 0, max: 109 }), { minLength: 1, maxLength: 6 }),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(one, { maxLength: 30 }), (records) => {
         const list = records.map((record) => series(record));
         const swapped = list.map((s) => {

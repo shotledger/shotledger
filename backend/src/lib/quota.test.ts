@@ -20,10 +20,10 @@ describe('checkQuota', () => {
     expect(checkQuota(1001, 1000, 0)).toEqual({ allowed: false, reason: 'quota_exceeded' });
   });
 
-  it('property: an upload is allowed exactly when it ends at or under the limit', () => {
+  it('property: an upload is allowed exactly when it ends at or under the limit', async () => {
     // Built from the boundary: the upload overshoots the free space by `over`
     // bytes, so the expected answer is the sign of `over`.
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.nat({ max: 10_000_000 }),
         fc.nat({ max: 10_000_000 }),
@@ -53,8 +53,8 @@ describe('applyQuotaDelta', () => {
     expect(applyQuotaDelta(100, -500)).toBe(0);
   });
 
-  it('property: result is never negative for any inputs', () => {
-    fc.assert(
+  it('property: result is never negative for any inputs', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: -10_000_000, max: 10_000_000 }),
         fc.integer({ min: -10_000_000, max: 10_000_000 }),
@@ -65,8 +65,8 @@ describe('applyQuotaDelta', () => {
     );
   });
 
-  it('property: a normal (non-underflowing) decrement actually decrements — pairs the never-negative bound', () => {
-    fc.assert(
+  it('property: a normal (non-underflowing) decrement actually decrements — pairs the never-negative bound', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 1000, max: 10_000_000 }),
         fc.integer({ min: 1, max: 999 }),

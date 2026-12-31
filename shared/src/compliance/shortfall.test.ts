@@ -205,8 +205,8 @@ const scenarioArb = fc.record({
 });
 
 // The timeout: about 4.5 s under coverage, too close to the 5 s default (#970).
-it('Q1-Q3: the shortfall agrees with computeFirearmCriterion', () => {
-  fc.assert(
+it('Q1-Q3: the shortfall agrees with computeFirearmCriterion', async () => {
+  await fc.assert(
     fc.property(scenarioArb, (s) => {
       const now = new Date(BASE_MS + s.nowOffsetMs);
       const sessions = s.offsets.map((offset, i) =>

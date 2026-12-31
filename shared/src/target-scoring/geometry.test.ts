@@ -413,8 +413,8 @@ describe('geometry properties', () => {
     y: fc.float({ min: Math.fround(-2000), max: Math.fround(2000), noNaN: true }),
   });
 
-  it('GP1: round-trip invertibility', () => {
-    fc.assert(
+  it('GP1: round-trip invertibility', async () => {
+    await fc.assert(
       fc.property(ellipseArb, pointArb, ({ ellipse, referenceDiameterMm }, p) => {
         const t = buildRectification(ellipse, referenceDiameterMm);
         const roundTripped = targetMmToImage(t, imageToTargetMm(t, p));
@@ -424,8 +424,8 @@ describe('geometry properties', () => {
     );
   });
 
-  it('GP2: refineRectification composes', () => {
-    fc.assert(
+  it('GP2: refineRectification composes', async () => {
+    await fc.assert(
       fc.property(
         ellipseArb,
         pointArb,
@@ -458,8 +458,8 @@ describe('geometry properties', () => {
     );
   });
 
-  it('GP3: scoreRadialProfile is invariant to padding the profile tail', () => {
-    fc.assert(
+  it('GP3: scoreRadialProfile is invariant to padding the profile tail', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.float({ min: 0, max: 100, noNaN: true }), { minLength: 30, maxLength: 30 }),
         fc.array(fc.float({ min: 0, max: 100, noNaN: true }), { minLength: 0, maxLength: 10 }),

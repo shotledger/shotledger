@@ -23,8 +23,8 @@ function require_(points: readonly GroupPoint[]) {
 }
 
 describe('analyzeGroup properties', () => {
-  it('GP1: translating the group shifts the MPI and leaves the spread alone', () => {
-    fc.assert(
+  it('GP1: translating the group shifts the MPI and leaves the spread alone', async () => {
+    await fc.assert(
       fc.property(points, coord, coord, (ps, dx, dy) => {
         const base = require_(ps);
         const moved = require_(ps.map((p) => ({ xMm: p.xMm + dx, yMm: p.yMm + dy })));
@@ -36,8 +36,8 @@ describe('analyzeGroup properties', () => {
     );
   });
 
-  it('GP2: rotating the group about the origin leaves the spread alone', () => {
-    fc.assert(
+  it('GP2: rotating the group about the origin leaves the spread alone', async () => {
+    await fc.assert(
       fc.property(points, fc.double({ min: -Math.PI, max: Math.PI, noNaN: true }), (ps, th) => {
         const cos = Math.cos(th);
         const sin = Math.sin(th);
@@ -51,8 +51,8 @@ describe('analyzeGroup properties', () => {
     );
   });
 
-  it('GP3: scaling the group scales both spread measures by the same factor', () => {
-    fc.assert(
+  it('GP3: scaling the group scales both spread measures by the same factor', async () => {
+    await fc.assert(
       fc.property(points, fc.double({ min: 0.01, max: 100, noNaN: true }), (ps, k) => {
         const base = require_(ps);
         const scaled = require_(ps.map((p) => ({ xMm: p.xMm * k, yMm: p.yMm * k })));
@@ -62,14 +62,14 @@ describe('analyzeGroup properties', () => {
     );
   });
 
-  it('GP4: the analysis does not depend on the order of the shots', () => {
+  it('GP4: the analysis does not depend on the order of the shots', async () => {
     const pointsAndPermutation = points.chain((ps) =>
       fc.tuple(
         fc.constant(ps),
         fc.shuffledSubarray([...ps.keys()], { minLength: ps.length, maxLength: ps.length }),
       ),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(pointsAndPermutation, ([ps, order]) => {
         const base = require_(ps);
         const shuffled = require_(order.map((i) => ps[i]!));
@@ -81,8 +81,8 @@ describe('analyzeGroup properties', () => {
     );
   });
 
-  it('GP5: mean radius never exceeds extreme spread', () => {
-    fc.assert(
+  it('GP5: mean radius never exceeds extreme spread', async () => {
+    await fc.assert(
       fc.property(points, (ps) => {
         const result = require_(ps);
         expect(result.meanRadiusMm).toBeLessThanOrEqual(result.extremeSpreadMm + 1e-9);
@@ -92,8 +92,8 @@ describe('analyzeGroup properties', () => {
 });
 
 describe('analyzePointsLost properties', () => {
-  it('PP1: points lost to size is never negative (spec §9.1)', () => {
-    fc.assert(
+  it('PP1: points lost to size is never negative (spec §9.1)', async () => {
+    await fc.assert(
       fc.property(marks, (ms) => {
         const result = analyzePointsLost(ms, FACE);
         if (!result) throw new Error('expected a non-null analysis for a non-empty group');
@@ -102,8 +102,8 @@ describe('analyzePointsLost properties', () => {
     );
   });
 
-  it('PP2: translating the group leaves recenteredScore unchanged (spec §9.3 PL8)', () => {
-    fc.assert(
+  it('PP2: translating the group leaves recenteredScore unchanged (spec §9.3 PL8)', async () => {
+    await fc.assert(
       fc.property(marks, coord, coord, (ms, dx, dy) => {
         const base = analyzePointsLost(ms, FACE);
         const moved = analyzePointsLost(
@@ -139,8 +139,8 @@ function expectSameSpread(
 }
 
 describe('estimateCircularSpread properties', () => {
-  it('P1: translating any series leaves the result unchanged', () => {
-    fc.assert(
+  it('P1: translating any series leaves the result unchanged', async () => {
+    await fc.assert(
       fc.property(lotSeries, fc.nat(), coord, coord, (groups, pick, dx, dy) => {
         const i = pick % groups.length;
         const moved = groups.map((g, j) =>
@@ -151,8 +151,8 @@ describe('estimateCircularSpread properties', () => {
     );
   });
 
-  it('P2: rotating any series about any point leaves the result unchanged', () => {
-    fc.assert(
+  it('P2: rotating any series about any point leaves the result unchanged', async () => {
+    await fc.assert(
       fc.property(
         lotSeries,
         fc.nat(),
@@ -177,8 +177,8 @@ describe('estimateCircularSpread properties', () => {
     );
   });
 
-  it('P3: scaling every coordinate by λ scales sigma, CEP50 and R95 by λ', () => {
-    fc.assert(
+  it('P3: scaling every coordinate by λ scales sigma, CEP50 and R95 by λ', async () => {
+    await fc.assert(
       fc.property(lotSeries, fc.double({ min: 0.01, max: 100, noNaN: true }), (groups, lambda) => {
         const base = spread(groups);
         const scaled = spread(
@@ -193,8 +193,8 @@ describe('estimateCircularSpread properties', () => {
     );
   });
 
-  it('P4: reordering the series, or the marks within one, leaves the result unchanged', () => {
-    fc.assert(
+  it('P4: reordering the series, or the marks within one, leaves the result unchanged', async () => {
+    await fc.assert(
       fc.property(lotSeries, (groups) => {
         const reordered = [...groups].reverse().map((g) => [...g].reverse());
         expectSameSpread(spread(groups), spread(reordered), 1e-9);
@@ -202,8 +202,8 @@ describe('estimateCircularSpread properties', () => {
     );
   });
 
-  it('P5: R95/CEP50 and CEP50/sigma are the Rayleigh constants', () => {
-    fc.assert(
+  it('P5: R95/CEP50 and CEP50/sigma are the Rayleigh constants', async () => {
+    await fc.assert(
       fc.property(lotSeries, (groups) => {
         const result = spread(groups);
         fc.pre(result.sigmaMm > 1e-6);
@@ -213,8 +213,8 @@ describe('estimateCircularSpread properties', () => {
     );
   });
 
-  it('P6: every figure is finite and not negative', () => {
-    fc.assert(
+  it('P6: every figure is finite and not negative', async () => {
+    await fc.assert(
       fc.property(lotSeries, (groups) => {
         const result = spread(groups);
         for (const value of [result.sigmaMm, result.cep50Mm, result.r95Mm]) {

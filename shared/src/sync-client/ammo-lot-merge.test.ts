@@ -194,8 +194,8 @@ function applied(
 }
 
 describe('buildAmmoLotMerge — property', () => {
-  it('K8 applied, no live session is left on the duplicate, and nothing else changes', () => {
-    fc.assert(
+  it('K8 applied, no live session is left on the duplicate, and nothing else changes', async () => {
+    await fc.assert(
       fc.property(worldArb, (w) => {
         const context: AmmoLotMergeContext = {
           ammoLots: byId(LOTS.map((id, i) => lot(id, { deleted_at: w.lots[i] ? null : OLD }))),

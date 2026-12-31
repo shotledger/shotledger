@@ -244,8 +244,8 @@ describe('analytics.ts — SighterScope properties', () => {
       })),
     });
 
-  it('SS-P1: "included" equals "as if never marked sighter"', () => {
-    fc.assert(
+  it('SS-P1: "included" equals "as if never marked sighter"', async () => {
+    await fc.assert(
       fc.property(fc.array(arbSeries, { maxLength: 8 }), (raws) => {
         const list = raws.map(build);
         const unflagged = list.map((s) => ({ ...s, isSighter: false }));
@@ -254,8 +254,8 @@ describe('analytics.ts — SighterScope properties', () => {
     );
   });
 
-  it('SS-P2: the default scope never counts more shots, and volume is scope-free', () => {
-    fc.assert(
+  it('SS-P2: the default scope never counts more shots, and volume is scope-free', async () => {
+    await fc.assert(
       fc.property(fc.array(arbSeries, { maxLength: 8 }), (raws) => {
         const list = raws.map(build);
         const byDefault = analyticsTotals(list);

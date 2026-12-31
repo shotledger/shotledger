@@ -161,8 +161,8 @@ describe('SC11: milsnabb face uses the same rule with different diameters', () =
 describe('scoreHole properties', () => {
   const faces = [SPSF_PISTOL_25M_PRECISION, SPSF_SNABBSKJUTNING_25M];
 
-  it('SP-P1: value is non-increasing as radius grows', () => {
-    fc.assert(
+  it('SP-P1: value is non-increasing as radius grows', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...faces),
         fc.float({ min: 0, max: Math.fround(600), noNaN: true }),
@@ -177,8 +177,8 @@ describe('scoreHole properties', () => {
     );
   });
 
-  it('SP-P2: marginMm is always >= 0', () => {
-    fc.assert(
+  it('SP-P2: marginMm is always >= 0', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...faces),
         fc.float({ min: 0, max: Math.fround(600), noNaN: true }),
@@ -190,8 +190,8 @@ describe('scoreHole properties', () => {
     );
   });
 
-  it('SP-P3: edgeCall implies scored (not a miss) and marginMm < 1', () => {
-    fc.assert(
+  it('SP-P3: edgeCall implies scored (not a miss) and marginMm < 1', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...faces),
         fc.float({ min: 0, max: Math.fround(600), noNaN: true }),

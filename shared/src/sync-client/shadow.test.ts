@@ -41,8 +41,8 @@ describe('filterShadowedChanges', () => {
     expect(kept).toHaveLength(1);
   });
 
-  it('property: the result is always a subset, in the original order', () => {
-    fc.assert(
+  it('property: the result is always a subset, in the original order', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.string({ minLength: 1, maxLength: 3 }), { maxLength: 20 }),
         fc.array(fc.string({ minLength: 1, maxLength: 3 }), { maxLength: 20 }),
@@ -79,8 +79,8 @@ describe('tombstoneFromRejection', () => {
     expect(ChangeRowSchema.safeParse(row).success).toBe(true);
   });
 
-  it('property: always parses as a ChangeRow for any table', () => {
-    fc.assert(
+  it('property: always parses as a ChangeRow for any table', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom(...SYNC_TABLE_NAMES),
         fc.string({ minLength: 1, maxLength: 6 }),

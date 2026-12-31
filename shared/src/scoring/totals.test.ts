@@ -195,8 +195,8 @@ describe('result-model properties (spec T8)', () => {
     }),
   });
 
-  it('T8: total always equals beforeFinal + final', () => {
-    fc.assert(
+  it('T8: total always equals beforeFinal + final', async () => {
+    await fc.assert(
       fc.property(fc.array(arbSeries, { maxLength: 20 }), (list) => {
         const r = sessionResults(list);
         expect(r.totalTenths).toBe(r.beforeFinalTenths + r.finalTenths);
@@ -204,8 +204,8 @@ describe('result-model properties (spec T8)', () => {
     );
   });
 
-  it('T6/T9: adding a sighter series never changes any score, only volume', () => {
-    fc.assert(
+  it('T6/T9: adding a sighter series never changes any score, only volume', async () => {
+    await fc.assert(
       fc.property(
         fc.array(arbSeries, { maxLength: 10 }),
         fc.array(fc.integer({ min: 0, max: 109 }), { maxLength: 5 }),
@@ -400,7 +400,7 @@ describe('seriesInnerTenAverage (spec docs/specs/session-stats-inner-tens-spec.m
     expect(seriesInnerTenAverage(list)).toBe(1 / 3);
   });
 
-  it('IT-P1: equals sessionInnerTenCount over the count of qualifying series', () => {
+  it('IT-P1: equals sessionInnerTenCount over the count of qualifying series', async () => {
     const seriesArb = fc.record({
       isSighter: fc.boolean(),
       isFinal: fc.boolean(),
@@ -410,7 +410,7 @@ describe('seriesInnerTenAverage (spec docs/specs/session-stats-inner-tens-spec.m
       ),
     });
 
-    fc.assert(
+    await fc.assert(
       fc.property(fc.array(seriesArb, { maxLength: 12 }), (list) => {
         const qualifying = list.filter((s) => !s.isSighter && s.shots.length > 0);
         const average = seriesInnerTenAverage(list);

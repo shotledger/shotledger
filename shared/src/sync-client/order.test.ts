@@ -54,8 +54,8 @@ describe('sortChangesForApply', () => {
     })
     .map(({ tableName, seq, rowId }) => change(tableName, seq, rowId));
 
-  it('property: is a permutation of its input', () => {
-    fc.assert(
+  it('property: is a permutation of its input', async () => {
+    await fc.assert(
       fc.property(fc.array(arbChange, { maxLength: 30 }), (changes) => {
         const key = (c: ChangeRow) => `${c.tableName}|${c.rowId}|${c.seq}`;
         const sorted = sortChangesForApply(changes);
@@ -65,8 +65,8 @@ describe('sortChangesForApply', () => {
     );
   });
 
-  it('property: ranks are non-decreasing and seq is non-decreasing within a table', () => {
-    fc.assert(
+  it('property: ranks are non-decreasing and seq is non-decreasing within a table', async () => {
+    await fc.assert(
       fc.property(fc.array(arbChange, { maxLength: 30 }), (changes) => {
         const sorted = sortChangesForApply(changes);
         for (let i = 1; i < sorted.length; i += 1) {
