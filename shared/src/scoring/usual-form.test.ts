@@ -1,5 +1,5 @@
 // Executable spec: docs/specs/session-vs-usual-form-spec.md — UF1-UF15.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { StatsSeries, StatsShot } from './stats';

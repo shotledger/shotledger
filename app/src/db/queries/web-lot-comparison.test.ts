@@ -3,7 +3,7 @@
 // and check the web gets the same comparison as the phone's `load`
 // (features/ammo/use-lot-comparison.ts). Synthetic data only.
 import { APPLY_ORDER } from '@shotledger/shared';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { lotComparison } from '../../../../web/src/lot-comparison-inputs';

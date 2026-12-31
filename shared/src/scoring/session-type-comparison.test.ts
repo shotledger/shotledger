@@ -1,6 +1,6 @@
 // Spec: docs/specs/session-type-comparison-spec.md. Each `TCn` tag in a test
 // name is the scenario it asserts.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { AnalyticsSeries, AnalyticsSessionType } from './analytics';

@@ -1,7 +1,7 @@
 // Behaviors D1-D10, W1-W3, L1-L3, S1 and properties P1-P5 of
 // docs/specs/compliance-local-days-spec.md. Vitest runs with
 // TZ=Europe/Stockholm, so "local" below is Swedish time.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { computeFirearmCriterion } from './firearm-criteria';

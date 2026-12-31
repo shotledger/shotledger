@@ -2,7 +2,7 @@
 // clock that exists in Stockholm, the UTC instant it returns reads back as
 // that same wall clock there. Times inside the spring-forward gap do not
 // exist and are left out.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { localToUtcIso } from './zoned-time';

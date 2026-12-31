@@ -4,7 +4,7 @@
 // scope argument threaded through both modules, and the pairs of
 // default-scope / cross-session-scope assertions only read as a contract
 // side by side.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {

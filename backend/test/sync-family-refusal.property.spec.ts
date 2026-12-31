@@ -11,7 +11,7 @@ import {
   env,
   waitOnExecutionContext,
 } from 'cloudflare:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { Hono } from 'hono';
 import { beforeAll, describe, expect, it } from 'vitest';
 

@@ -2,7 +2,7 @@
 // range a logbook holds, DST changes included (#806). The example tests in
 // local-day.test.ts pin specific days; these hold for all of them. The
 // runner's zone is Europe/Stockholm (vitest.config.ts).
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
