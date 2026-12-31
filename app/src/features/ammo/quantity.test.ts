@@ -1,6 +1,6 @@
 import { REAL_MAX, REAL_MIN } from '@shotledger/shared';
 
-import { isQuantityText, parseMeasure, parseQuantity } from './quantity';
+import { isMeasureText, isQuantityText, parseMeasure, parseQuantity } from './quantity';
 
 describe('parseQuantity', () => {
   it.each([
@@ -38,6 +38,9 @@ describe('parseMeasure', () => {
     [' 4.5 ', 4.5],
     ['0', 0],
     ['1e3', 1000],
+    // Swedish number pads type a decimal comma (#1004).
+    ['4,5', 4.5],
+    [' 124,56 ', 124.56],
     [String(REAL_MAX), REAL_MAX],
     [String(REAL_MIN), REAL_MIN],
   ])('reads %j as %j', (text, expected) => {
@@ -46,10 +49,27 @@ describe('parseMeasure', () => {
 
   // The server refuses a real column outside REAL_MIN..REAL_MAX, so the
   // screen stores none rather than a row that never syncs.
-  it.each(['', '  ', 'abc', '4,5', 'Infinity', '1e15', String(REAL_MAX + 1), String(REAL_MIN - 1)])(
-    'reads %j as no value',
-    (text) => {
-      expect(parseMeasure(text)).toBeNull();
-    },
-  );
+  it.each([
+    '',
+    '  ',
+    'abc',
+    '1,234.5',
+    '4,5,6',
+    'Infinity',
+    '1e15',
+    String(REAL_MAX + 1),
+    String(REAL_MIN - 1),
+  ])('reads %j as no value', (text) => {
+    expect(parseMeasure(text)).toBeNull();
+  });
+});
+
+describe('isMeasureText', () => {
+  it.each(['', '  ', '0', '4.5', '4,5'])('accepts %j', (text) => {
+    expect(isMeasureText(text)).toBe(true);
+  });
+
+  it.each(['abc', '4,5,6', '124 gr', '1e15'])('refuses %j', (text) => {
+    expect(isMeasureText(text)).toBe(false);
+  });
 });

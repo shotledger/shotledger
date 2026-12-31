@@ -24,11 +24,17 @@ export function isQuantityText(text: string): boolean {
  * A measured value as typed (bullet weight, velocity, powder charge, COL,
  * crimp), or null for blank, unreadable, or outside what the sync server
  * accepts in a real column (`REAL_MIN`..`REAL_MAX`), so a typo like `1e15`
- * is not stored.
+ * is not stored. A decimal comma reads as a point (Swedish number pads).
  */
 export function parseMeasure(text: string): number | null {
-  const value = Number(text);
-  return text.trim() !== '' && Number.isFinite(value) && value >= REAL_MIN && value <= REAL_MAX
+  const typed = text.trim().replace(',', '.');
+  const value = Number(typed);
+  return typed !== '' && Number.isFinite(value) && value >= REAL_MIN && value <= REAL_MAX
     ? value
     : null;
+}
+
+/** Whether a measure field may be saved as typed: blank, or `parseMeasure` reads it. */
+export function isMeasureText(text: string): boolean {
+  return text.trim() === '' || parseMeasure(text) !== null;
 }

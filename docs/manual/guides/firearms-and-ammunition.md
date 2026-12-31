@@ -162,6 +162,10 @@ takes a whole number of rounds. Anything else, such as `12.5` or `-5`, is
 marked in red and the lot is not saved until you correct it or clear the
 field.
 
+The measured fields under **Details** (weight, velocity, charge, length and
+crimp) take a decimal point or a decimal comma. Text that is not a number is
+marked the same way.
+
 For a handload you can record bullet make, model and weight, powder and charge,
 primer, brass, cartridge overall length and crimp. Those exist so a load that
 shot well is reproducible, and a load that did not is identifiable.
